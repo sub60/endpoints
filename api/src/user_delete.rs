@@ -1,19 +1,22 @@
-//! The `DELETE /user` endpoint.
+//! The `DELETE /users/{user_id}` endpoint.
 //!
-//! Deletes the user the request's token acts as, along with their personal
-//! account and its caches.
+//! Deletes a user, along with their personal account and its caches.
 
 use http::{Method, StatusCode};
 use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::error;
 use sub60_endpoints_common::response::{NoContent, Status, WithStatusOf};
+use sub60_endpoints_common::{PathParams, UserId, error};
 
-use crate::{AccountSummary, user_get};
-
-pub type Path = user_get::Path;
+use crate::AccountSummary;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
+
+#[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
+#[route("/users/{user_id}")]
+pub struct Path {
+    pub user_id: UserId,
+}
 
 #[derive(
     Debug,
@@ -26,6 +29,8 @@ pub struct Endpoint;
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
+    Forbidden(error::Forbidden),
+    NotFound(error::NotFound),
     /// The user is the only owner of some org accounts. Deleting the user would
     /// leave those accounts without an owner.
     #[display("the user is the only owner of {} org accounts", _0.accounts.len())]

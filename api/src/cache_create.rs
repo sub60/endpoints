@@ -1,11 +1,13 @@
-//! The `POST /accounts/{account_id}/caches` endpoint.
+//! The `POST /caches` endpoint.
 //!
 //! Creates a cache.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
+use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Created, WithStatusOf};
 use sub60_endpoints_common::{
+    AccountId,
     BoundedVec,
     CacheName,
     Permission,
@@ -13,17 +15,26 @@ use sub60_endpoints_common::{
     status,
 };
 
-use crate::{
-    Cache,
-    InvalidPublicPermissions,
-    MAX_PERMISSIONS,
-    account_cache_list,
-};
+use crate::{Cache, InvalidPublicPermissions, MAX_PERMISSIONS, cache_list};
 
-pub type Path = account_cache_list::Path;
+pub type Path = cache_list::Path;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
+
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+pub struct Query {
+    pub account_id: AccountId,
+}
 
 #[derive(
     Debug,
@@ -69,7 +80,7 @@ impl sub60_endpoints_common::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Path = Path;
-    type Request = Json<Request>;
+    type Request = WithQuery<Query, Json<Request>>;
     type Response = Created<Json<Cache>>;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

@@ -1,24 +1,41 @@
-//! The `GET /robots/{robot_id}/ci-bindings` endpoint.
+//! The `GET /caches` endpoint.
 //!
-//! Lists a robot's CI bindings, newest first.
+//! Lists an account's caches, sorted by name.
+
+use core::num::NonZeroU16;
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{Cursor, PathParams, RobotId, error};
+use sub60_endpoints_common::{AccountId, CacheName, Cursor, PathParams, error};
 
-use crate::{CiBinding, account_robot_list};
-
-pub type Query = account_robot_list::Query;
+use crate::Cache;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/robots/{robot_id}/ci-bindings")]
-pub struct Path {
-    pub robot_id: RobotId,
+#[route("/caches")]
+pub struct Path;
+
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+pub struct Query {
+    pub account_id: AccountId,
+    /// The name of the only cache to list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<CacheName>,
+    pub limit: NonZeroU16,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<Cursor>,
 }
 
 #[derive(
@@ -30,9 +47,9 @@ pub struct Path {
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-#[schemars(rename = "CiBindingList")]
+#[schemars(rename = "CacheList")]
 pub struct Response {
-    pub ci_bindings: Vec<CiBinding>,
+    pub caches: Vec<Cache>,
     pub next_cursor: Option<Cursor>,
 }
 
@@ -47,7 +64,7 @@ pub struct Response {
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
-    Forbidden(error::Forbidden),
+    /// The account doesn't exist, or the caller can't see it.
     NotFound(error::NotFound),
     InvalidCursor(error::InvalidCursor),
     Internal(error::Internal),

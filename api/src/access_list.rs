@@ -1,6 +1,6 @@
-//! The `GET /access/{resource}` endpoint.
+//! The `GET /access` endpoint.
 //!
-//! Lists the principals with access to a resource, newest first.
+//! Lists the access into a resource, or out of a principal, newest first.
 
 use core::num::NonZeroU16;
 
@@ -8,18 +8,22 @@ use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{AnyResourceId, Cursor, PathParams, error};
+use sub60_endpoints_common::{
+    AnyResourceId,
+    Cursor,
+    PathParams,
+    error,
+    status,
+};
 
-use crate::Access;
+use crate::{Access, Principal};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/access/{resource}")]
-pub struct Path {
-    pub resource: AnyResourceId,
-}
+#[route("/access")]
+pub struct Path;
 
 #[derive(
     Debug,
@@ -31,6 +35,12 @@ pub struct Path {
     schemars::JsonSchema,
 )]
 pub struct Query {
+    /// The resource whose access to list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resource: Option<AnyResourceId>,
+    /// The principal whose access to list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub principal: Option<Principal>,
     pub limit: NonZeroU16,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<Cursor>,
@@ -63,8 +73,11 @@ pub struct Response {
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
-    /// The resource doesn't exist, or the caller has no access to it.
+    /// The resource or the principal doesn't exist, or the caller has no access
+    /// to it.
     NotFound(error::NotFound),
+    #[display("the query names neither a resource nor a principal")]
+    NoFilter(status::BadRequest),
     InvalidCursor(error::InvalidCursor),
     Internal(error::Internal),
 }

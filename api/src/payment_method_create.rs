@@ -1,16 +1,18 @@
-//! The `POST /accounts/{account_id}/billing/payment-methods` endpoint.
+//! The `POST /payment-methods` endpoint.
 //!
 //! Starts adding a payment method to an account. The client then submits the
 //! payment method to Stripe with the response's client secret.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
+use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
 
-use crate::account_billing_payment_method_list;
+use crate::payment_method_list;
 
-pub type Path = account_billing_payment_method_list::Path;
-pub type Error = account_billing_payment_method_list::Error;
+pub type Path = payment_method_list::Path;
+pub type Query = payment_method_list::Query;
+pub type Error = payment_method_list::Error;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -35,7 +37,7 @@ impl sub60_endpoints_common::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Path = Path;
-    type Request = ();
+    type Request = WithQuery<Query>;
     type Response = Ok<Json<Response>>;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

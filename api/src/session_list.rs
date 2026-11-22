@@ -1,6 +1,6 @@
-//! The `GET /accounts/{account_id}/billing/invoices` endpoint.
+//! The `GET /sessions` endpoint.
 //!
-//! Lists an account's invoices, newest first.
+//! Lists a user's sessions, newest first.
 
 use core::num::NonZeroU16;
 
@@ -8,18 +8,16 @@ use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{AccountId, Cursor, PathParams, error};
+use sub60_endpoints_common::{Cursor, PathParams, UserId, error};
 
-use crate::Invoice;
+use crate::Session;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/accounts/{account_id}/billing/invoices")]
-pub struct Path {
-    pub account_id: AccountId,
-}
+#[route("/sessions")]
+pub struct Path;
 
 #[derive(
     Debug,
@@ -31,31 +29,10 @@ pub struct Path {
     schemars::JsonSchema,
 )]
 pub struct Query {
+    pub user_id: UserId,
     pub limit: NonZeroU16,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<Cursor>,
-    /// The status of the invoices to list, or `None` for every status.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub status: Option<Status>,
-}
-
-#[derive(
-    Debug,
-    Copy,
-    Clone,
-    PartialEq,
-    Eq,
-    Hash,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-)]
-#[serde(rename_all = "snake_case")]
-#[schemars(rename = "InvoiceStatusFilter")]
-pub enum Status {
-    Open,
-    Paid,
-    Void,
 }
 
 #[derive(
@@ -67,9 +44,9 @@ pub enum Status {
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-#[schemars(rename = "InvoiceList")]
+#[schemars(rename = "SessionList")]
 pub struct Response {
-    pub invoices: Vec<Invoice>,
+    pub sessions: Vec<Session>,
     pub next_cursor: Option<Cursor>,
 }
 

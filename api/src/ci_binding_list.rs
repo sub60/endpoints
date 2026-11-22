@@ -1,21 +1,38 @@
-//! The `GET /accounts/{account_id}/billing/payment-methods` endpoint.
+//! The `GET /ci-bindings` endpoint.
 //!
-//! Lists an account's payment methods, oldest first.
+//! Lists a robot's CI bindings, newest first.
+
+use core::num::NonZeroU16;
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
+use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{AccountId, PathParams, error};
+use sub60_endpoints_common::{Cursor, PathParams, RobotId, error};
 
-use crate::PaymentMethod;
+use crate::CiBinding;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/accounts/{account_id}/billing/payment-methods")]
-pub struct Path {
-    pub account_id: AccountId,
+#[route("/ci-bindings")]
+pub struct Path;
+
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+pub struct Query {
+    pub robot_id: RobotId,
+    pub limit: NonZeroU16,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<Cursor>,
 }
 
 #[derive(
@@ -27,9 +44,10 @@ pub struct Path {
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-#[schemars(rename = "PaymentMethodList")]
+#[schemars(rename = "CiBindingList")]
 pub struct Response {
-    pub payment_methods: Vec<PaymentMethod>,
+    pub ci_bindings: Vec<CiBinding>,
+    pub next_cursor: Option<Cursor>,
 }
 
 #[derive(
@@ -45,6 +63,7 @@ pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
+    InvalidCursor(error::InvalidCursor),
     Internal(error::Internal),
 }
 
@@ -52,7 +71,7 @@ impl sub60_endpoints_common::Endpoint for Endpoint {
     const METHOD: Method = Method::GET;
 
     type Path = Path;
-    type Request = ();
+    type Request = WithQuery<Query>;
     type Response = Ok<Json<Response>>;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

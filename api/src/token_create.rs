@@ -1,18 +1,33 @@
-//! The `POST /user/tokens` endpoint.
+//! The `POST /tokens` endpoint.
 //!
-//! Creates a token for the caller.
+//! Creates a token for a personal account or a robot.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
+use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Created, WithStatusOf};
 use sub60_endpoints_common::{BoundedVec, Permission, error, status};
 
-use crate::{Expiration, MAX_PERMISSIONS, Token, user_token_list};
+use crate::{Expiration, MAX_PERMISSIONS, Token, TokenOwner, token_list};
 
-pub type Path = user_token_list::Path;
+pub type Path = token_list::Path;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
+
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+pub struct Query {
+    pub owner: TokenOwner,
+}
 
 #[derive(
     Debug,
@@ -60,9 +75,11 @@ pub enum Error {
     /// The request's `permissions` has permissions the request's token
     /// doesn't.
     Forbidden(error::Forbidden),
-    /// The token's user or robot doesn't exist, or the caller has no access to
-    /// it.
+    /// The token's account or robot doesn't exist, or the caller has no access
+    /// to it.
     NotFound(error::NotFound),
+    #[display("the ID is an org's, not a personal account's")]
+    NotAPersonalAccount(status::BadRequest),
     #[display("the token's expiration time is in the past")]
     ExpiresInThePast(status::BadRequest),
     Internal(error::Internal),
@@ -72,7 +89,7 @@ impl sub60_endpoints_common::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Path = Path;
-    type Request = Json<Request>;
+    type Request = WithQuery<Query, Json<Request>>;
     type Response = Created<Json<Response>>;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

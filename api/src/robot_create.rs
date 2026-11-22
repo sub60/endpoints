@@ -1,26 +1,23 @@
-//! The `GET /user/tokens` endpoint.
+//! The `POST /robots` endpoint.
 //!
-//! Lists the caller's tokens, newest first.
-
-use core::num::NonZeroU16;
+//! Creates a robot for an account.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::request::WithQuery;
-use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{Cursor, PathParams, error};
+use sub60_endpoints_common::response::{Created, WithStatusOf};
+use sub60_endpoints_common::{AccountId, error};
 
-use crate::Token;
+use crate::{Robot, robot_list};
+
+pub type Path = robot_list::Path;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
-#[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/user/tokens")]
-pub struct Path;
-
 #[derive(
     Debug,
+    Copy,
     Clone,
     PartialEq,
     Eq,
@@ -29,9 +26,7 @@ pub struct Path;
     schemars::JsonSchema,
 )]
 pub struct Query {
-    pub limit: NonZeroU16,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub cursor: Option<Cursor>,
+    pub account_id: AccountId,
 }
 
 #[derive(
@@ -43,10 +38,9 @@ pub struct Query {
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-#[schemars(rename = "TokenList")]
-pub struct Response {
-    pub tokens: Vec<Token>,
-    pub next_cursor: Option<Cursor>,
+#[schemars(rename = "CreateRobotRequest")]
+pub struct Request {
+    pub description: String,
 }
 
 #[derive(
@@ -61,18 +55,15 @@ pub struct Response {
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
-    /// The tokens' user or robot doesn't exist, or the caller has no access to
-    /// it.
     NotFound(error::NotFound),
-    InvalidCursor(error::InvalidCursor),
     Internal(error::Internal),
 }
 
 impl sub60_endpoints_common::Endpoint for Endpoint {
-    const METHOD: Method = Method::GET;
+    const METHOD: Method = Method::POST;
 
     type Path = Path;
-    type Request = WithQuery<Query>;
-    type Response = Ok<Json<Response>>;
+    type Request = WithQuery<Query, Json<Request>>;
+    type Response = Created<Json<Robot>>;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

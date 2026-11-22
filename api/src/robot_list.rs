@@ -1,6 +1,6 @@
-//! The `GET /user/accounts` endpoint.
+//! The `GET /robots` endpoint.
 //!
-//! Lists the accounts the request's principal has access to, sorted by name.
+//! Lists an account's robots, newest first.
 
 use core::num::NonZeroU16;
 
@@ -8,15 +8,15 @@ use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{AccountName, Cursor, PathParams, error};
+use sub60_endpoints_common::{AccountId, Cursor, PathParams, error};
 
-use crate::Account;
+use crate::Robot;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/user/accounts")]
+#[route("/robots")]
 pub struct Path;
 
 #[derive(
@@ -29,8 +29,7 @@ pub struct Path;
     schemars::JsonSchema,
 )]
 pub struct Query {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub name: Option<AccountName>,
+    pub account_id: AccountId,
     pub limit: NonZeroU16,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<Cursor>,
@@ -45,9 +44,9 @@ pub struct Query {
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-#[schemars(rename = "AccountList")]
+#[schemars(rename = "RobotList")]
 pub struct Response {
-    pub accounts: Vec<Account>,
+    pub robots: Vec<Robot>,
     pub next_cursor: Option<Cursor>,
 }
 
@@ -62,6 +61,7 @@ pub struct Response {
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
+    NotFound(error::NotFound),
     InvalidCursor(error::InvalidCursor),
     Internal(error::Internal),
 }

@@ -13,11 +13,13 @@ use sub60_endpoints_common::{
     RobotId,
     SessionId,
     TokenId,
+    UserId,
 };
 
 #[derive(Copy, Clone, PartialEq, Eq, Hash)]
 pub enum Principal {
-    User(AccountId),
+    User(UserId),
+    Account(AccountId),
     Robot(RobotId),
     Anyone(AnyoneId),
     Session(SessionId),
@@ -29,6 +31,7 @@ impl fmt::Debug for Principal {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::User(id) => id.fmt(f),
+            Self::Account(id) => id.fmt(f),
             Self::Robot(id) => id.fmt(f),
             Self::Anyone(id) => id.fmt(f),
             Self::Session(id) => id.fmt(f),
@@ -42,6 +45,7 @@ impl fmt::Display for Principal {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::User(id) => id.fmt(f),
+            Self::Account(id) => id.fmt(f),
             Self::Robot(id) => id.fmt(f),
             Self::Anyone(id) => id.fmt(f),
             Self::Session(id) => id.fmt(f),
@@ -66,7 +70,8 @@ impl TryFrom<AnyResourceId> for Principal {
 
     fn try_from(id: AnyResourceId) -> Result<Self, Self::Error> {
         match id.kind() {
-            ResourceIdKind::Account => id.try_into().map(Self::User),
+            ResourceIdKind::User => id.try_into().map(Self::User),
+            ResourceIdKind::Account => id.try_into().map(Self::Account),
             ResourceIdKind::Robot => id.try_into().map(Self::Robot),
             ResourceIdKind::Anyone => id.try_into().map(Self::Anyone),
             ResourceIdKind::Session => id.try_into().map(Self::Session),
@@ -106,6 +111,7 @@ impl schemars::JsonSchema for Principal {
     ) -> schemars::Schema {
         schemars::json_schema!({
             "anyOf": [
+                generator.subschema_for::<UserId>(),
                 generator.subschema_for::<AccountId>(),
                 generator.subschema_for::<RobotId>(),
                 generator.subschema_for::<AnyoneId>(),

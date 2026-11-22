@@ -1,18 +1,33 @@
-//! The `POST /robots/{robot_id}/ci-bindings` endpoint.
+//! The `POST /ci-bindings` endpoint.
 //!
 //! Lets CI jobs authenticate as a robot.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
+use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Created, WithStatusOf};
-use sub60_endpoints_common::{BoundedVec, Permission, error};
+use sub60_endpoints_common::{BoundedVec, Permission, RobotId, error};
 
-use crate::{CiBinding, CiJobs, MAX_PERMISSIONS, robot_ci_binding_list};
+use crate::{CiBinding, CiJobs, MAX_PERMISSIONS, ci_binding_list};
 
-pub type Path = robot_ci_binding_list::Path;
+pub type Path = ci_binding_list::Path;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
+
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+pub struct Query {
+    pub robot_id: RobotId,
+}
 
 #[derive(
     Debug,
@@ -49,7 +64,7 @@ impl sub60_endpoints_common::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Path = Path;
-    type Request = Json<Request>;
+    type Request = WithQuery<Query, Json<Request>>;
     type Response = Created<Json<CiBinding>>;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

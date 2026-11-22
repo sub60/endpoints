@@ -9,6 +9,7 @@ use sub60_endpoints_common::response::{Ok, WithStatusOf};
 use sub60_endpoints_common::{
     EmailAddress,
     PathParams,
+    SessionId,
     Timestamp,
     error,
     status,
@@ -51,6 +52,9 @@ pub struct Request {
 )]
 #[schemars(rename = "GitHubCallbackResponse")]
 pub struct Response {
+    /// The ID of the session the login started.
+    pub session_id: SessionId,
+
     /// The token the client will use to authenticate the user's requests.
     pub token: String,
 

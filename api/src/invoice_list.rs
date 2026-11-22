@@ -1,6 +1,6 @@
-//! The `GET /accounts/{account_id}/robots` endpoint.
+//! The `GET /invoices` endpoint.
 //!
-//! Lists an account's robots, newest first.
+//! Lists an account's invoices, newest first.
 
 use core::num::NonZeroU16;
 
@@ -10,16 +10,14 @@ use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
 use sub60_endpoints_common::{AccountId, Cursor, PathParams, error};
 
-use crate::Robot;
+use crate::Invoice;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/accounts/{account_id}/robots")]
-pub struct Path {
-    pub account_id: AccountId,
-}
+#[route("/invoices")]
+pub struct Path;
 
 #[derive(
     Debug,
@@ -31,9 +29,32 @@ pub struct Path {
     schemars::JsonSchema,
 )]
 pub struct Query {
+    pub account_id: AccountId,
     pub limit: NonZeroU16,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<Cursor>,
+    /// The status of the invoices to list, or `None` for every status.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<Status>,
+}
+
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+#[schemars(rename = "InvoiceStatusFilter")]
+pub enum Status {
+    Open,
+    Paid,
+    Void,
 }
 
 #[derive(
@@ -45,9 +66,9 @@ pub struct Query {
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-#[schemars(rename = "RobotList")]
+#[schemars(rename = "InvoiceList")]
 pub struct Response {
-    pub robots: Vec<Robot>,
+    pub invoices: Vec<Invoice>,
     pub next_cursor: Option<Cursor>,
 }
 
@@ -62,6 +83,7 @@ pub struct Response {
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
+    Forbidden(error::Forbidden),
     NotFound(error::NotFound),
     InvalidCursor(error::InvalidCursor),
     Internal(error::Internal),

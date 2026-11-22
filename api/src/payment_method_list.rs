@@ -1,23 +1,33 @@
-//! The `GET /accounts/{account_id}/caches` endpoint.
+//! The `GET /payment-methods` endpoint.
 //!
-//! Lists an account's caches, sorted by name.
-
-use core::num::NonZeroU16;
+//! Lists an account's payment methods, oldest first.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{AccountId, CacheName, Cursor, PathParams, error};
+use sub60_endpoints_common::{AccountId, PathParams, error};
 
-use crate::Cache;
+use crate::PaymentMethod;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/accounts/{account_id}/caches")]
-pub struct Path {
+#[route("/payment-methods")]
+pub struct Path;
+
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+pub struct Query {
     pub account_id: AccountId,
 }
 
@@ -30,28 +40,9 @@ pub struct Path {
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-pub struct Query {
-    /// The name of the only cache to list.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<CacheName>,
-    pub limit: NonZeroU16,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub cursor: Option<Cursor>,
-}
-
-#[derive(
-    Debug,
-    Clone,
-    PartialEq,
-    Eq,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-)]
-#[schemars(rename = "CacheList")]
+#[schemars(rename = "PaymentMethodList")]
 pub struct Response {
-    pub caches: Vec<Cache>,
-    pub next_cursor: Option<Cursor>,
+    pub payment_methods: Vec<PaymentMethod>,
 }
 
 #[derive(
@@ -65,9 +56,8 @@ pub struct Response {
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
-    /// The account doesn't exist, or the caller can't see it.
+    Forbidden(error::Forbidden),
     NotFound(error::NotFound),
-    InvalidCursor(error::InvalidCursor),
     Internal(error::Internal),
 }
 

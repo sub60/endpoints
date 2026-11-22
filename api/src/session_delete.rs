@@ -1,31 +1,19 @@
-//! The `POST /accounts/{account_id}/robots` endpoint.
+//! The `DELETE /sessions/{session_id}` endpoint.
 //!
-//! Creates a robot for an account.
+//! Revokes a session.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::error;
-use sub60_endpoints_common::response::{Created, WithStatusOf};
-
-use crate::{Robot, account_robot_list};
-
-pub type Path = account_robot_list::Path;
+use sub60_endpoints_common::response::{NoContent, WithStatusOf};
+use sub60_endpoints_common::{PathParams, SessionId, error};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
-#[derive(
-    Debug,
-    Clone,
-    PartialEq,
-    Eq,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-)]
-#[schemars(rename = "CreateRobotRequest")]
-pub struct Request {
-    pub description: String,
+#[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
+#[route("/sessions/{session_id}")]
+pub struct Path {
+    pub session_id: SessionId,
 }
 
 #[derive(
@@ -45,10 +33,10 @@ pub enum Error {
 }
 
 impl sub60_endpoints_common::Endpoint for Endpoint {
-    const METHOD: Method = Method::POST;
+    const METHOD: Method = Method::DELETE;
 
     type Path = Path;
-    type Request = Json<Request>;
-    type Response = Created<Json<Robot>>;
+    type Request = ();
+    type Response = NoContent;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }
