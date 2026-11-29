@@ -1,6 +1,8 @@
 //! The endpoints of `cache.sub60.dev`.
 
 extern crate alloc;
+// The derive macros name `sub60_endpoints_common` as `sub60_endpoints`.
+extern crate sub60_endpoints_common as sub60_endpoints;
 
 mod etag;
 pub mod missing_narinfos;

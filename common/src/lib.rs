@@ -3,8 +3,8 @@
 #![allow(incomplete_features)]
 
 extern crate alloc;
-// The derive macros name this crate by its name.
-extern crate self as sub60_endpoints_common;
+// The derive macros name this crate `sub60_endpoints`.
+extern crate self as sub60_endpoints;
 
 mod account_name;
 #[cfg(feature = "axum")]

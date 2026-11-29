@@ -18,7 +18,7 @@ pub(crate) fn expand(input: DeriveInput) -> syn::Result<TokenStream> {
         ));
     }
 
-    let krate = quote!(::sub60_endpoints_common);
+    let krate = quote!(::sub60_endpoints);
 
     let count = data.variants.len();
 

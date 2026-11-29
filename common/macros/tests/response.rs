@@ -1,3 +1,5 @@
+extern crate sub60_endpoints_common as sub60_endpoints;
+
 use http::response::Parts;
 use http::{StatusCode, header};
 use schemars::{Schema, SchemaGenerator};

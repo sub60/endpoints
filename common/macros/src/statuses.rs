@@ -13,7 +13,7 @@ pub(crate) fn expand(input: DeriveInput) -> syn::Result<TokenStream> {
         ));
     };
 
-    let krate = quote!(::sub60_endpoints_common);
+    let krate = quote!(::sub60_endpoints);
 
     let mut statuses = Vec::new();
     let mut arms = Vec::new();

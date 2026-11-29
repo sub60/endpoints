@@ -1,3 +1,5 @@
+extern crate sub60_endpoints_common as sub60_endpoints;
+
 use sub60_endpoints_common::{PathParams, PathParamsError};
 
 #[derive(Debug, PartialEq, Eq, PathParams)]

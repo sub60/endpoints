@@ -41,7 +41,7 @@ impl Parse for Segment {
 
 #[expect(clippy::too_many_lines)]
 pub(crate) fn expand(input: DeriveInput) -> syn::Result<TokenStream> {
-    let krate = quote!(::sub60_endpoints_common);
+    let krate = quote!(::sub60_endpoints);
 
     let fields = named_fields(&input)?;
 
@@ -347,7 +347,7 @@ fn with_param_bounds(generics: &Generics) -> Generics {
             <#param as ::core::str::FromStr>::Err: ::core::fmt::Display
         });
         where_clause.predicates.push(parse_quote! {
-            #param: ::sub60_endpoints_common::__private::schemars::JsonSchema
+            #param: ::sub60_endpoints::__private::schemars::JsonSchema
         });
     }
 
