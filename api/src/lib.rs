@@ -65,15 +65,18 @@ pub mod user_token_update;
 pub use account::{Account, AccountKind, AccountSummary};
 pub use billing::{
     BasePlan,
+    BasePlanFromStrError,
     Billing,
     ChargeConfirmation,
     DeclinedCharge,
     Invoice,
     InvoiceReason,
+    InvoiceReasonFromStrError,
     InvoiceStatus,
     Money,
     NextInvoice,
     PaidPlan,
+    PaidPlanFromStrError,
     PaymentMethod,
     Subscription,
 };

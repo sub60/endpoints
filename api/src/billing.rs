@@ -1,4 +1,5 @@
 use core::ops::Range;
+use core::str::FromStr;
 
 use http::StatusCode;
 use sub60_endpoints_common::Timestamp;
@@ -222,6 +223,138 @@ pub struct DeclinedCharge {
     pub reason: String,
 }
 
+/// The error returned when parsing text that isn't a [`BasePlan`]'s name.
+#[derive(Debug, Copy, Clone, PartialEq, Eq, derive_more::Display)]
+#[display("unknown base plan")]
+pub struct BasePlanFromStrError;
+
+/// The error returned when parsing text that isn't a [`PaidPlan`]'s name.
+#[derive(Debug, Copy, Clone, PartialEq, Eq, derive_more::Display)]
+#[display("unknown paid plan")]
+pub struct PaidPlanFromStrError;
+
+/// The error returned when parsing text that isn't an [`InvoiceReason`]'s
+/// name.
+#[derive(Debug, Copy, Clone, PartialEq, Eq, derive_more::Display)]
+#[display("unknown invoice reason")]
+pub struct InvoiceReasonFromStrError;
+
+impl BasePlan {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Free => "free",
+            Self::Insider => "insider",
+        }
+    }
+}
+
+impl PaidPlan {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Pro => "pro",
+            Self::Enterprise => "enterprise",
+        }
+    }
+}
+
+impl InvoiceReason {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Start => "start",
+            Self::Renewal => "renewal",
+            Self::Upgrade => "upgrade",
+        }
+    }
+}
+
+impl FromStr for BasePlan {
+    type Err = BasePlanFromStrError;
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        [Self::Free, Self::Insider]
+            .into_iter()
+            .find(|plan| plan.as_str() == name)
+            .ok_or(BasePlanFromStrError)
+    }
+}
+
+impl FromStr for PaidPlan {
+    type Err = PaidPlanFromStrError;
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        [Self::Pro, Self::Enterprise]
+            .into_iter()
+            .find(|plan| plan.as_str() == name)
+            .ok_or(PaidPlanFromStrError)
+    }
+}
+
+impl FromStr for InvoiceReason {
+    type Err = InvoiceReasonFromStrError;
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        [Self::Start, Self::Renewal, Self::Upgrade]
+            .into_iter()
+            .find(|reason| reason.as_str() == name)
+            .ok_or(InvoiceReasonFromStrError)
+    }
+}
+
+impl core::error::Error for BasePlanFromStrError {}
+
+impl core::error::Error for PaidPlanFromStrError {}
+
+impl core::error::Error for InvoiceReasonFromStrError {}
+
 impl Status for DeclinedCharge {
     const STATUS: StatusCode = StatusCode::PAYMENT_REQUIRED;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_name_round_trips<T>(value: T, name: &str)
+    where
+        T: FromStr<Err: core::fmt::Debug>
+            + serde::Serialize
+            + PartialEq
+            + core::fmt::Debug,
+    {
+        assert_eq!(serde_json::to_value(&value).unwrap(), name);
+        assert_eq!(name.parse::<T>().unwrap(), value);
+    }
+
+    #[test]
+    fn plans_round_trip() {
+        for plan in [BasePlan::Free, BasePlan::Insider] {
+            assert_name_round_trips(plan, plan.as_str());
+        }
+
+        for plan in [PaidPlan::Pro, PaidPlan::Enterprise] {
+            assert_name_round_trips(plan, plan.as_str());
+        }
+    }
+
+    #[test]
+    fn invoice_reason_round_trips() {
+        for reason in [
+            InvoiceReason::Start,
+            InvoiceReason::Renewal,
+            InvoiceReason::Upgrade,
+        ] {
+            assert_name_round_trips(reason, reason.as_str());
+        }
+    }
+
+    #[test]
+    fn unknown_names_dont_parse() {
+        assert_eq!("Pro".parse::<PaidPlan>(), Err(PaidPlanFromStrError));
+        assert_eq!("free".parse::<PaidPlan>(), Err(PaidPlanFromStrError));
+        assert_eq!("pro".parse::<BasePlan>(), Err(BasePlanFromStrError));
+        assert_eq!(
+            "cycle".parse::<InvoiceReason>(),
+            Err(InvoiceReasonFromStrError)
+        );
+    }
 }
