@@ -220,7 +220,9 @@ impl<E> From<request::DecodeError<E>> for RequestError {
             request::DecodeError::MediaType { .. } => {
                 Self::UnsupportedMediaType(UnsupportedMediaType)
             },
-            request::DecodeError::Query(_) | request::DecodeError::Body(_) => {
+            request::DecodeError::Query(_)
+            | request::DecodeError::Headers(_)
+            | request::DecodeError::Body(_) => {
                 Self::InvalidRequest(InvalidRequest)
             },
         }

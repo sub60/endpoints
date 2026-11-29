@@ -112,8 +112,10 @@ struct BodiesCollector<'a> {
 }
 
 impl OpenApiBuilder {
-    fn query_parameters<Q: JsonSchema>(&mut self) -> Vec<Value> {
-        let schema = Q::json_schema(&mut self.requests);
+    /// Returns an OpenAPI parameter in `location` for each property of `P`'s
+    /// schema.
+    fn parameters<P: JsonSchema>(&mut self, location: &str) -> Vec<Value> {
+        let schema = P::json_schema(&mut self.requests);
         let required = schema.get("required").and_then(Value::as_array);
         schema
             .get("properties")
@@ -123,12 +125,12 @@ impl OpenApiBuilder {
             .map(|(name, schema)| {
                 json!({
                     "name": name,
-                    "in": "query",
+                    "in": location,
                     "required": required.is_some_and(|required| {
                         required.contains(&json!(name))
                     }),
-                    // A query string can't hold a `null`, so an `Option` field
-                    // that's `None` is left out of it.
+                    // Neither a query string nor a header can hold a `null`,
+                    // so an `Option` field that's `None` is left out.
                     "schema": without_null(schema.clone()),
                 })
             })
@@ -157,7 +159,11 @@ impl EndpointVisitor for OpenApiBuilder {
             .collect::<Vec<_>>();
 
         parameters
-            .extend(self.query_parameters::<<E::Request as Request>::Query>());
+            .extend(self.parameters::<<E::Request as Request>::Query>("query"));
+
+        parameters.extend(
+            self.parameters::<<E::Request as Request>::Headers>("header"),
+        );
 
         if !parameters.is_empty() {
             operation.insert("parameters".to_owned(), parameters.into());
