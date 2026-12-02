@@ -1,4 +1,5 @@
 use alloc::borrow::Cow;
+use core::ops::Add;
 use core::time::Duration;
 
 /// A point in time with second-level precision.
@@ -18,6 +19,13 @@ impl Timestamp {
     pub const fn from_secs(secs: u64) -> Self {
         Self(secs)
     }
+
+    /// Returns the time from `earlier` to the timestamp, or zero if `earlier`
+    /// is later.
+    #[inline]
+    pub const fn saturating_duration_since(self, earlier: Self) -> Duration {
+        Duration::from_secs(self.0.saturating_sub(earlier.0))
+    }
 }
 
 /// The timestamp `duration` after the UNIX epoch, rounded down to the second.
@@ -33,6 +41,15 @@ impl From<Timestamp> for Duration {
     #[inline]
     fn from(timestamp: Timestamp) -> Self {
         Self::from_secs(timestamp.0)
+    }
+}
+
+impl Add<Duration> for Timestamp {
+    type Output = Self;
+
+    #[inline]
+    fn add(self, duration: Duration) -> Self {
+        Self(self.0 + duration.as_secs())
     }
 }
 
