@@ -37,7 +37,6 @@ pub struct Request {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, sub60_endpoints_common::Alternatives)]
-#[expect(clippy::large_enum_variant)]
 pub enum Response {
     /// The plan was changed, or its change was scheduled for the next period,
     /// and any charge the change needed was paid.
@@ -60,9 +59,12 @@ pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
+    /// The plan is set by hand, and accounts can't switch to it themselves.
+    #[display("the plan isn't self-serve")]
+    NotSelfServe(status::BadRequest),
     /// The account has unpaid invoices that need to be settled before its plan
     /// can change.
-    #[display("the account's subscription is past due")]
+    #[display("the account has unpaid invoices")]
     PastDue(status::Conflict),
     /// The charge was declined.
     #[display("the payment failed: {}", _0.reason)]

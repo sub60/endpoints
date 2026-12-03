@@ -46,6 +46,8 @@ pub enum Error {
     /// The account doesn't exist, or the caller can't see it.
     NotFound(error::NotFound),
     InvalidPublicPermissions(InvalidPublicPermissions),
+    #[display("the account's plan doesn't include private caches")]
+    PrivateCachesNotInPlan(status::Forbidden),
     /// The account already has a cache with the name, ignoring case.
     #[display("the account already has a cache with that name")]
     NameTaken(status::Conflict),

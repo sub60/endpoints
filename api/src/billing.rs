@@ -6,7 +6,7 @@ use sub60_endpoints_common::Timestamp;
 use sub60_endpoints_common::response::Status;
 use url::Url;
 
-use crate::InvoiceId;
+use crate::{InvoiceId, Terms};
 
 #[derive(
     Debug,
@@ -22,8 +22,11 @@ pub struct Billing {
     pub base_plan: BasePlan,
     /// The account's subscription, or `None` if it's on the base plan.
     pub subscription: Option<Subscription>,
+    /// The invoices the account owes, oldest first.
+    pub open_invoices: Vec<Invoice>,
     pub payment_method: Option<PaymentMethod>,
     pub billing_email: String,
+    pub terms: Terms,
 }
 
 #[derive(
@@ -52,19 +55,14 @@ pub enum BasePlan {
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-#[serde(tag = "status", rename_all = "snake_case")]
-pub enum Subscription {
-    Active {
-        plan: PaidPlan,
-        current_period: Range<Timestamp>,
-        /// The invoice the account will be charged next, or `None` if the
-        /// subscription ends with the current period, after which the account
-        /// is back on its base plan.
-        next_invoice: Option<NextInvoice>,
-    },
-    PastDue {
-        invoice: Invoice,
-    },
+pub struct Subscription {
+    pub plan: PaidPlan,
+    pub current_period: Range<Timestamp>,
+    pub max_overage_bytes: u64,
+    /// The invoice the account will be charged next, or `None` if the
+    /// subscription ends with the current period, after which the account is
+    /// back on its base plan.
+    pub next_invoice: Option<NextInvoice>,
 }
 
 #[derive(
@@ -81,6 +79,7 @@ pub enum Subscription {
 #[serde(rename_all = "snake_case")]
 pub enum PaidPlan {
     Pro,
+    Business,
     Enterprise,
 }
 
@@ -95,7 +94,7 @@ pub enum PaidPlan {
 )]
 pub struct NextInvoice {
     /// The plan the next invoice is for. This differs from the
-    /// [current plan](`Subscription::Active::plan`) when downgrading to a less
+    /// [current plan](`Subscription::plan`) when downgrading to a less
     /// expensive paid plan.
     pub plan: PaidPlan,
     pub charged_at: Timestamp,
@@ -252,6 +251,7 @@ impl PaidPlan {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Pro => "pro",
+            Self::Business => "business",
             Self::Enterprise => "enterprise",
         }
     }
@@ -282,7 +282,7 @@ impl FromStr for PaidPlan {
     type Err = PaidPlanFromStrError;
 
     fn from_str(name: &str) -> Result<Self, Self::Err> {
-        [Self::Pro, Self::Enterprise]
+        [Self::Pro, Self::Business, Self::Enterprise]
             .into_iter()
             .find(|plan| plan.as_str() == name)
             .ok_or(PaidPlanFromStrError)
@@ -331,7 +331,7 @@ mod tests {
             assert_name_round_trips(plan, plan.as_str());
         }
 
-        for plan in [PaidPlan::Pro, PaidPlan::Enterprise] {
+        for plan in [PaidPlan::Pro, PaidPlan::Business, PaidPlan::Enterprise] {
             assert_name_round_trips(plan, plan.as_str());
         }
     }

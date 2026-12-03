@@ -12,6 +12,7 @@ pub mod account_billing_payment_method_delete;
 pub mod account_billing_payment_method_update;
 pub mod account_billing_plan_preview;
 pub mod account_billing_plan_update;
+pub mod account_billing_subscription_update;
 pub mod account_billing_update;
 pub mod account_cache_create;
 pub mod account_cache_list;
@@ -49,8 +50,10 @@ pub mod grant_update;
 mod id;
 mod machine_token;
 mod path_info;
+pub mod plan_list;
 mod session;
 pub mod storage_size;
+mod terms;
 pub mod user_account_list;
 pub mod user_delete;
 pub mod user_get;
@@ -111,6 +114,7 @@ pub use id::{
 pub use machine_token::MachineToken;
 pub use path_info::PathInfo;
 pub use session::Session;
+pub use terms::{CachesTerms, Terms};
 pub use user_token::UserToken;
 
 /// Calls the visitor on each of the API's endpoints.
@@ -124,6 +128,7 @@ pub fn visit_endpoints<V: sub60_endpoints_common::EndpointVisitor>(
     visitor.visit::<account_billing_payment_method_update::Endpoint>();
     visitor.visit::<account_billing_plan_preview::Endpoint>();
     visitor.visit::<account_billing_plan_update::Endpoint>();
+    visitor.visit::<account_billing_subscription_update::Endpoint>();
     visitor.visit::<account_billing_update::Endpoint>();
     visitor.visit::<account_cache_create::Endpoint>();
     visitor.visit::<account_cache_list::Endpoint>();
@@ -154,6 +159,7 @@ pub fn visit_endpoints<V: sub60_endpoints_common::EndpointVisitor>(
     visitor.visit::<cache_update::Endpoint>();
     visitor.visit::<grant_delete::Endpoint>();
     visitor.visit::<grant_update::Endpoint>();
+    visitor.visit::<plan_list::Endpoint>();
     visitor.visit::<storage_size::Endpoint>();
     visitor.visit::<user_account_list::Endpoint>();
     visitor.visit::<user_delete::Endpoint>();

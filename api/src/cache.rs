@@ -37,6 +37,9 @@ pub struct Cache {
     pub public_permissions: Permissions,
     /// The permissions the request's principal has on the cache.
     pub my_permissions: Permissions,
+    /// Whether the cache is private on a plan that doesn't include private
+    /// caches.
+    pub suspended: bool,
     pub created_at: Timestamp,
     /// The cache's usage, or `None` if the request's principal isn't a member
     /// of the cache's account.

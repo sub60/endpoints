@@ -5,7 +5,7 @@
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{Permissions, error};
+use sub60_endpoints_common::{Permissions, error, status};
 
 use crate::{Cache, InvalidPublicPermissions, cache_get};
 
@@ -46,6 +46,8 @@ pub enum Error {
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
     InvalidPublicPermissions(InvalidPublicPermissions),
+    #[display("the account's plan doesn't include private caches")]
+    PrivateCachesNotInPlan(status::Forbidden),
     Internal(error::Internal),
 }
 

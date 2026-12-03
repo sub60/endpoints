@@ -64,9 +64,12 @@ pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
-    /// The account's subscription is past due, and its debt has to be paid
-    /// before its plan can change.
-    #[display("the account's subscription is past due")]
+    /// The plan is set by hand, and accounts can't switch to it themselves.
+    #[display("the plan isn't self-serve")]
+    NotSelfServe(status::BadRequest),
+    /// The account has unpaid invoices that have to be paid before its plan can
+    /// change.
+    #[display("the account has unpaid invoices")]
     PastDue(status::Conflict),
     Internal(error::Internal),
 }
