@@ -1,5 +1,7 @@
 use http::StatusCode;
-use sub60_endpoints_common::{CacheName, Permission, Timestamp};
+#[cfg(doc)]
+use sub60_endpoints_common::Permission;
+use sub60_endpoints_common::{CacheName, Permissions, Timestamp};
 use url::Url;
 
 use crate::{AccountSummary, CacheId};
@@ -32,9 +34,9 @@ pub struct Cache {
     pub priority: u32,
     pub store_dir: String,
     /// What anyone can do on the cache, with or without a token.
-    pub public_permissions: Vec<Permission>,
+    pub public_permissions: Permissions,
     /// The permissions the request's principal has on the cache.
-    pub my_permissions: Vec<Permission>,
+    pub my_permissions: Permissions,
     pub created_at: Timestamp,
     /// The cache's usage, or `None` if the request's principal isn't a member
     /// of the cache's account.
@@ -78,7 +80,7 @@ pub struct CacheUsage {
 )]
 #[display("only PullFromCache and ListCachePaths can be public permissions")]
 pub struct InvalidPublicPermissions {
-    pub invalid: Vec<Permission>,
+    pub invalid: Permissions,
 }
 
 impl sub60_endpoints_common::response::Status for InvalidPublicPermissions {

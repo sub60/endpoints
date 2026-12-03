@@ -3,7 +3,7 @@
 use http::StatusCode;
 
 use crate::response::Status;
-use crate::{PathParamsError, Permission, Statuses, request};
+use crate::{PathParamsError, Permissions, Statuses, request};
 
 /// The request has no token, or its token is invalid, expired or of a kind the
 /// endpoint doesn't take.
@@ -36,7 +36,7 @@ pub struct Unauthorized;
 #[display("the request's principal is missing permissions")]
 pub struct Forbidden {
     /// The permissions the principal is missing.
-    pub missing: Vec<Permission>,
+    pub missing: Permissions,
 }
 
 /// Nothing exists at the request's path, or the request's principal doesn't

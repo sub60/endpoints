@@ -5,7 +5,7 @@
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{PathParams, Permission, error, status};
+use sub60_endpoints_common::{PathParams, Permissions, error, status};
 
 use crate::{CiJobs, Grant, GrantId, InvalidGrantPermissions};
 
@@ -31,7 +31,7 @@ pub struct Path {
 #[schemars(rename = "UpdateGrantRequest")]
 pub struct Request {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub permissions: Option<Vec<Permission>>,
+    pub permissions: Option<Permissions>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ci_jobs: Option<CiJobs>,
 }

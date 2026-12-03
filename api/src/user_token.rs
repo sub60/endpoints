@@ -1,4 +1,4 @@
-use sub60_endpoints_common::{Permission, Timestamp};
+use sub60_endpoints_common::{Permissions, Timestamp};
 
 use crate::{Expiration, UserTokenId};
 
@@ -16,7 +16,7 @@ pub struct UserToken {
     pub id: UserTokenId,
     pub description: String,
     /// The most the token can do, whatever its user's grants.
-    pub max_permissions: Vec<Permission>,
+    pub max_permissions: Permissions,
     pub created_at: Timestamp,
     pub expires_at: Expiration,
     /// A recent time the token authenticated a request, or `None` if it never

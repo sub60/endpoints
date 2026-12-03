@@ -5,7 +5,7 @@
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{Permission, error};
+use sub60_endpoints_common::{Permissions, error};
 
 use crate::{Cache, InvalidPublicPermissions, cache_get};
 
@@ -29,7 +29,7 @@ pub struct Request {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub priority: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub public_permissions: Option<Vec<Permission>>,
+    pub public_permissions: Option<Permissions>,
 }
 
 #[derive(

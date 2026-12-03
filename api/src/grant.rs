@@ -1,5 +1,5 @@
 use http::StatusCode;
-use sub60_endpoints_common::{Permission, Timestamp};
+use sub60_endpoints_common::{Permissions, Timestamp};
 
 use crate::{AccountId, CacheId, GrantId, MachineTokenId};
 
@@ -17,7 +17,7 @@ pub struct Grant {
     pub id: GrantId,
     pub principal: Principal,
     pub target: Target,
-    pub permissions: Vec<Permission>,
+    pub permissions: Permissions,
     pub created_by: AccountId,
     pub created_at: Timestamp,
 }
@@ -92,7 +92,7 @@ pub enum Target {
      accounts"
 )]
 pub struct InvalidGrantPermissions {
-    pub invalid: Vec<Permission>,
+    pub invalid: Permissions,
 }
 
 /// The grant a principal already has on a target.

@@ -5,7 +5,7 @@
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Created, WithStatusOf};
-use sub60_endpoints_common::{Permission, error, status};
+use sub60_endpoints_common::{Permissions, error, status};
 
 use crate::{Expiration, UserToken, user_token_list};
 
@@ -26,7 +26,7 @@ pub struct Endpoint;
 #[schemars(rename = "CreateUserTokenRequest")]
 pub struct Request {
     pub description: String,
-    pub max_permissions: Vec<Permission>,
+    pub max_permissions: Permissions,
     pub expires_at: Expiration,
 }
 

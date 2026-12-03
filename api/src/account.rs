@@ -1,4 +1,4 @@
-use sub60_endpoints_common::{AccountName, Permission, Timestamp};
+use sub60_endpoints_common::{AccountName, Permissions, Timestamp};
 
 use crate::AccountId;
 
@@ -18,7 +18,7 @@ pub struct Account {
     /// The time the account was created.
     pub created_at: Timestamp,
     /// The permissions the request's principal has on the account.
-    pub my_permissions: Vec<Permission>,
+    pub my_permissions: Permissions,
 }
 
 #[derive(

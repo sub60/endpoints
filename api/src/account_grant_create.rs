@@ -5,7 +5,7 @@
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Created, WithStatusOf};
-use sub60_endpoints_common::{Permission, error, status};
+use sub60_endpoints_common::{Permissions, error, status};
 
 use crate::{ExistingGrant, Grant, Principal, account_grant_list};
 
@@ -26,7 +26,7 @@ pub struct Endpoint;
 #[schemars(rename = "CreateAccountGrantRequest")]
 pub struct Request {
     pub principal: Principal,
-    pub permissions: Vec<Permission>,
+    pub permissions: Permissions,
 }
 
 #[derive(

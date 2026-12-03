@@ -1,3 +1,5 @@
+use alloc::borrow::Cow;
+use alloc::vec::Vec;
 use core::{fmt, iter, ops};
 
 /// Something a request can be allowed to do to a cache or an account.
@@ -171,6 +173,62 @@ impl fmt::Debug for Permissions {
     }
 }
 
+impl serde::Serialize for Permissions {
+    #[inline]
+    fn serialize<S: serde::Serializer>(
+        &self,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        serializer.collect_seq(self.iter())
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for Permissions {
+    #[inline]
+    fn deserialize<D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        struct Visitor;
+
+        impl<'de> serde::de::Visitor<'de> for Visitor {
+            type Value = Permissions;
+
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("a list of permissions")
+            }
+
+            fn visit_seq<A: serde::de::SeqAccess<'de>>(
+                self,
+                mut seq: A,
+            ) -> Result<Permissions, A::Error> {
+                let mut permissions = Permissions(0);
+                while let Some(permission) = seq.next_element::<Permission>()? {
+                    permissions.0 |= permission.bit();
+                }
+                Ok(permissions)
+            }
+        }
+
+        deserializer.deserialize_seq(Visitor)
+    }
+}
+
+impl schemars::JsonSchema for Permissions {
+    fn inline_schema() -> bool {
+        Vec::<Permission>::inline_schema()
+    }
+
+    fn json_schema(
+        generator: &mut schemars::SchemaGenerator,
+    ) -> schemars::Schema {
+        Vec::<Permission>::json_schema(generator)
+    }
+
+    fn schema_name() -> Cow<'static, str> {
+        Vec::<Permission>::schema_name()
+    }
+}
+
 impl FromIterator<Permission> for Permissions {
     #[inline]
     fn from_iter<I: IntoIterator<Item = Permission>>(iter: I) -> Self {
@@ -276,6 +334,21 @@ mod tests {
             [Permission::PullFromCache]
         );
         assert_eq!(permissions.to_bytes()[14..], [0x80, 0x01]);
+    }
+
+    #[test]
+    fn permissions_serde_roundtrip() {
+        let permissions = Permissions::new([
+            Permission::PushToCache,
+            Permission::WriteBilling,
+        ]);
+
+        let json = serde_json::to_string(&permissions).unwrap();
+
+        assert_eq!(
+            serde_json::from_str::<Permissions>(&json).unwrap(),
+            permissions
+        );
     }
 
     #[test]

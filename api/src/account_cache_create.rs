@@ -5,7 +5,7 @@
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Created, WithStatusOf};
-use sub60_endpoints_common::{CacheName, Permission, error, status};
+use sub60_endpoints_common::{CacheName, Permissions, error, status};
 
 use crate::{Cache, InvalidPublicPermissions, account_cache_list};
 
@@ -28,7 +28,7 @@ pub struct Request {
     pub name: CacheName,
     pub priority: u32,
     /// What anyone can do on the cache, with or without a token.
-    pub public_permissions: Vec<Permission>,
+    pub public_permissions: Permissions,
 }
 
 #[derive(
