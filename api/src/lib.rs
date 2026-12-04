@@ -83,7 +83,6 @@ pub use billing::{
     InvoiceReasonFromStrError,
     InvoiceStatus,
     Money,
-    NextInvoice,
     PaidPlan,
     PaidPlanFromStrError,
     PaymentMethod,

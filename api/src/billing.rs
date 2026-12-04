@@ -102,27 +102,12 @@ pub struct Subscription {
     pub plan: PaidPlan,
     pub current_period: Range<Timestamp>,
     pub max_overage_bytes: u64,
-    /// The invoice the account will be charged next, or `None` if the
-    /// subscription ends with the current period, after which the account is
-    /// back on its base plan.
-    pub next_invoice: Option<NextInvoice>,
-}
-
-#[derive(
-    Debug,
-    Clone,
-    PartialEq,
-    Eq,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-)]
-pub struct NextInvoice {
-    /// The plan the next invoice is for. This differs from the
+    /// The plan the subscription renews to at the end of the current period, or
+    /// `None` if the subscription ends with the current period, after which the
+    /// account is back on the base plan. This differs from the
     /// [current plan](`Subscription::plan`) when downgrading to a less
     /// expensive paid plan.
-    pub plan: PaidPlan,
-    pub charged_at: Timestamp,
+    pub next_plan: Option<PaidPlan>,
 }
 
 #[derive(
