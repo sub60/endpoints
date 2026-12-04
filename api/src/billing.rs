@@ -18,13 +18,40 @@ use crate::{InvoiceId, PaymentMethodId, Terms};
     schemars::JsonSchema,
 )]
 pub struct Billing {
-    /// The plan the account is on while it has no subscription.
-    pub base_plan: BasePlan,
-    /// The account's subscription, or `None` if it's on the base plan.
-    pub subscription: Option<Subscription>,
     pub billing_email: String,
     pub default_payment_method_id: Option<PaymentMethodId>,
+}
+
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+pub struct AccountPlan {
+    pub plan: Plan,
+    /// What the account's current plan includes and charges.
     pub terms: Terms,
+}
+
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[serde(untagged)]
+pub enum Plan {
+    Base(BasePlan),
+    Paid(PaidPlan),
 }
 
 #[derive(
@@ -46,6 +73,24 @@ pub enum BasePlan {
 
 #[derive(
     Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum PaidPlan {
+    Pro,
+    Business,
+    Enterprise,
+}
+
+#[derive(
+    Debug,
     Clone,
     PartialEq,
     Eq,
@@ -61,24 +106,6 @@ pub struct Subscription {
     /// subscription ends with the current period, after which the account is
     /// back on its base plan.
     pub next_invoice: Option<NextInvoice>,
-}
-
-#[derive(
-    Debug,
-    Copy,
-    Clone,
-    PartialEq,
-    Eq,
-    Hash,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-)]
-#[serde(rename_all = "snake_case")]
-pub enum PaidPlan {
-    Pro,
-    Business,
-    Enterprise,
 }
 
 #[derive(
@@ -346,6 +373,20 @@ mod tests {
 
         for plan in [PaidPlan::Pro, PaidPlan::Business, PaidPlan::Enterprise] {
             assert_name_round_trips(plan, plan.as_str());
+        }
+    }
+
+    #[test]
+    fn plan_serializes_as_its_name() {
+        for (plan, name) in [
+            (Plan::Base(BasePlan::Insider), "insider"),
+            (Plan::Paid(PaidPlan::Pro), "pro"),
+        ] {
+            assert_eq!(serde_json::to_value(plan).unwrap(), name);
+            assert_eq!(
+                serde_json::from_value::<Plan>(name.into()).unwrap(),
+                plan
+            );
         }
     }
 

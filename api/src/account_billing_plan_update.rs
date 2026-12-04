@@ -5,18 +5,14 @@
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Accepted, Ok, WithStatusOf};
-use sub60_endpoints_common::{PathParams, error, status};
+use sub60_endpoints_common::{error, status};
 
-use crate::{AccountId, Billing, ChargeConfirmation, DeclinedCharge, PaidPlan};
+use crate::{AccountPlan, ChargeConfirmation, DeclinedCharge, PaidPlan};
+
+pub type Path = crate::account_billing_plan_get::Path;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
-
-#[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/accounts/{account_id}/billing/plan")]
-pub struct Path {
-    pub account_id: AccountId,
-}
 
 #[derive(
     Debug,
@@ -40,7 +36,7 @@ pub struct Request {
 pub enum Response {
     /// The plan was changed, or its change was scheduled for the next period,
     /// and any charge the change needed was paid.
-    Changed(Ok<Json<Billing>>),
+    Changed(Ok<Json<AccountPlan>>),
 
     /// The plan's charge is waiting for the customer to confirm it.
     ConfirmationRequired(Accepted<Json<ChargeConfirmation>>),

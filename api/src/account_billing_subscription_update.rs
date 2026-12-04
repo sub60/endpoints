@@ -1,22 +1,18 @@
 //! The `PATCH /accounts/{account_id}/billing/subscription` endpoint.
 //!
-//! Changes an account's subscription, and returns the updated [`Billing`].
+//! Changes an account's [`Subscription`] and returns the updated version.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{PathParams, error, status};
+use sub60_endpoints_common::{error, status};
 
-use crate::{AccountId, Billing};
+use crate::Subscription;
+
+pub type Path = crate::account_billing_subscription_get::Path;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
-
-#[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/accounts/{account_id}/billing/subscription")]
-pub struct Path {
-    pub account_id: AccountId,
-}
 
 #[derive(
     Debug,
@@ -60,6 +56,6 @@ impl sub60_endpoints_common::Endpoint for Endpoint {
 
     type Path = Path;
     type Request = Json<Request>;
-    type Response = Ok<Json<Billing>>;
+    type Response = Ok<Json<Subscription>>;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

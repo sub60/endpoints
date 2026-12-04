@@ -11,8 +11,10 @@ pub mod account_billing_invoice_pay;
 pub mod account_billing_payment_method_create;
 pub mod account_billing_payment_method_delete;
 pub mod account_billing_payment_method_list;
+pub mod account_billing_plan_get;
 pub mod account_billing_plan_preview;
 pub mod account_billing_plan_update;
+pub mod account_billing_subscription_get;
 pub mod account_billing_subscription_update;
 pub mod account_billing_update;
 pub mod account_cache_create;
@@ -70,6 +72,7 @@ pub mod user_token_update;
 
 pub use account::{Account, AccountKind, AccountSummary};
 pub use billing::{
+    AccountPlan,
     BasePlan,
     BasePlanFromStrError,
     Billing,
@@ -85,6 +88,7 @@ pub use billing::{
     PaidPlanFromStrError,
     PaymentMethod,
     PaymentMethodKind,
+    Plan,
     Subscription,
 };
 pub use cache::{Cache, CacheUsage, InvalidPublicPermissions, PublicKey};
@@ -130,8 +134,10 @@ pub fn visit_endpoints<V: sub60_endpoints_common::EndpointVisitor>(
     visitor.visit::<account_billing_payment_method_create::Endpoint>();
     visitor.visit::<account_billing_payment_method_delete::Endpoint>();
     visitor.visit::<account_billing_payment_method_list::Endpoint>();
+    visitor.visit::<account_billing_plan_get::Endpoint>();
     visitor.visit::<account_billing_plan_preview::Endpoint>();
     visitor.visit::<account_billing_plan_update::Endpoint>();
+    visitor.visit::<account_billing_subscription_get::Endpoint>();
     visitor.visit::<account_billing_subscription_update::Endpoint>();
     visitor.visit::<account_billing_update::Endpoint>();
     visitor.visit::<account_cache_create::Endpoint>();

@@ -35,11 +35,14 @@ pub enum Error {
     /// The account or the payment method doesn't exist, or the caller can't
     /// see it.
     NotFound(error::NotFound),
-    /// The payment method is the account's default, and the account's
-    /// subscription will charge it again.
     #[display(
-        "the payment method is the default, and the account's subscription \
-         will charge it again"
+        "removing the default payment method would leave the account without \
+         a default"
+    )]
+    DefaultPaymentMethod(status::Conflict),
+    #[display(
+        "removing the payment method would leave the subscription with \
+         nothing to charge"
     )]
     PaymentMethodInUse(status::Conflict),
     Internal(error::Internal),
