@@ -6,7 +6,7 @@ use sub60_endpoints_common::Timestamp;
 use sub60_endpoints_common::response::Status;
 use url::Url;
 
-use crate::{InvoiceId, Terms};
+use crate::{InvoiceId, PaymentMethodId, Terms};
 
 #[derive(
     Debug,
@@ -22,10 +22,8 @@ pub struct Billing {
     pub base_plan: BasePlan,
     /// The account's subscription, or `None` if it's on the base plan.
     pub subscription: Option<Subscription>,
-    /// The invoices the account owes, oldest first.
-    pub open_invoices: Vec<Invoice>,
-    pub payment_method: Option<PaymentMethod>,
     pub billing_email: String,
+    pub default_payment_method_id: Option<PaymentMethodId>,
     pub terms: Terms,
 }
 
@@ -180,8 +178,23 @@ pub enum Money {
     serde::Deserialize,
     schemars::JsonSchema,
 )]
+pub struct PaymentMethod {
+    pub id: PaymentMethodId,
+    #[serde(flatten)]
+    pub kind: PaymentMethodKind,
+}
+
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
 #[serde(tag = "kind", rename_all = "snake_case")]
-pub enum PaymentMethod {
+pub enum PaymentMethodKind {
     Card {
         /// The card's network, e.g. `visa` or `mastercard`.
         brand: String,

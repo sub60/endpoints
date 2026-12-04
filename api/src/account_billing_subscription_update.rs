@@ -30,8 +30,8 @@ pub struct Path {
 )]
 #[schemars(rename = "UpdateSubscriptionRequest")]
 pub struct Request {
-    /// The new number of bytes of storage the subscription allows beyond its
-    /// plan's included amount.
+    /// The new maximum number of bytes that the account can store beyond its
+    /// plan's included storage.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_overage_bytes: Option<u64>,
 }

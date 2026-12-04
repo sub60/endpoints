@@ -14,6 +14,7 @@ use crate::{
     DeclinedCharge,
     Invoice,
     InvoiceId,
+    PaymentMethodId,
 };
 
 #[derive(Debug, Copy, Clone)]
@@ -24,6 +25,25 @@ pub struct Endpoint;
 pub struct Path {
     pub account_id: AccountId,
     pub invoice_id: InvoiceId,
+}
+
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    Default,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[schemars(rename = "PayInvoiceRequest")]
+pub struct Request {
+    /// The ID of the payment method to charge, or `None` for the account's
+    /// default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub payment_method_id: Option<PaymentMethodId>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, sub60_endpoints_common::Alternatives)]
@@ -44,6 +64,8 @@ pub enum Response {
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
+    /// The account, the invoice or the payment method doesn't exist, or the
+    /// caller can't see it.
     NotFound(error::NotFound),
     /// The invoice is already paid or void.
     #[display("the invoice isn't open")]
@@ -58,7 +80,7 @@ impl sub60_endpoints_common::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Path = Path;
-    type Request = ();
+    type Request = Json<Request>;
     type Response = Response;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

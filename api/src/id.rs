@@ -23,6 +23,7 @@ enum IdKind {
     Invoice = 8,
     Session = 9,
     Identity = 10,
+    PaymentMethod = 11,
 }
 
 /// The error returned when converting bytes that aren't an ID of the expected
@@ -149,6 +150,7 @@ id!(IdentityId, IdKind::Identity);
 id!(InvoiceId, IdKind::Invoice);
 id!(MachineGrantId, IdKind::MachineGrant);
 id!(MachineTokenId, IdKind::MachineToken);
+id!(PaymentMethodId, IdKind::PaymentMethod);
 id!(SessionId, IdKind::Session);
 id!(UserGrantId, IdKind::UserGrant);
 id!(UserId, IdKind::User);

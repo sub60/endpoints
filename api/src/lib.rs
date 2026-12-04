@@ -8,8 +8,9 @@ mod account;
 pub mod account_billing_get;
 pub mod account_billing_invoice_list;
 pub mod account_billing_invoice_pay;
+pub mod account_billing_payment_method_create;
 pub mod account_billing_payment_method_delete;
-pub mod account_billing_payment_method_update;
+pub mod account_billing_payment_method_list;
 pub mod account_billing_plan_preview;
 pub mod account_billing_plan_update;
 pub mod account_billing_subscription_update;
@@ -83,6 +84,7 @@ pub use billing::{
     PaidPlan,
     PaidPlanFromStrError,
     PaymentMethod,
+    PaymentMethodKind,
     Subscription,
 };
 pub use cache::{Cache, CacheUsage, InvalidPublicPermissions, PublicKey};
@@ -106,6 +108,7 @@ pub use id::{
     InvoiceId,
     MachineGrantId,
     MachineTokenId,
+    PaymentMethodId,
     SessionId,
     UserGrantId,
     UserId,
@@ -124,8 +127,9 @@ pub fn visit_endpoints<V: sub60_endpoints_common::EndpointVisitor>(
     visitor.visit::<account_billing_get::Endpoint>();
     visitor.visit::<account_billing_invoice_list::Endpoint>();
     visitor.visit::<account_billing_invoice_pay::Endpoint>();
+    visitor.visit::<account_billing_payment_method_create::Endpoint>();
     visitor.visit::<account_billing_payment_method_delete::Endpoint>();
-    visitor.visit::<account_billing_payment_method_update::Endpoint>();
+    visitor.visit::<account_billing_payment_method_list::Endpoint>();
     visitor.visit::<account_billing_plan_preview::Endpoint>();
     visitor.visit::<account_billing_plan_update::Endpoint>();
     visitor.visit::<account_billing_subscription_update::Endpoint>();

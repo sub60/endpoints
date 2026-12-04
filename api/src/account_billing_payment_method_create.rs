@@ -1,24 +1,19 @@
-//! The `POST /accounts/{account_id}/billing/payment-method` endpoint.
+//! The `POST /accounts/{account_id}/billing/payment-methods` endpoint.
 //!
-//! Starts changing an account's payment method. The client will then complete
-//! the change by submitting the new payment method to Stripe with the
-//! response's client secret.
+//! Starts adding a payment method to an account. The client then submits the
+//! payment method to Stripe with the response's client secret.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
+use sub60_endpoints_common::error;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{PathParams, error};
 
-use crate::AccountId;
+use crate::account_billing_payment_method_list;
+
+pub type Path = account_billing_payment_method_list::Path;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
-
-#[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/accounts/{account_id}/billing/payment-method")]
-pub struct Path {
-    pub account_id: AccountId,
-}
 
 #[derive(
     Debug,
@@ -29,9 +24,9 @@ pub struct Path {
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-#[schemars(rename = "PaymentMethodUpdate")]
+#[schemars(rename = "PaymentMethodSetup")]
 pub struct Response {
-    /// The client secret of the Stripe SetupIntent the new payment method is
+    /// The client secret of the Stripe SetupIntent the payment method is
     /// submitted with.
     pub client_secret: String,
 }

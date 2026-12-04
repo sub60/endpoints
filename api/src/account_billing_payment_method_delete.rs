@@ -1,18 +1,24 @@
-//! The `DELETE /accounts/{account_id}/billing/payment-method` endpoint.
+//! The `DELETE /accounts/{account_id}/billing/payment-methods/{payment_method_id}`
+//! endpoint.
 //!
-//! Removes an account's payment method.
+//! Removes a payment method from an account.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{NoContent, WithStatusOf};
-use sub60_endpoints_common::{error, status};
+use sub60_endpoints_common::{PathParams, error, status};
 
-use crate::account_billing_payment_method_update;
-
-pub type Path = account_billing_payment_method_update::Path;
+use crate::{AccountId, PaymentMethodId};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
+
+#[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
+#[route("/accounts/{account_id}/billing/payment-methods/{payment_method_id}")]
+pub struct Path {
+    pub account_id: AccountId,
+    pub payment_method_id: PaymentMethodId,
+}
 
 #[derive(
     Debug,
@@ -26,11 +32,14 @@ pub struct Endpoint;
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
+    /// The account or the payment method doesn't exist, or the caller can't
+    /// see it.
     NotFound(error::NotFound),
-    /// The account's subscription will charge the payment method again.
+    /// The payment method is the account's default, and the account's
+    /// subscription will charge it again.
     #[display(
-        "the account has an active subscription that will charge the payment \
-         method again"
+        "the payment method is the default, and the account's subscription \
+         will charge it again"
     )]
     PaymentMethodInUse(status::Conflict),
     Internal(error::Internal),
