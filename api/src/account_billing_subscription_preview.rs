@@ -1,6 +1,7 @@
-//! The `GET /accounts/{account_id}/billing/plan/preview` endpoint.
+//! The `GET /accounts/{account_id}/billing/subscription/preview` endpoint.
 //!
-//! Previews switching an account to a paid plan.
+//! Previews how much it would cost to subscribe an account to a paid plan or to
+//! upgrade its subscription to a more expensive one.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
@@ -14,7 +15,7 @@ use crate::{AccountId, Money, PaidPlan};
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/accounts/{account_id}/billing/plan/preview")]
+#[route("/accounts/{account_id}/billing/subscription/preview")]
 pub struct Path {
     pub account_id: AccountId,
 }
@@ -42,13 +43,12 @@ pub struct Query {
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-#[schemars(rename = "PlanPreview")]
+#[schemars(rename = "SubscriptionPreview")]
 pub struct Response {
-    /// The amount the switch charges right away, or `None` if it charges
-    /// nothing. An upgrade charges the price difference for the rest of the
-    /// current period, a first subscription the plan's full price, and a
-    /// downgrade or a switch to the current plan nothing.
-    pub charge: Option<Money>,
+    /// The amount charged right away. A first subscription charges the plan's
+    /// full price, and an upgrade the price difference for the rest of the
+    /// current period.
+    pub charge: Money,
 }
 
 #[derive(
@@ -67,6 +67,9 @@ pub enum Error {
     /// The plan is set by hand, and accounts can't switch to it themselves.
     #[display("the plan isn't self-serve")]
     NotSelfServe(status::BadRequest),
+    /// The plan doesn' cost more than the account's current subscription.
+    #[display("the plan isn't an upgrade")]
+    NotAnUpgrade(status::BadRequest),
     /// The account has unpaid invoices that have to be paid before its plan can
     /// change.
     #[display("the account has unpaid invoices")]

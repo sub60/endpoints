@@ -20,6 +20,7 @@ use crate::{InvoiceId, PaymentMethodId, Terms};
 pub struct Billing {
     pub billing_email: String,
     pub default_payment_method_id: Option<PaymentMethodId>,
+    pub base_plan: BasePlan,
 }
 
 #[derive(
@@ -100,6 +101,10 @@ pub enum PaidPlan {
 )]
 pub struct Subscription {
     pub plan: PaidPlan,
+    pub price: Money,
+    /// The price of a GiB-month of cachestorage beyond the plan's included
+    /// amount, or `None` if the subscription doesn't allow overages.
+    pub storage_overage_price: Option<Money>,
     pub current_period: Range<Timestamp>,
     pub max_overage_bytes: u64,
     /// The plan the subscription renews to at the end of the current period, or

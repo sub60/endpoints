@@ -4,10 +4,10 @@
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::response::{Ok, WithStatusOf};
+use sub60_endpoints_common::response::{Accepted, Ok, WithStatusOf};
 use sub60_endpoints_common::{error, status};
 
-use crate::Subscription;
+use crate::{ChargeConfirmation, DeclinedCharge, PaidPlan, Subscription};
 
 pub type Path = crate::account_billing_subscription_get::Path;
 
@@ -26,10 +26,20 @@ pub struct Endpoint;
 )]
 #[schemars(rename = "UpdateSubscriptionRequest")]
 pub struct Request {
+    /// The plan to switch to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plan: Option<PaidPlan>,
     /// The new maximum number of bytes that the account can store beyond its
     /// plan's included storage.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_overage_bytes: Option<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, sub60_endpoints_common::Alternatives)]
+pub enum Response {
+    Updated(Ok<Json<Subscription>>),
+    /// An upgrade's charge is waiting for the customer to confirm it.
+    ConfirmationRequired(Accepted<Json<ChargeConfirmation>>),
 }
 
 #[derive(
@@ -48,6 +58,16 @@ pub enum Error {
     /// The account is on its base plan, without a subscription.
     #[display("the account has no subscription")]
     NoSubscription(status::Conflict),
+    /// The plan is set by hand, and accounts can't switch to it themselves.
+    #[display("the plan isn't self-serve")]
+    NotSelfServe(status::BadRequest),
+    /// The account has unpaid invoices that have to be paid before its plan
+    /// can change.
+    #[display("the account has unpaid invoices")]
+    PastDue(status::Conflict),
+    /// The charge was declined.
+    #[display("the payment failed: {}", _0.reason)]
+    PaymentFailed(DeclinedCharge),
     Internal(error::Internal),
 }
 
@@ -56,6 +76,6 @@ impl sub60_endpoints_common::Endpoint for Endpoint {
 
     type Path = Path;
     type Request = Json<Request>;
-    type Response = Ok<Json<Subscription>>;
+    type Response = Response;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }
