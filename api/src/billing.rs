@@ -168,6 +168,7 @@ pub enum InvoiceReason {
 #[serde(tag = "status", rename_all = "snake_case")]
 pub enum InvoiceStatus {
     Open,
+    Processing,
     Paid { paid_at: Timestamp },
     Void { voided_at: Timestamp },
 }

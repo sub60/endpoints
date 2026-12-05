@@ -54,6 +54,7 @@ pub struct Query {
 #[schemars(rename = "InvoiceStatusFilter")]
 pub enum Status {
     Open,
+    Processing,
     Paid,
     Void,
 }

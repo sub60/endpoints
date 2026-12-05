@@ -45,7 +45,7 @@ pub struct Request {
 
 #[derive(Debug, Clone, PartialEq, Eq, sub60_endpoints_common::Alternatives)]
 pub enum Response {
-    Paid(Ok<Json<Invoice>>),
+    Charged(Ok<Json<Invoice>>),
     ConfirmationRequired(Accepted<Json<ChargeConfirmation>>),
 }
 
@@ -61,10 +61,9 @@ pub enum Response {
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
-    /// The invoice or the payment method doesn't exist, or the caller can't
-    /// see it.
+    /// The invoice or the payment method doesn't exist, or the caller can't see
+    /// it.
     NotFound(error::NotFound),
-    /// The invoice is already paid or void.
     #[display("the invoice isn't open")]
     InvoiceNotOpen(status::Conflict),
     /// The charge was declined.
