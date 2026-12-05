@@ -102,6 +102,10 @@ pub enum Error {
     /// The GitHub user has no verified email address.
     #[display("the GitHub user has no verified email address")]
     NoVerifiedEmail(status::Forbidden),
+    /// The GitHub user's verified email address isn't a valid
+    /// [`EmailAddress`].
+    #[display("the GitHub user's email address isn't valid")]
+    InvalidEmail(status::UnprocessableEntity),
     /// GitHub couldn't be reached, or answered with an unexpected response.
     #[display("the request to GitHub failed")]
     #[serde(rename = "github_unavailable")]

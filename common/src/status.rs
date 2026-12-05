@@ -54,6 +54,19 @@ pub struct Conflict;
     serde::Deserialize,
     schemars::JsonSchema,
 )]
+pub struct UnprocessableEntity;
+
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
 pub struct BadGateway;
 
 impl Status for BadRequest {
@@ -66,6 +79,10 @@ impl Status for Forbidden {
 
 impl Status for Conflict {
     const STATUS: StatusCode = StatusCode::CONFLICT;
+}
+
+impl Status for UnprocessableEntity {
+    const STATUS: StatusCode = StatusCode::UNPROCESSABLE_ENTITY;
 }
 
 impl Status for BadGateway {
