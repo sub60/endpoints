@@ -1,15 +1,15 @@
-//! The `PATCH /machine-tokens/{token_id}` endpoint.
+//! The `POST /robots/{robot_id}/tokens` endpoint.
 //!
-//! Changes a machine token's description or expiration.
+//! Creates a token for a robot.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::response::{Ok, WithStatusOf};
+use sub60_endpoints_common::response::{Created, WithStatusOf};
 use sub60_endpoints_common::{error, status};
 
-use crate::{Expiration, MachineToken, machine_token_get};
+use crate::{Expiration, RobotToken, robot_token_list};
 
-pub type Path = machine_token_get::Path;
+pub type Path = robot_token_list::Path;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -17,19 +17,32 @@ pub struct Endpoint;
 #[derive(
     Debug,
     Clone,
-    Default,
     PartialEq,
     Eq,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-#[schemars(rename = "UpdateMachineTokenRequest")]
+#[schemars(rename = "CreateRobotTokenRequest")]
 pub struct Request {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub expires_at: Option<Expiration>,
+    pub description: String,
+    pub expires_at: Expiration,
+}
+
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[schemars(rename = "NewRobotToken")]
+pub struct Response {
+    #[serde(flatten)]
+    pub token: RobotToken,
+    pub secret: String,
 }
 
 #[derive(
@@ -45,17 +58,16 @@ pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
-    /// The request's `expires_at` is in the past.
     #[display("the token's expiration time is in the past")]
     ExpiresInThePast(status::BadRequest),
     Internal(error::Internal),
 }
 
 impl sub60_endpoints_common::Endpoint for Endpoint {
-    const METHOD: Method = Method::PATCH;
+    const METHOD: Method = Method::POST;
 
     type Path = Path;
     type Request = Json<Request>;
-    type Response = Ok<Json<MachineToken>>;
+    type Response = Created<Json<Response>>;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

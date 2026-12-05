@@ -1,18 +1,34 @@
-//! The `DELETE /machine-tokens/{token_id}` endpoint.
+//! The `PATCH /robots/{robot_id}` endpoint.
 //!
-//! Revokes a machine token.
+//! Changes a robot's description.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::error;
-use sub60_endpoints_common::response::{NoContent, WithStatusOf};
+use sub60_endpoints_common::response::{Ok, WithStatusOf};
 
-use crate::machine_token_get;
+use crate::{Robot, robot_get};
 
-pub type Path = machine_token_get::Path;
+pub type Path = robot_get::Path;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
+
+#[derive(
+    Debug,
+    Clone,
+    Default,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[schemars(rename = "UpdateRobotRequest")]
+pub struct Request {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+}
 
 #[derive(
     Debug,
@@ -31,10 +47,10 @@ pub enum Error {
 }
 
 impl sub60_endpoints_common::Endpoint for Endpoint {
-    const METHOD: Method = Method::DELETE;
+    const METHOD: Method = Method::PATCH;
 
     type Path = Path;
-    type Request = ();
-    type Response = NoContent;
+    type Request = Json<Request>;
+    type Response = Ok<Json<Robot>>;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

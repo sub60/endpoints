@@ -46,8 +46,6 @@ pub enum Error {
     /// The user principal's [`id`](Principal::User::id) is an org.
     #[display("the user principal's ID is an org's, not a personal account's")]
     NotAPersonalAccount(status::BadRequest),
-    #[display("the principal is CI jobs, which can't have grants on accounts")]
-    CiJobGrantOnAccount(status::BadRequest),
     /// The principal already has a grant on the account.
     #[display(
         "the principal already has a grant on the account, so it can't get a \

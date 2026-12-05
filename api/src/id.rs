@@ -15,11 +15,11 @@ enum IdKind {
     User = 0,
     Account = 1,
     Cache = 2,
-    MachineToken = 3,
+    RobotToken = 3,
     UserToken = 4,
-    CiJobGrant = 5,
-    MachineGrant = 6,
-    UserGrant = 7,
+    Grant = 5,
+    Robot = 6,
+    CiBinding = 7,
     Invoice = 8,
     Session = 9,
     Identity = 10,
@@ -145,91 +145,16 @@ macro_rules! id {
 
 id!(AccountId, IdKind::Account);
 id!(CacheId, IdKind::Cache);
-id!(CiJobGrantId, IdKind::CiJobGrant);
+id!(CiBindingId, IdKind::CiBinding);
+id!(GrantId, IdKind::Grant);
 id!(IdentityId, IdKind::Identity);
 id!(InvoiceId, IdKind::Invoice);
-id!(MachineGrantId, IdKind::MachineGrant);
-id!(MachineTokenId, IdKind::MachineToken);
 id!(PaymentMethodId, IdKind::PaymentMethod);
+id!(RobotId, IdKind::Robot);
+id!(RobotTokenId, IdKind::RobotToken);
 id!(SessionId, IdKind::Session);
-id!(UserGrantId, IdKind::UserGrant);
 id!(UserId, IdKind::User);
 id!(UserTokenId, IdKind::UserToken);
-
-#[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
-pub enum GrantId {
-    CiJob(CiJobGrantId),
-    Machine(MachineGrantId),
-    User(UserGrantId),
-}
-
-impl fmt::Display for GrantId {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::CiJob(id) => id.fmt(f),
-            Self::Machine(id) => id.fmt(f),
-            Self::User(id) => id.fmt(f),
-        }
-    }
-}
-
-impl FromStr for GrantId {
-    type Err = IdFromStrError;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        if has_kind(s, CiJobGrantId::KIND) {
-            s.parse().map(Self::CiJob)
-        } else if has_kind(s, MachineGrantId::KIND) {
-            s.parse().map(Self::Machine)
-        } else if has_kind(s, UserGrantId::KIND) {
-            s.parse().map(Self::User)
-        } else {
-            Err(IdFromStrError)
-        }
-    }
-}
-
-impl serde::Serialize for GrantId {
-    fn serialize<S: serde::Serializer>(
-        &self,
-        serializer: S,
-    ) -> Result<S::Ok, S::Error> {
-        serializer.collect_str(self)
-    }
-}
-
-impl<'de> serde::Deserialize<'de> for GrantId {
-    fn deserialize<D: serde::Deserializer<'de>>(
-        deserializer: D,
-    ) -> Result<Self, D::Error> {
-        Cow::<'de, str>::deserialize(deserializer)?
-            .parse()
-            .map_err(serde::de::Error::custom)
-    }
-}
-
-impl schemars::JsonSchema for GrantId {
-    fn schema_name() -> Cow<'static, str> {
-        "GrantId".into()
-    }
-
-    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        let kinds =
-            [CiJobGrantId::KIND, MachineGrantId::KIND, UserGrantId::KIND]
-                .map(|kind| char::from(BASE62_ALPHABET[kind as usize]))
-                .into_iter()
-                .collect::<alloc::string::String>();
-
-        schemars::json_schema!({
-            "type": "string",
-            "pattern": format!("^[{kinds}][0-9A-Za-z]{{21}}$"),
-        })
-    }
-}
-
-fn has_kind(s: &str, kind: IdKind) -> bool {
-    s.as_bytes().first() == Some(&BASE62_ALPHABET[kind as usize])
-}
 
 fn write_id(
     kind: IdKind,

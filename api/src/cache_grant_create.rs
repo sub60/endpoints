@@ -53,7 +53,7 @@ pub enum Error {
     #[display("the user principal's ID is an org's, not a personal account's")]
     NotAPersonalAccount(status::BadRequest),
     InvalidPermissions(InvalidGrantPermissions),
-    /// The user or machine token already has a grant on the cache.
+    /// The user or robot already has a grant on the cache.
     #[display(
         "the principal already has a grant on the cache, so it can't get a \
          second one"

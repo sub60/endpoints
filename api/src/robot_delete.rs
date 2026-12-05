@@ -1,22 +1,18 @@
-//! The `GET /machine-tokens/{token_id}` endpoint.
+//! The `DELETE /robots/{robot_id}` endpoint.
 //!
-//! Gets a machine token.
+//! Deletes a robot and its tokens, CI bindings, and grants.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{PathParams, error};
+use sub60_endpoints_common::error;
+use sub60_endpoints_common::response::{NoContent, WithStatusOf};
 
-use crate::{MachineToken, MachineTokenId};
+use crate::robot_get;
+
+pub type Path = robot_get::Path;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
-
-#[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/machine-tokens/{token_id}")]
-pub struct Path {
-    pub token_id: MachineTokenId,
-}
 
 #[derive(
     Debug,
@@ -29,15 +25,16 @@ pub struct Path {
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
+    Forbidden(error::Forbidden),
     NotFound(error::NotFound),
     Internal(error::Internal),
 }
 
 impl sub60_endpoints_common::Endpoint for Endpoint {
-    const METHOD: Method = Method::GET;
+    const METHOD: Method = Method::DELETE;
 
     type Path = Path;
     type Request = ();
-    type Response = Ok<Json<MachineToken>>;
+    type Response = NoContent;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

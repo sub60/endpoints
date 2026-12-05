@@ -1,32 +1,24 @@
-//! The `POST /accounts/{account_id}/machine-tokens` endpoint.
+//! The `GET /accounts/{account_id}/robots` endpoint.
 //!
-//! Creates a machine token for an account.
+//! Lists an account's robots, newest first.
+
+use core::num::NonZeroU16;
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::response::{Created, WithStatusOf};
-use sub60_endpoints_common::{error, status};
+use sub60_endpoints_common::request::WithQuery;
+use sub60_endpoints_common::response::{Ok, WithStatusOf};
+use sub60_endpoints_common::{Cursor, PathParams, error};
 
-use crate::{Expiration, MachineToken, account_machine_token_list};
-
-pub type Path = account_machine_token_list::Path;
+use crate::{AccountId, Robot};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
-#[derive(
-    Debug,
-    Clone,
-    PartialEq,
-    Eq,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-)]
-#[schemars(rename = "CreateMachineTokenRequest")]
-pub struct Request {
-    pub description: String,
-    pub expires_at: Expiration,
+#[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
+#[route("/accounts/{account_id}/robots")]
+pub struct Path {
+    pub account_id: AccountId,
 }
 
 #[derive(
@@ -38,11 +30,25 @@ pub struct Request {
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-#[schemars(rename = "NewMachineToken")]
+pub struct Query {
+    pub limit: NonZeroU16,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<Cursor>,
+}
+
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[schemars(rename = "RobotList")]
 pub struct Response {
-    #[serde(flatten)]
-    pub token: MachineToken,
-    pub secret: String,
+    pub robots: Vec<Robot>,
+    pub next_cursor: Option<Cursor>,
 }
 
 #[derive(
@@ -56,18 +62,16 @@ pub struct Response {
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
-    Forbidden(error::Forbidden),
     NotFound(error::NotFound),
-    #[display("the token's expiration time is in the past")]
-    ExpiresInThePast(status::BadRequest),
+    InvalidCursor(error::InvalidCursor),
     Internal(error::Internal),
 }
 
 impl sub60_endpoints_common::Endpoint for Endpoint {
-    const METHOD: Method = Method::POST;
+    const METHOD: Method = Method::GET;
 
     type Path = Path;
-    type Request = Json<Request>;
-    type Response = Created<Json<Response>>;
+    type Request = WithQuery<Query>;
+    type Response = Ok<Json<Response>>;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

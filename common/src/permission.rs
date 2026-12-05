@@ -51,21 +51,18 @@ pub enum Permission {
     /// caches.
     WriteUserGrants = 9,
 
-    /// Creating and revoking an account's machine tokens, and adding, changing
-    /// and removing their grants.
-    WriteMachineGrants = 10,
-
-    /// Adding, changing and removing a cache's CI job grants.
-    WriteCiJobGrants = 11,
+    /// Creating and deleting an account's robots and their tokens, and adding,
+    /// changing and removing their grants.
+    WriteRobots = 10,
 
     /// Changing a cache's public permissions.
-    WritePublicPermissions = 12,
+    WritePublicPermissions = 11,
 
     /// Seeing an account's plan and invoices.
-    ViewBilling = 13,
+    ViewBilling = 12,
 
     /// Changing an account's plan and payment method.
-    WriteBilling = 14,
+    WriteBilling = 13,
 }
 
 /// A set of [`Permission`]s.
@@ -91,11 +88,10 @@ impl Permission {
             7 => Some(Self::RenameAccount),
             8 => Some(Self::DeleteAccount),
             9 => Some(Self::WriteUserGrants),
-            10 => Some(Self::WriteMachineGrants),
-            11 => Some(Self::WriteCiJobGrants),
-            12 => Some(Self::WritePublicPermissions),
-            13 => Some(Self::ViewBilling),
-            14 => Some(Self::WriteBilling),
+            10 => Some(Self::WriteRobots),
+            11 => Some(Self::WritePublicPermissions),
+            12 => Some(Self::ViewBilling),
+            13 => Some(Self::WriteBilling),
             _ => None,
         }
     }

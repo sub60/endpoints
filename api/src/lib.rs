@@ -23,9 +23,9 @@ pub mod account_delete;
 pub mod account_get;
 pub mod account_grant_create;
 pub mod account_grant_list;
-pub mod account_machine_token_create;
-pub mod account_machine_token_list;
 pub mod account_name_get;
+pub mod account_robot_create;
+pub mod account_robot_list;
 pub mod account_usage_get;
 pub mod auth_github_actions_token;
 pub mod auth_github_callback;
@@ -40,21 +40,28 @@ pub mod cache_path_delete;
 pub mod cache_path_get;
 pub mod cache_path_list;
 pub mod cache_update;
+mod ci_binding;
+pub mod ci_binding_delete;
+pub mod ci_binding_update;
 mod expiration;
 mod grant;
 pub mod grant_delete;
 pub mod grant_update;
 mod id;
 pub mod invoice_pay;
-mod machine_token;
-pub mod machine_token_delete;
-pub mod machine_token_get;
-pub mod machine_token_grant_list;
-pub mod machine_token_rotate;
-pub mod machine_token_update;
 mod path_info;
 pub mod payment_method_delete;
 pub mod plan_list;
+mod robot;
+pub mod robot_ci_binding_create;
+pub mod robot_ci_binding_list;
+pub mod robot_delete;
+pub mod robot_get;
+pub mod robot_grant_list;
+pub mod robot_token_create;
+pub mod robot_token_delete;
+pub mod robot_token_list;
+pub mod robot_update;
 mod session;
 pub mod storage_size;
 mod terms;
@@ -92,9 +99,9 @@ pub use billing::{
     Subscription,
 };
 pub use cache::{Cache, CacheUsage, InvalidPublicPermissions, PublicKey};
+pub use ci_binding::{CiBinding, CiJobs};
 pub use expiration::Expiration;
 pub use grant::{
-    CiJobs,
     ExistingGrant,
     Grant,
     InvalidGrantPermissions,
@@ -104,27 +111,27 @@ pub use grant::{
 pub use id::{
     AccountId,
     CacheId,
-    CiJobGrantId,
+    CiBindingId,
     GrantId,
     IdFromBytesError,
     IdFromStrError,
     IdentityId,
     InvoiceId,
-    MachineGrantId,
-    MachineTokenId,
     PaymentMethodId,
+    RobotId,
+    RobotTokenId,
     SessionId,
-    UserGrantId,
     UserId,
     UserTokenId,
 };
-pub use machine_token::MachineToken;
 pub use path_info::PathInfo;
+pub use robot::{Robot, RobotToken};
 pub use session::Session;
 pub use terms::{CachesTerms, Terms};
 pub use user_token::UserToken;
 
 /// Calls the visitor on each of the API's endpoints.
+#[expect(clippy::too_many_lines)]
 pub fn visit_endpoints<V: sub60_endpoints_common::EndpointVisitor>(
     visitor: &mut V,
 ) {
@@ -146,9 +153,9 @@ pub fn visit_endpoints<V: sub60_endpoints_common::EndpointVisitor>(
     visitor.visit::<account_get::Endpoint>();
     visitor.visit::<account_grant_create::Endpoint>();
     visitor.visit::<account_grant_list::Endpoint>();
-    visitor.visit::<account_machine_token_create::Endpoint>();
-    visitor.visit::<account_machine_token_list::Endpoint>();
     visitor.visit::<account_name_get::Endpoint>();
+    visitor.visit::<account_robot_create::Endpoint>();
+    visitor.visit::<account_robot_list::Endpoint>();
     visitor.visit::<account_usage_get::Endpoint>();
     visitor.visit::<auth_github_actions_token::Endpoint>();
     visitor.visit::<auth_github_callback::Endpoint>();
@@ -161,16 +168,22 @@ pub fn visit_endpoints<V: sub60_endpoints_common::EndpointVisitor>(
     visitor.visit::<cache_path_get::Endpoint>();
     visitor.visit::<cache_path_list::Endpoint>();
     visitor.visit::<cache_update::Endpoint>();
+    visitor.visit::<ci_binding_delete::Endpoint>();
+    visitor.visit::<ci_binding_update::Endpoint>();
     visitor.visit::<grant_delete::Endpoint>();
     visitor.visit::<grant_update::Endpoint>();
     visitor.visit::<invoice_pay::Endpoint>();
-    visitor.visit::<machine_token_delete::Endpoint>();
-    visitor.visit::<machine_token_get::Endpoint>();
-    visitor.visit::<machine_token_grant_list::Endpoint>();
-    visitor.visit::<machine_token_rotate::Endpoint>();
-    visitor.visit::<machine_token_update::Endpoint>();
     visitor.visit::<payment_method_delete::Endpoint>();
     visitor.visit::<plan_list::Endpoint>();
+    visitor.visit::<robot_ci_binding_create::Endpoint>();
+    visitor.visit::<robot_ci_binding_list::Endpoint>();
+    visitor.visit::<robot_delete::Endpoint>();
+    visitor.visit::<robot_get::Endpoint>();
+    visitor.visit::<robot_grant_list::Endpoint>();
+    visitor.visit::<robot_token_create::Endpoint>();
+    visitor.visit::<robot_token_delete::Endpoint>();
+    visitor.visit::<robot_token_list::Endpoint>();
+    visitor.visit::<robot_update::Endpoint>();
     visitor.visit::<storage_size::Endpoint>();
     visitor.visit::<user_account_list::Endpoint>();
     visitor.visit::<user_delete::Endpoint>();

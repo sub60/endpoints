@@ -1,21 +1,21 @@
-//! The `POST /machine-tokens/{token_id}/rotate` endpoint.
+//! The `DELETE /robot-tokens/{token_id}` endpoint.
 //!
-//! Gives a machine token a new secret, revoking the old one.
+//! Revokes a robot's token.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::response::{Ok, WithStatusOf};
+use sub60_endpoints_common::response::{NoContent, WithStatusOf};
 use sub60_endpoints_common::{PathParams, error};
 
-use crate::{MachineTokenId, account_machine_token_create};
+use crate::RobotTokenId;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/machine-tokens/{token_id}/rotate")]
+#[route("/robot-tokens/{token_id}")]
 pub struct Path {
-    pub token_id: MachineTokenId,
+    pub token_id: RobotTokenId,
 }
 
 #[derive(
@@ -35,10 +35,10 @@ pub enum Error {
 }
 
 impl sub60_endpoints_common::Endpoint for Endpoint {
-    const METHOD: Method = Method::POST;
+    const METHOD: Method = Method::DELETE;
 
     type Path = Path;
     type Request = ();
-    type Response = Ok<Json<account_machine_token_create::Response>>;
+    type Response = NoContent;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

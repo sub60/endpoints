@@ -1,6 +1,6 @@
-//! The `GET /machine-tokens/{token_id}/grants` endpoint.
+//! The `GET /robots/{robot_id}/grants` endpoint.
 //!
-//! Lists a machine token's grants, newest first.
+//! Lists a robot's grants, newest first.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
@@ -8,7 +8,7 @@ use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
 use sub60_endpoints_common::{PathParams, error};
 
-use crate::{MachineTokenId, account_grant_list};
+use crate::{RobotId, account_grant_list};
 
 pub type Query = account_grant_list::Query;
 
@@ -18,9 +18,9 @@ pub type Response = account_grant_list::Response;
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/machine-tokens/{token_id}/grants")]
+#[route("/robots/{robot_id}/grants")]
 pub struct Path {
-    pub token_id: MachineTokenId,
+    pub robot_id: RobotId,
 }
 
 #[derive(

@@ -1,13 +1,13 @@
 //! The `PATCH /grants/{grant_id}` endpoint.
 //!
-//! Changes a grant's permissions, or the repos and refs a CI job grant matches.
+//! Changes a grant's permissions.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
 use sub60_endpoints_common::{PathParams, Permissions, error, status};
 
-use crate::{CiJobs, Grant, GrantId, InvalidGrantPermissions};
+use crate::{Grant, GrantId, InvalidGrantPermissions};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -20,8 +20,8 @@ pub struct Path {
 
 #[derive(
     Debug,
+    Copy,
     Clone,
-    Default,
     PartialEq,
     Eq,
     serde::Serialize,
@@ -30,10 +30,7 @@ pub struct Path {
 )]
 #[schemars(rename = "UpdateGrantRequest")]
 pub struct Request {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub permissions: Option<Permissions>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub ci_jobs: Option<CiJobs>,
+    pub permissions: Permissions,
 }
 
 #[derive(
@@ -50,13 +47,6 @@ pub enum Error {
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
     InvalidPermissions(InvalidGrantPermissions),
-    /// The request has `ci_jobs`, but the grant is to a user or a machine
-    /// token.
-    #[display(
-        "the request has `ci_jobs`, but the grant is to a user or a machine \
-         token, not to CI jobs"
-    )]
-    NotACiJobGrant(status::BadRequest),
     /// The grant is the only one giving an org's owner every permission, and
     /// the request takes some away.
     #[display("the change would leave the org without an owner")]

@@ -1,8 +1,6 @@
-//! The `GET /accounts/{account_id}/machine-tokens` endpoint.
+//! The `GET /robots/{robot_id}/ci-bindings` endpoint.
 //!
-//! Lists an account's machine tokens, newest first.
-
-use core::num::NonZeroU16;
+//! Lists a robot's CI bindings, newest first.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
@@ -10,15 +8,17 @@ use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
 use sub60_endpoints_common::{Cursor, PathParams, error};
 
-use crate::{AccountId, MachineToken};
+use crate::{CiBinding, RobotId, account_robot_list};
+
+pub type Query = account_robot_list::Query;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/accounts/{account_id}/machine-tokens")]
+#[route("/robots/{robot_id}/ci-bindings")]
 pub struct Path {
-    pub account_id: AccountId,
+    pub robot_id: RobotId,
 }
 
 #[derive(
@@ -30,24 +30,9 @@ pub struct Path {
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-pub struct Query {
-    pub limit: NonZeroU16,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub cursor: Option<Cursor>,
-}
-
-#[derive(
-    Debug,
-    Clone,
-    PartialEq,
-    Eq,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-)]
-#[schemars(rename = "MachineTokenList")]
+#[schemars(rename = "CiBindingList")]
 pub struct Response {
-    pub tokens: Vec<MachineToken>,
+    pub ci_bindings: Vec<CiBinding>,
     pub next_cursor: Option<Cursor>,
 }
 
