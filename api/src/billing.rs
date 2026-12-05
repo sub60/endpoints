@@ -2,8 +2,8 @@ use core::ops::Range;
 use core::str::FromStr;
 
 use http::StatusCode;
-use sub60_endpoints_common::Timestamp;
 use sub60_endpoints_common::response::Status;
+use sub60_endpoints_common::{EmailAddress, Timestamp};
 use url::Url;
 
 use crate::{InvoiceId, PaymentMethodId, Terms};
@@ -18,7 +18,7 @@ use crate::{InvoiceId, PaymentMethodId, Terms};
     schemars::JsonSchema,
 )]
 pub struct Billing {
-    pub billing_email: String,
+    pub billing_email: EmailAddress,
     pub default_payment_method_id: Option<PaymentMethodId>,
     pub base_plan: BasePlan,
 }

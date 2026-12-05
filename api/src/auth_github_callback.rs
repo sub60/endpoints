@@ -6,7 +6,13 @@
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{PathParams, Timestamp, error, status};
+use sub60_endpoints_common::{
+    EmailAddress,
+    PathParams,
+    Timestamp,
+    error,
+    status,
+};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -76,7 +82,7 @@ pub enum LoginOutcome {
     /// The user's personal account couldn't be created because their GitHub
     /// handle is already another account's name, so they have to pick a name
     /// for it.
-    AccountNameTaken { github_email: String },
+    AccountNameTaken { github_email: EmailAddress },
 }
 
 #[derive(

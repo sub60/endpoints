@@ -5,7 +5,13 @@
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Created, WithStatusOf};
-use sub60_endpoints_common::{AccountName, PathParams, error, status};
+use sub60_endpoints_common::{
+    AccountName,
+    EmailAddress,
+    PathParams,
+    error,
+    status,
+};
 
 use crate::{Account, AccountKind};
 
@@ -29,7 +35,7 @@ pub struct Path;
 pub struct Request {
     pub name: AccountName,
     pub kind: AccountKind,
-    pub billing_email: String,
+    pub billing_email: EmailAddress,
 }
 
 #[derive(

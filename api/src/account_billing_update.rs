@@ -5,7 +5,7 @@
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{error, status};
+use sub60_endpoints_common::{EmailAddress, error};
 
 use crate::{Billing, PaymentMethodId, account_billing_get};
 
@@ -28,7 +28,7 @@ pub struct Endpoint;
 pub struct Request {
     /// The new email address billing notices are sent to.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub billing_email: Option<String>,
+    pub billing_email: Option<EmailAddress>,
     /// The ID of the payment method to make the default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default_payment_method_id: Option<PaymentMethodId>,
@@ -49,9 +49,6 @@ pub enum Error {
     /// The account or the payment method doesn't exist, or the caller can't
     /// see it.
     NotFound(error::NotFound),
-    /// The new billing email isn't a valid email address.
-    #[display("the billing email isn't a valid email address")]
-    InvalidEmail(status::BadRequest),
     Internal(error::Internal),
 }
 

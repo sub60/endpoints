@@ -13,6 +13,7 @@ pub mod body;
 mod bounded_vec;
 mod cache_name;
 mod cursor;
+mod email_address;
 mod endpoint;
 pub mod error;
 mod path_params;
@@ -26,6 +27,7 @@ pub use account_name::{AccountName, AccountNameFromStrError};
 pub use bounded_vec::{BoundedVec, BoundedVecTooLong};
 pub use cache_name::{CacheName, CacheNameFromStrError};
 pub use cursor::Cursor;
+pub use email_address::{EmailAddress, EmailAddressFromStrError};
 pub use endpoint::{Endpoint, EndpointVisitor};
 #[doc(hidden)]
 pub use path_params::__private;
