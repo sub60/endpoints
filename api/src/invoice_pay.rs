@@ -1,5 +1,4 @@
-//! The `POST /accounts/{account_id}/billing/invoices/{invoice_id}/pay`
-//! endpoint.
+//! The `POST /invoices/{invoice_id}/pay` endpoint.
 //!
 //! Pays an open invoice.
 
@@ -9,7 +8,6 @@ use sub60_endpoints_common::response::{Accepted, Ok, WithStatusOf};
 use sub60_endpoints_common::{PathParams, error, status};
 
 use crate::{
-    AccountId,
     ChargeConfirmation,
     DeclinedCharge,
     Invoice,
@@ -21,9 +19,8 @@ use crate::{
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/accounts/{account_id}/billing/invoices/{invoice_id}/pay")]
+#[route("/invoices/{invoice_id}/pay")]
 pub struct Path {
-    pub account_id: AccountId,
     pub invoice_id: InvoiceId,
 }
 
@@ -64,8 +61,8 @@ pub enum Response {
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
-    /// The account, the invoice or the payment method doesn't exist, or the
-    /// caller can't see it.
+    /// The invoice or the payment method doesn't exist, or the caller can't
+    /// see it.
     NotFound(error::NotFound),
     /// The invoice is already paid or void.
     #[display("the invoice isn't open")]

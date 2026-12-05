@@ -1,4 +1,4 @@
-//! The `PATCH /accounts/{account_id}/machine-tokens/{token_id}` endpoint.
+//! The `PATCH /machine-tokens/{token_id}` endpoint.
 //!
 //! Changes a machine token's description or expiration.
 
@@ -7,9 +7,9 @@ use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
 use sub60_endpoints_common::{error, status};
 
-use crate::{Expiration, MachineToken, account_machine_token_get};
+use crate::{Expiration, MachineToken, machine_token_get};
 
-pub type Path = account_machine_token_get::Path;
+pub type Path = machine_token_get::Path;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;

@@ -1,4 +1,4 @@
-//! The `DELETE /accounts/{account_id}/machine-tokens/{token_id}` endpoint.
+//! The `DELETE /machine-tokens/{token_id}` endpoint.
 //!
 //! Revokes a machine token.
 
@@ -7,9 +7,9 @@ use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::error;
 use sub60_endpoints_common::response::{NoContent, WithStatusOf};
 
-use crate::account_machine_token_get;
+use crate::machine_token_get;
 
-pub type Path = account_machine_token_get::Path;
+pub type Path = machine_token_get::Path;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;

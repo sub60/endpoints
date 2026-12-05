@@ -1,26 +1,20 @@
-//! The `GET /accounts/{account_id}/machine-tokens/{token_id}/grants` endpoint.
+//! The `GET /machine-tokens/{token_id}` endpoint.
 //!
-//! Lists a machine token's grants, newest first.
+//! Gets a machine token.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
 use sub60_endpoints_common::{PathParams, error};
 
-use crate::{AccountId, MachineTokenId, account_grant_list};
-
-pub type Query = account_grant_list::Query;
-
-pub type Response = account_grant_list::Response;
+use crate::{MachineToken, MachineTokenId};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/accounts/{account_id}/machine-tokens/{token_id}/grants")]
+#[route("/machine-tokens/{token_id}")]
 pub struct Path {
-    pub account_id: AccountId,
     pub token_id: MachineTokenId,
 }
 
@@ -36,7 +30,6 @@ pub struct Path {
 pub enum Error {
     Unauthorized(error::Unauthorized),
     NotFound(error::NotFound),
-    InvalidCursor(error::InvalidCursor),
     Internal(error::Internal),
 }
 
@@ -44,7 +37,7 @@ impl sub60_endpoints_common::Endpoint for Endpoint {
     const METHOD: Method = Method::GET;
 
     type Path = Path;
-    type Request = WithQuery<Query>;
-    type Response = Ok<Json<Response>>;
+    type Request = ();
+    type Response = Ok<Json<MachineToken>>;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

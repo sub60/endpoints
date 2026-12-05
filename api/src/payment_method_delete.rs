@@ -1,22 +1,20 @@
-//! The `DELETE /accounts/{account_id}/billing/payment-methods/{payment_method_id}`
-//! endpoint.
+//! The `DELETE /payment-methods/{payment_method_id}` endpoint.
 //!
-//! Removes a payment method from an account.
+//! Removes a payment method from its account.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{NoContent, WithStatusOf};
 use sub60_endpoints_common::{PathParams, error, status};
 
-use crate::{AccountId, PaymentMethodId};
+use crate::PaymentMethodId;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/accounts/{account_id}/billing/payment-methods/{payment_method_id}")]
+#[route("/payment-methods/{payment_method_id}")]
 pub struct Path {
-    pub account_id: AccountId,
     pub payment_method_id: PaymentMethodId,
 }
 
@@ -32,8 +30,7 @@ pub struct Path {
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
-    /// The account or the payment method doesn't exist, or the caller can't
-    /// see it.
+    /// The payment method doesn't exist, or the caller can't see it.
     NotFound(error::NotFound),
     #[display(
         "removing the default payment method would leave the account without \

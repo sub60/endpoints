@@ -1,5 +1,4 @@
-//! The `POST /accounts/{account_id}/machine-tokens/{token_id}/rotate`
-//! endpoint.
+//! The `POST /machine-tokens/{token_id}/rotate` endpoint.
 //!
 //! Gives a machine token a new secret, revoking the old one.
 
@@ -8,15 +7,14 @@ use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
 use sub60_endpoints_common::{PathParams, error};
 
-use crate::{AccountId, MachineTokenId, account_machine_token_create};
+use crate::{MachineTokenId, account_machine_token_create};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/accounts/{account_id}/machine-tokens/{token_id}/rotate")]
+#[route("/machine-tokens/{token_id}/rotate")]
 pub struct Path {
-    pub account_id: AccountId,
     pub token_id: MachineTokenId,
 }
 
