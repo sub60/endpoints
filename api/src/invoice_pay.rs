@@ -28,7 +28,6 @@ pub struct Path {
     Debug,
     Copy,
     Clone,
-    Default,
     PartialEq,
     Eq,
     serde::Serialize,
@@ -37,10 +36,8 @@ pub struct Path {
 )]
 #[schemars(rename = "PayInvoiceRequest")]
 pub struct Request {
-    /// The ID of the payment method to charge, or `None` for the account's
-    /// default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub payment_method_id: Option<PaymentMethodId>,
+    /// The ID of the payment method to charge.
+    pub payment_method_id: PaymentMethodId,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, sub60_endpoints_common::Alternatives)]
