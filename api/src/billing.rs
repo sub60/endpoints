@@ -323,16 +323,7 @@ impl PaidPlan {
 impl Invoice {
     pub fn is_overdue(&self, now: Timestamp) -> bool {
         match self.status {
-            InvoiceStatus::Open { payment_pending_since } => {
-                self.due_at < now
-                    && payment_pending_since.is_none_or(|since| {
-                        // We only allow in-flight payments to hold off an
-                        // overdue status if they're started by the due date,
-                        // otherwise trying to pay over and over with a method
-                        // that takes days to settle would postpone it forever.
-                        since > self.due_at
-                    })
-            },
+            InvoiceStatus::Open { .. } => self.due_at < now,
             InvoiceStatus::Paid { .. } | InvoiceStatus::Void { .. } => false,
         }
     }
