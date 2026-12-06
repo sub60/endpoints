@@ -4,7 +4,6 @@ use core::str::FromStr;
 use http::StatusCode;
 use sub60_endpoints_common::response::Status;
 use sub60_endpoints_common::{EmailAddress, Timestamp};
-use url::Url;
 
 use crate::{InvoiceId, PaymentMethodId, Terms};
 
@@ -134,7 +133,6 @@ pub struct Invoice {
     pub due_at: Timestamp,
     #[serde(flatten)]
     pub status: InvoiceStatus,
-    pub pdf_url: Url,
 }
 
 #[derive(
@@ -157,11 +155,9 @@ pub enum InvoiceReason {
 
 #[derive(
     Debug,
-    Copy,
     Clone,
     PartialEq,
     Eq,
-    Hash,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
@@ -170,16 +166,30 @@ pub enum InvoiceReason {
 pub enum InvoiceStatus {
     Open {
         /// Open invoices can have a payment that was started but hasn't settled
-        /// yet, e.g. a bank debit that takes a few days. This is the time that
-        /// payment was started, or `None` if there isn't one.
-        payment_pending_since: Option<Timestamp>,
+        /// yet, e.g. a bank debit that takes a few days.
+        pending_payment: Option<Payment>,
     },
     Paid {
-        paid_at: Timestamp,
+        payment: Payment,
+        settled_at: Timestamp,
     },
     Void {
         voided_at: Timestamp,
     },
+}
+
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+pub struct Payment {
+    pub method: PaymentMethodKind,
+    pub started_at: Timestamp,
 }
 
 #[derive(

@@ -49,6 +49,7 @@ pub mod grant_delete;
 pub mod grant_update;
 mod id;
 pub mod invoice_pay;
+pub mod invoice_pdf_get;
 mod path_info;
 pub mod payment_method_delete;
 pub mod plan_list;
@@ -95,6 +96,7 @@ pub use billing::{
     Money,
     PaidPlan,
     PaidPlanFromStrError,
+    Payment,
     PaymentMethod,
     PaymentMethodKind,
     Plan,
@@ -129,7 +131,7 @@ pub use id::{
 pub use path_info::PathInfo;
 pub use robot::{Robot, RobotToken};
 pub use session::Session;
-pub use terms::{CachesTerms, Terms};
+pub use terms::{CachesTerms, Charges, PaymentTerms, Terms};
 pub use user_token::UserToken;
 
 /// Calls the visitor on each of the API's endpoints.
@@ -175,6 +177,7 @@ pub fn visit_endpoints<V: sub60_endpoints_common::EndpointVisitor>(
     visitor.visit::<grant_delete::Endpoint>();
     visitor.visit::<grant_update::Endpoint>();
     visitor.visit::<invoice_pay::Endpoint>();
+    visitor.visit::<invoice_pdf_get::Endpoint>();
     visitor.visit::<payment_method_delete::Endpoint>();
     visitor.visit::<plan_list::Endpoint>();
     visitor.visit::<robot_ci_binding_create::Endpoint>();

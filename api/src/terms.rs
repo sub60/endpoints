@@ -1,3 +1,5 @@
+use core::time::Duration;
+
 use crate::Money;
 
 #[derive(
@@ -10,8 +12,39 @@ use crate::Money;
     schemars::JsonSchema,
 )]
 pub struct Terms {
-    pub price: Money,
     pub caches: CachesTerms,
+    pub charges: Option<Charges>,
+}
+
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+pub struct Charges {
+    pub price: Money,
+    pub payment: PaymentTerms,
+}
+
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+pub struct PaymentTerms {
+    /// The time between when an invoice is issued and when it's due, in
+    /// seconds.
+    #[serde(with = "secs")]
+    #[schemars(with = "u64")]
+    pub due_after: Duration,
 }
 
 #[derive(
@@ -31,4 +64,24 @@ pub struct CachesTerms {
     pub overage_price: Option<Money>,
     /// Whether the account can have private caches.
     pub allows_private: bool,
+}
+
+/// Serializes a [`Duration`] as its number of whole seconds.
+mod secs {
+    use core::time::Duration;
+
+    use serde::{Deserialize, Deserializer, Serializer};
+
+    pub(super) fn serialize<S: Serializer>(
+        duration: &Duration,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        serializer.serialize_u64(duration.as_secs())
+    }
+
+    pub(super) fn deserialize<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Duration, D::Error> {
+        u64::deserialize(deserializer).map(Duration::from_secs)
+    }
 }

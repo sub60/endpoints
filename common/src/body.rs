@@ -4,7 +4,7 @@ use alloc::borrow::Cow;
 use core::marker::PhantomData;
 use core::{any, fmt};
 
-use bytes::BufMut;
+use bytes::{BufMut, Bytes};
 use schemars::{JsonSchema, Schema, SchemaGenerator};
 use serde_json::{Map, Value};
 
@@ -45,6 +45,10 @@ pub trait Decode: Body + Sized {
 )]
 #[serde(transparent)]
 pub struct Json<T>(pub T);
+
+/// A body holding a PDF document.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Pdf(pub Bytes);
 
 /// A `T` serialized with a `message` from `T`'s `Display` impl.
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
@@ -183,6 +187,15 @@ impl<T: JsonSchema> Body for Json<T> {
     }
 }
 
+impl Body for Pdf {
+    const MEDIA_TYPE: Option<&'static str> = Some("application/pdf");
+
+    #[inline]
+    fn schema(_: &mut SchemaGenerator) -> Schema {
+        schemars::json_schema!({ "type": "string", "format": "binary" })
+    }
+}
+
 impl<B: Body, const I: usize> Body for Variant<B, I> {
     const MEDIA_TYPE: Option<&'static str> = B::MEDIA_TYPE;
 
@@ -222,9 +235,25 @@ where
     }
 }
 
+impl Decode for Pdf {
+    type Error = core::convert::Infallible;
+
+    #[inline]
+    fn decode(bytes: &[u8]) -> Result<Self, Self::Error> {
+        Ok(Self(Bytes::copy_from_slice(bytes)))
+    }
+}
+
 impl Encode for () {
     #[inline]
     fn encode(&self, _: &mut impl BufMut) {}
+}
+
+impl Encode for Pdf {
+    #[inline]
+    fn encode(&self, buf: &mut impl BufMut) {
+        buf.put_slice(&self.0);
+    }
 }
 
 impl<T: JsonSchema + serde::Serialize> Encode for Json<T> {
@@ -290,6 +319,7 @@ mod tests {
     fn bodies_round_trip() {
         assert_round_trips(());
         assert_round_trips(Json(vec![1_u32, 2, 3]));
+        assert_round_trips(Pdf(Bytes::from_static(b"%PDF-1.7")));
     }
 
     #[test]
