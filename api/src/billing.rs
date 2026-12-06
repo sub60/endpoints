@@ -130,7 +130,7 @@ pub struct Invoice {
     pub reason: InvoiceReason,
     pub plan: PaidPlan,
     pub period: Range<Timestamp>,
-    pub amount: Money,
+    pub total: Money,
     #[serde(flatten)]
     pub status: InvoiceStatus,
     pub pdf_url: Url,
@@ -175,6 +175,7 @@ pub enum InvoiceStatus {
 
 #[derive(
     Debug,
+    Copy,
     Clone,
     PartialEq,
     Eq,
@@ -182,9 +183,26 @@ pub enum InvoiceStatus {
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-#[serde(tag = "kind", rename_all = "snake_case")]
-pub enum Money {
-    Usd { cents: u64 },
+pub struct Money {
+    pub currency: Currency,
+    /// The amount in the currency's smallest unit (e.g. cents for USD).
+    pub amount: u64,
+}
+
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[serde(rename_all = "UPPERCASE")]
+pub enum Currency {
+    Usd,
 }
 
 #[derive(
@@ -258,6 +276,11 @@ pub struct DeclinedCharge {
 #[display("unknown base plan")]
 pub struct BasePlanFromStrError;
 
+/// The error returned when parsing text that isn't a [`Currency`]'s code.
+#[derive(Debug, Copy, Clone, PartialEq, Eq, derive_more::Display)]
+#[display("unknown currency")]
+pub struct CurrencyFromStrError;
+
 /// The error returned when parsing text that isn't a [`PaidPlan`]'s name.
 #[derive(Debug, Copy, Clone, PartialEq, Eq, derive_more::Display)]
 #[display("unknown paid plan")]
@@ -298,6 +321,17 @@ impl InvoiceReason {
     }
 }
 
+impl Currency {
+    /// Returns the currency's [ISO 4217] code.
+    ///
+    /// [ISO 4217]: https://en.wikipedia.org/wiki/ISO_4217
+    pub const fn iso_code(self) -> &'static str {
+        match self {
+            Self::Usd => "USD",
+        }
+    }
+}
+
 impl FromStr for BasePlan {
     type Err = BasePlanFromStrError;
 
@@ -331,11 +365,24 @@ impl FromStr for InvoiceReason {
     }
 }
 
+impl FromStr for Currency {
+    type Err = CurrencyFromStrError;
+
+    fn from_str(iso_code: &str) -> Result<Self, Self::Err> {
+        [Self::Usd]
+            .into_iter()
+            .find(|currency| currency.iso_code() == iso_code)
+            .ok_or(CurrencyFromStrError)
+    }
+}
+
 impl core::error::Error for BasePlanFromStrError {}
 
 impl core::error::Error for PaidPlanFromStrError {}
 
 impl core::error::Error for InvoiceReasonFromStrError {}
+
+impl core::error::Error for CurrencyFromStrError {}
 
 impl Status for DeclinedCharge {
     const STATUS: StatusCode = StatusCode::PAYMENT_REQUIRED;
@@ -393,6 +440,11 @@ mod tests {
     }
 
     #[test]
+    fn currency_round_trips() {
+        assert_name_round_trips(Currency::Usd, "USD");
+    }
+
+    #[test]
     fn unknown_names_dont_parse() {
         assert_eq!("Pro".parse::<PaidPlan>(), Err(PaidPlanFromStrError));
         assert_eq!("free".parse::<PaidPlan>(), Err(PaidPlanFromStrError));
@@ -401,5 +453,7 @@ mod tests {
             "cycle".parse::<InvoiceReason>(),
             Err(InvoiceReasonFromStrError)
         );
+        assert_eq!("EUR".parse::<Currency>(), Err(CurrencyFromStrError));
+        assert_eq!("usd".parse::<Currency>(), Err(CurrencyFromStrError));
     }
 }

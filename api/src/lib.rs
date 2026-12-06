@@ -85,6 +85,8 @@ pub use billing::{
     BasePlanFromStrError,
     Billing,
     ChargeConfirmation,
+    Currency,
+    CurrencyFromStrError,
     DeclinedCharge,
     Invoice,
     InvoiceReason,

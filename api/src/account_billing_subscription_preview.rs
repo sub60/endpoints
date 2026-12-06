@@ -67,12 +67,12 @@ pub enum Error {
     /// The plan is set by hand, and accounts can't switch to it themselves.
     #[display("the plan isn't self-serve")]
     NotSelfServe(status::BadRequest),
-    /// The plan doesn' cost more than the account's current subscription.
+    /// The plan doesn't cost more than the account's current subscription.
     #[display("the plan isn't an upgrade")]
     NotAnUpgrade(status::BadRequest),
-    /// The account has unpaid invoices that have to be paid before its plan can
-    /// change.
-    #[display("the account has unpaid invoices")]
+    /// The account has overdue invoices that have to be paid before its plan
+    /// can change.
+    #[display("the account has overdue invoices")]
     PastDue(status::Conflict),
     Internal(error::Internal),
 }
