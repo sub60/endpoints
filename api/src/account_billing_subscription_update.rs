@@ -55,12 +55,20 @@ pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
+    #[display(
+        "max_overage_bytes can't be set on a subscription without storage \
+         overage"
+    )]
+    NoStorageOverage(status::BadRequest),
     /// The account is on its base plan, without a subscription.
     #[display("the account has no subscription")]
     NoSubscription(status::Conflict),
     /// The plan is set by hand, and accounts can't switch to it themselves.
     #[display("the plan isn't self-serve")]
     NotSelfServe(status::BadRequest),
+    /// `max_overage_bytes` is larger than [`i64::MAX`].
+    #[display("max_overage_bytes is larger than 2^63 - 1")]
+    OverageTooLarge(status::BadRequest),
     /// The account has overdue invoices that have to be paid before its plan
     /// can change.
     #[display("the account has overdue invoices")]
