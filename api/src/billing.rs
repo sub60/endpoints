@@ -131,6 +131,7 @@ pub struct Invoice {
     pub plan: PaidPlan,
     pub period: Range<Timestamp>,
     pub total: Money,
+    pub due_at: Timestamp,
     #[serde(flatten)]
     pub status: InvoiceStatus,
     pub pdf_url: Url,
@@ -168,7 +169,6 @@ pub enum InvoiceReason {
 #[serde(tag = "status", rename_all = "snake_case")]
 pub enum InvoiceStatus {
     Open {
-        due_at: Timestamp,
         /// Open invoices can have a payment that was started but hasn't settled
         /// yet, e.g. a bank debit that takes a few days. This is the time that
         /// payment was started, or `None` if there isn't one.
@@ -323,14 +323,14 @@ impl PaidPlan {
 impl Invoice {
     pub fn is_overdue(&self, now: Timestamp) -> bool {
         match self.status {
-            InvoiceStatus::Open { due_at, payment_pending_since } => {
-                due_at < now
+            InvoiceStatus::Open { payment_pending_since } => {
+                self.due_at < now
                     && payment_pending_since.is_none_or(|since| {
                         // We only allow in-flight payments to hold off an
                         // overdue status if they're started by the due date,
                         // otherwise trying to pay over and over with a method
                         // that takes days to settle would postpone it forever.
-                        since > due_at
+                        since > self.due_at
                     })
             },
             InvoiceStatus::Paid { .. } | InvoiceStatus::Void { .. } => false,
