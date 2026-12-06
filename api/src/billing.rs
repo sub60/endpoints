@@ -167,10 +167,19 @@ pub enum InvoiceReason {
 )]
 #[serde(tag = "status", rename_all = "snake_case")]
 pub enum InvoiceStatus {
-    Open,
-    Processing,
-    Paid { paid_at: Timestamp },
-    Void { voided_at: Timestamp },
+    Open {
+        due_at: Timestamp,
+        /// Open invoices can have a payment that was started but hasn't settled
+        /// yet, e.g. a bank debit that takes a few days. This is the time that
+        /// payment was started, or `None` if there isn't one.
+        payment_pending_since: Option<Timestamp>,
+    },
+    Paid {
+        paid_at: Timestamp,
+    },
+    Void {
+        voided_at: Timestamp,
+    },
 }
 
 #[derive(
@@ -307,6 +316,24 @@ impl PaidPlan {
             Self::Pro => "pro",
             Self::Business => "business",
             Self::Enterprise => "enterprise",
+        }
+    }
+}
+
+impl Invoice {
+    pub fn is_overdue(&self, now: Timestamp) -> bool {
+        match self.status {
+            InvoiceStatus::Open { due_at, payment_pending_since } => {
+                due_at < now
+                    && payment_pending_since.is_none_or(|since| {
+                        // We only allow in-flight payments to hold off an
+                        // overdue status if they're started by the due date,
+                        // otherwise trying to pay over and over with a method
+                        // that takes days to settle would postpone it forever.
+                        since > due_at
+                    })
+            },
+            InvoiceStatus::Paid { .. } | InvoiceStatus::Void { .. } => false,
         }
     }
 }
