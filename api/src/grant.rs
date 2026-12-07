@@ -1,7 +1,12 @@
 use http::StatusCode;
-use sub60_endpoints_common::{Permissions, Timestamp};
-
-use crate::{AccountId, CacheId, GrantId, RobotId};
+use sub60_endpoints_common::{
+    AccountId,
+    CacheId,
+    GrantId,
+    Permissions,
+    RobotId,
+    Timestamp,
+};
 
 /// A principal's permissions on an account or a cache.
 #[derive(

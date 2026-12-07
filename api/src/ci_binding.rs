@@ -1,6 +1,6 @@
-use sub60_endpoints_common::Timestamp;
+use sub60_endpoints_common::{CiBindingId, Timestamp};
 
-use crate::{CiBindingId, Principal};
+use crate::Principal;
 
 /// A way for CI jobs to authenticate as a robot.
 #[derive(

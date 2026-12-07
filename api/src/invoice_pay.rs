@@ -5,15 +5,15 @@
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Accepted, Ok, WithStatusOf};
-use sub60_endpoints_common::{PathParams, error, status};
-
-use crate::{
-    ChargeConfirmation,
-    DeclinedCharge,
-    Invoice,
+use sub60_endpoints_common::{
     InvoiceId,
+    PathParams,
     PaymentMethodId,
+    error,
+    status,
 };
+
+use crate::{ChargeConfirmation, DeclinedCharge, Invoice};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;

@@ -1,6 +1,6 @@
-use sub60_endpoints_common::{Permissions, Timestamp};
+use sub60_endpoints_common::{Permissions, Timestamp, UserTokenId};
 
-use crate::{Expiration, UserTokenId};
+use crate::Expiration;
 
 /// A token acting as its user, with at most its `max_permissions`.
 #[derive(

@@ -1,10 +1,10 @@
 use http::StatusCode;
 #[cfg(doc)]
 use sub60_endpoints_common::Permission;
-use sub60_endpoints_common::{CacheName, Permissions, Timestamp};
+use sub60_endpoints_common::{CacheId, CacheName, Permissions, Timestamp};
 use url::Url;
 
-use crate::{AccountSummary, CacheId};
+use crate::AccountSummary;
 
 /// A public key as written in `trusted-public-keys`.
 pub type PublicKey = String;

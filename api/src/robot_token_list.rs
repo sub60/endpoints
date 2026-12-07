@@ -6,9 +6,9 @@ use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{Cursor, PathParams, error};
+use sub60_endpoints_common::{Cursor, PathParams, RobotId, error};
 
-use crate::{RobotId, RobotToken, account_robot_list};
+use crate::{RobotToken, account_robot_list};
 
 pub type Query = account_robot_list::Query;
 

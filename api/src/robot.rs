@@ -1,6 +1,6 @@
-use sub60_endpoints_common::Timestamp;
+use sub60_endpoints_common::{RobotId, RobotTokenId, Timestamp};
 
-use crate::{Expiration, Principal, RobotId, RobotTokenId};
+use crate::{Expiration, Principal};
 
 #[derive(
     Debug,

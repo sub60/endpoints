@@ -3,9 +3,14 @@ use core::str::FromStr;
 
 use http::StatusCode;
 use sub60_endpoints_common::response::Status;
-use sub60_endpoints_common::{EmailAddress, Timestamp};
+use sub60_endpoints_common::{
+    EmailAddress,
+    InvoiceId,
+    PaymentMethodId,
+    Timestamp,
+};
 
-use crate::{InvoiceId, PaymentMethodId, Terms};
+use crate::Terms;
 
 #[derive(
     Debug,

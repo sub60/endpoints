@@ -5,9 +5,9 @@
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{PathParams, error};
+use sub60_endpoints_common::{CacheId, PathParams, error};
 
-use crate::{Cache, CacheId};
+use crate::Cache;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;

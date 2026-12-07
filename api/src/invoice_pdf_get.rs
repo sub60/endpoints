@@ -5,9 +5,7 @@
 use http::Method;
 use sub60_endpoints_common::body::{Json, Pdf, WithMessage};
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{PathParams, error};
-
-use crate::InvoiceId;
+use sub60_endpoints_common::{InvoiceId, PathParams, error};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;

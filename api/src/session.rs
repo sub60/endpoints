@@ -1,6 +1,4 @@
-use sub60_endpoints_common::Timestamp;
-
-use crate::SessionId;
+use sub60_endpoints_common::{SessionId, Timestamp};
 
 /// A user's login in a browser.
 #[derive(

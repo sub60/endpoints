@@ -8,9 +8,9 @@ use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{CacheName, Cursor, PathParams, error};
+use sub60_endpoints_common::{AccountId, CacheName, Cursor, PathParams, error};
 
-use crate::{AccountId, Cache};
+use crate::Cache;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;

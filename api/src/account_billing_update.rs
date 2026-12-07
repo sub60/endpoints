@@ -5,9 +5,9 @@
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{EmailAddress, error};
+use sub60_endpoints_common::{EmailAddress, PaymentMethodId, error};
 
-use crate::{Billing, PaymentMethodId, account_billing_get};
+use crate::{Billing, account_billing_get};
 
 pub type Path = account_billing_get::Path;
 

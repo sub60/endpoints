@@ -5,9 +5,9 @@
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{PathParams, error, status};
+use sub60_endpoints_common::{AccountId, PathParams, error, status};
 
-use crate::{AccountId, Subscription};
+use crate::Subscription;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;

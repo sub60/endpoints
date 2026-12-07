@@ -1,6 +1,4 @@
-use sub60_endpoints_common::{AccountName, Permissions, Timestamp};
-
-use crate::AccountId;
+use sub60_endpoints_common::{AccountId, AccountName, Permissions, Timestamp};
 
 #[derive(
     Debug,

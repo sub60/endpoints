@@ -16,6 +16,7 @@ mod cursor;
 mod email_address;
 mod endpoint;
 pub mod error;
+mod resource_ids;
 mod path_params;
 mod permission;
 pub mod request;
@@ -29,6 +30,24 @@ pub use cache_name::{CacheName, CacheNameFromStrError};
 pub use cursor::Cursor;
 pub use email_address::{EmailAddress, EmailAddressFromStrError};
 pub use endpoint::{Endpoint, EndpointVisitor};
+pub use resource_ids::{
+    AccountId,
+    AnyoneId,
+    CacheId,
+    CiBindingId,
+    GrantId,
+    IdFromBytesError,
+    IdFromStrError,
+    IdentityId,
+    InvoiceId,
+    PaymentMethodId,
+    ResourceId,
+    RobotId,
+    RobotTokenId,
+    SessionId,
+    UserId,
+    UserTokenId,
+};
 #[doc(hidden)]
 pub use path_params::__private;
 pub use path_params::{PathParams, PathParamsError};
