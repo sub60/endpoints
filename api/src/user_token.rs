@@ -1,8 +1,8 @@
-use sub60_endpoints_common::{Permissions, Timestamp, UserTokenId};
+use sub60_endpoints_common::{Permission, Timestamp, UserTokenId};
 
 use crate::Expiration;
 
-/// A token acting as its user, with at most its `max_permissions`.
+/// A token acting as its user, narrowed to its `permissions`.
 #[derive(
     Debug,
     Clone,
@@ -15,8 +15,8 @@ use crate::Expiration;
 pub struct UserToken {
     pub id: UserTokenId,
     pub description: String,
-    /// The most the token can do, whatever its user's grants.
-    pub max_permissions: Permissions,
+    /// The permissions of its user that the token can use.
+    pub permissions: Vec<Permission>,
     pub created_at: Timestamp,
     pub expires_at: Expiration,
     /// A recent time the token authenticated a request, or `None` if it never

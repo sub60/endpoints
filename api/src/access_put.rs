@@ -1,0 +1,81 @@
+//! The `PUT /access/{resource}/{principal}` endpoint.
+//!
+//! Gives a principal access to a resource, or replaces its permissions.
+
+use http::Method;
+use sub60_endpoints_common::body::{Json, WithMessage};
+use sub60_endpoints_common::response::{Ok, WithStatusOf};
+use sub60_endpoints_common::{
+    AnyResourceId,
+    BoundedVec,
+    PathParams,
+    Permission,
+    error,
+    status,
+};
+
+use crate::{Access, InvalidPermissions, MAX_PERMISSIONS, Principal};
+
+#[derive(Debug, Copy, Clone)]
+pub struct Endpoint;
+
+#[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
+#[route("/access/{resource}/{principal}")]
+pub struct Path {
+    pub resource: AnyResourceId,
+    pub principal: Principal,
+}
+
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[schemars(rename = "PutAccessRequest")]
+pub struct Request {
+    pub permissions: BoundedVec<Permission, MAX_PERMISSIONS>,
+}
+
+#[derive(
+    Debug,
+    derive_more::Display,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+    sub60_endpoints_common::Statuses,
+)]
+#[serde(tag = "code", rename_all = "snake_case")]
+pub enum Error {
+    Unauthorized(error::Unauthorized),
+    Forbidden(error::Forbidden),
+    /// The resource or the principal doesn't exist, or the caller has no access
+    /// to the resource.
+    NotFound(error::NotFound),
+    #[display("the principal can't be given access to the resource")]
+    InvalidPrincipal(status::BadRequest),
+    #[display("the ID is an org's, not a personal account's")]
+    NotAPersonalAccount(status::BadRequest),
+    InvalidPermissions(InvalidPermissions),
+    /// The principal is the org's only owner, and the request takes some of its
+    /// permissions away.
+    #[display("the change would leave the org without an owner")]
+    LastOwner(status::Conflict),
+    /// The principal is Anyone, the request would make the cache private, but
+    /// the account's plan doesn't include private caches.
+    #[display("the account's plan doesn't include private caches")]
+    PrivateCachesNotInPlan(status::Forbidden),
+    Internal(error::Internal),
+}
+
+impl sub60_endpoints_common::Endpoint for Endpoint {
+    const METHOD: Method = Method::PUT;
+
+    type Path = Path;
+    type Request = Json<Request>;
+    type Response = Ok<Json<Access>>;
+    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+}

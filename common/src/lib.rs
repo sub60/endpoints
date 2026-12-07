@@ -16,10 +16,10 @@ mod cursor;
 mod email_address;
 mod endpoint;
 pub mod error;
-mod resource_ids;
 mod path_params;
 mod permission;
 pub mod request;
+mod resource_ids;
 pub mod response;
 pub mod status;
 mod timestamp;
@@ -30,27 +30,29 @@ pub use cache_name::{CacheName, CacheNameFromStrError};
 pub use cursor::Cursor;
 pub use email_address::{EmailAddress, EmailAddressFromStrError};
 pub use endpoint::{Endpoint, EndpointVisitor};
+#[doc(hidden)]
+pub use path_params::__private;
+pub use path_params::{PathParams, PathParamsError};
+pub use permission::{Action, Permission, Resource};
 pub use resource_ids::{
     AccountId,
+    AnyResourceId,
     AnyoneId,
     CacheId,
     CiBindingId,
-    GrantId,
-    IdFromBytesError,
-    IdFromStrError,
     IdentityId,
     InvoiceId,
     PaymentMethodId,
     ResourceId,
+    ResourceIdFromBytesError,
+    ResourceIdFromStrError,
+    ResourceIdKind,
+    ResourceIdKindMismatchError,
     RobotId,
     RobotTokenId,
     SessionId,
     UserId,
     UserTokenId,
 };
-#[doc(hidden)]
-pub use path_params::__private;
-pub use path_params::{PathParams, PathParamsError};
-pub use permission::{Permission, Permissions};
 pub use sub60_endpoints_macros::{Alternatives, Statuses};
 pub use timestamp::Timestamp;

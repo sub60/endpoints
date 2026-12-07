@@ -4,10 +4,10 @@
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
+use sub60_endpoints_common::error;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{Permissions, error, status};
 
-use crate::{Cache, InvalidPublicPermissions, cache_get};
+use crate::{Cache, cache_get};
 
 pub type Path = cache_get::Path;
 
@@ -28,8 +28,6 @@ pub struct Endpoint;
 pub struct Request {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub priority: Option<u32>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub public_permissions: Option<Permissions>,
 }
 
 #[derive(
@@ -45,9 +43,6 @@ pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
-    InvalidPublicPermissions(InvalidPublicPermissions),
-    #[display("the account's plan doesn't include private caches")]
-    PrivateCachesNotInPlan(status::Forbidden),
     Internal(error::Internal),
 }
 

@@ -1,12 +1,5 @@
-use alloc::borrow::Cow;
-use alloc::vec::Vec;
-use core::{fmt, iter, ops};
+use crate::AnyResourceId;
 
-/// Something a request can be allowed to do to a cache or an account.
-//
-// Each permission's u8 repr is its bit in the bytes `Permissions::to_bytes`
-// returns, so it must never change, be reused after the permission is removed,
-// or be >= 128.
 #[derive(
     Debug,
     Copy,
@@ -18,343 +11,67 @@ use core::{fmt, iter, ops};
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-#[repr(u8)]
-pub enum Permission {
-    /// Pulling store paths from a cache.
-    PullFromCache = 0,
-
-    /// Pushing store paths to a cache.
-    PushToCache = 1,
-
-    /// Listing and searching a cache's store paths, their sizes and closures.
-    ListCachePaths = 2,
-
-    /// Deleting store paths from a cache.
-    DeleteFromCache = 3,
-
-    /// Changing a cache's settings.
-    ConfigureCache = 4,
-
-    /// Deleting a cache.
-    DeleteCache = 5,
-
-    /// Creating caches in an account.
-    CreateCache = 6,
-
-    /// Changing an account's name.
-    RenameAccount = 7,
-
-    /// Deleting an account and all its caches.
-    DeleteAccount = 8,
-
-    /// Adding, changing and removing the user grants on an account and its
-    /// caches.
-    WriteUserGrants = 9,
-
-    /// Creating and deleting an account's robots and their tokens, and adding,
-    /// changing and removing their grants.
-    WriteRobots = 10,
-
-    /// Changing a cache's public permissions.
-    WritePublicPermissions = 11,
-
-    /// Seeing an account's plan and invoices.
-    ViewBilling = 12,
-
-    /// Changing an account's plan and payment method.
-    WriteBilling = 13,
+pub struct Permission {
+    /// The action, or `None` for any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action: Option<Action>,
+    /// The resource, or `None` for any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resource: Option<Resource>,
+    /// The resource whose subtree the permission is limited to, or `None` for
+    /// any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub within: Option<AnyResourceId>,
 }
 
-/// A set of [`Permission`]s.
-#[derive(Copy, Clone, PartialEq, Eq)]
-pub struct Permissions(u128);
-
-impl Permission {
-    #[inline]
-    const fn bit(self) -> u128 {
-        1 << self as u8
-    }
-
-    #[inline]
-    const fn from_repr(repr: u8) -> Option<Self> {
-        match repr {
-            0 => Some(Self::PullFromCache),
-            1 => Some(Self::PushToCache),
-            2 => Some(Self::ListCachePaths),
-            3 => Some(Self::DeleteFromCache),
-            4 => Some(Self::ConfigureCache),
-            5 => Some(Self::DeleteCache),
-            6 => Some(Self::CreateCache),
-            7 => Some(Self::RenameAccount),
-            8 => Some(Self::DeleteAccount),
-            9 => Some(Self::WriteUserGrants),
-            10 => Some(Self::WriteRobots),
-            11 => Some(Self::WritePublicPermissions),
-            12 => Some(Self::ViewBilling),
-            13 => Some(Self::WriteBilling),
-            _ => None,
-        }
-    }
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum Action {
+    Create,
+    Read,
+    /// Lets a request find the resource by enumerating or searching, without
+    /// knowing its ID.
+    List,
+    Update,
+    Delete,
 }
 
-impl Permissions {
-    /// The set of every permission, including the ones this version of the
-    /// crate doesn't know.
-    pub const ALL: Self = Self(u128::MAX);
-
-    /// Returns whether the set contains the given permission.
-    #[inline]
-    pub const fn contains(self, permission: Permission) -> bool {
-        self.0 & permission.bit() != 0
-    }
-
-    /// Returns whether the set contains every permission in `other`.
-    #[inline]
-    pub const fn contains_all(self, other: Self) -> bool {
-        self.0 & other.0 == other.0
-    }
-
-    /// The inverse of [`to_bytes`](Self::to_bytes).
-    ///
-    /// Permissions this version of the crate doesn't know are kept when
-    /// re-encoding, but [`iter`](Self::iter) skips them.
-    #[inline]
-    pub const fn from_bytes(bytes: [u8; 16]) -> Self {
-        Self(u128::from_be_bytes(bytes))
-    }
-
-    /// Returns an iterator over the permissions in the set.
-    #[inline]
-    pub fn iter(self) -> impl Iterator<Item = Permission> {
-        let mut bits = self.0;
-        iter::from_fn(move || {
-            while bits != 0 {
-                let repr = bits.trailing_zeros() as u8;
-                // Clears the lowest set bit.
-                bits &= bits - 1;
-                if let Some(permission) = Permission::from_repr(repr) {
-                    return Some(permission);
-                }
-            }
-            None
-        })
-    }
-
-    /// Creates a set containing the given permissions.
-    #[inline]
-    pub const fn new<const N: usize>(permissions: [Permission; N]) -> Self {
-        let mut bits = 0;
-        let mut idx = 0;
-        while idx < N {
-            bits |= permissions[idx].bit();
-            idx += 1;
-        }
-        Self(bits)
-    }
-
-    /// Encodes the set as 16 big-endian bytes, with bit `n` set for the
-    /// permission whose repr is `n`.
-    ///
-    /// The format is stable, i.e. bytes encoded by one version of this crate
-    /// decode to the same set in every later version.
-    #[inline]
-    pub const fn to_bytes(self) -> [u8; 16] {
-        self.0.to_be_bytes()
-    }
-}
-
-impl fmt::Debug for Permissions {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_set().entries(self.iter()).finish()
-    }
-}
-
-impl serde::Serialize for Permissions {
-    #[inline]
-    fn serialize<S: serde::Serializer>(
-        &self,
-        serializer: S,
-    ) -> Result<S::Ok, S::Error> {
-        serializer.collect_seq(self.iter())
-    }
-}
-
-impl<'de> serde::Deserialize<'de> for Permissions {
-    #[inline]
-    fn deserialize<D: serde::Deserializer<'de>>(
-        deserializer: D,
-    ) -> Result<Self, D::Error> {
-        struct Visitor;
-
-        impl<'de> serde::de::Visitor<'de> for Visitor {
-            type Value = Permissions;
-
-            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-                f.write_str("a list of permissions")
-            }
-
-            fn visit_seq<A: serde::de::SeqAccess<'de>>(
-                self,
-                mut seq: A,
-            ) -> Result<Permissions, A::Error> {
-                let mut permissions = Permissions(0);
-                while let Some(permission) = seq.next_element::<Permission>()? {
-                    permissions.0 |= permission.bit();
-                }
-                Ok(permissions)
-            }
-        }
-
-        deserializer.deserialize_seq(Visitor)
-    }
-}
-
-impl schemars::JsonSchema for Permissions {
-    fn inline_schema() -> bool {
-        Vec::<Permission>::inline_schema()
-    }
-
-    fn json_schema(
-        generator: &mut schemars::SchemaGenerator,
-    ) -> schemars::Schema {
-        Vec::<Permission>::json_schema(generator)
-    }
-
-    fn schema_name() -> Cow<'static, str> {
-        Vec::<Permission>::schema_name()
-    }
-}
-
-impl FromIterator<Permission> for Permissions {
-    #[inline]
-    fn from_iter<I: IntoIterator<Item = Permission>>(iter: I) -> Self {
-        let mut permissions = Self(0);
-        permissions.extend(iter);
-        permissions
-    }
-}
-
-impl Extend<Permission> for Permissions {
-    #[inline]
-    fn extend<I: IntoIterator<Item = Permission>>(&mut self, iter: I) {
-        for permission in iter {
-            self.0 |= permission.bit();
-        }
-    }
-}
-
-/// Returns the permissions in both `self` and `rhs`.
-impl ops::BitAnd for Permissions {
-    type Output = Self;
-
-    #[inline]
-    fn bitand(self, rhs: Self) -> Self {
-        Self(self.0 & rhs.0)
-    }
-}
-
-impl ops::BitOr for Permissions {
-    type Output = Self;
-
-    #[inline]
-    fn bitor(self, rhs: Self) -> Self {
-        Self(self.0 | rhs.0)
-    }
-}
-
-impl ops::BitOrAssign for Permissions {
-    #[inline]
-    fn bitor_assign(&mut self, rhs: Self) {
-        self.0 |= rhs.0;
-    }
-}
-
-/// Returns the permissions in `self` that aren't in `rhs`.
-impl ops::Sub for Permissions {
-    type Output = Self;
-
-    #[inline]
-    fn sub(self, rhs: Self) -> Self {
-        Self(self.0 & !rhs.0)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn every_repr_decodes_to_its_permission() {
-        for repr in 0..128 {
-            if let Some(permission) = Permission::from_repr(repr) {
-                assert_eq!(permission as u8, repr);
-            }
-        }
-    }
-
-    #[test]
-    fn to_bytes_from_bytes_roundtrip() {
-        for permissions in [
-            Permissions::new([]),
-            Permissions::new([Permission::PullFromCache]),
-            Permissions::new([
-                Permission::PushToCache,
-                Permission::WriteBilling,
-            ]),
-            Permissions::ALL,
-        ] {
-            let bytes = permissions.to_bytes();
-            assert_eq!(Permissions::from_bytes(bytes), permissions);
-        }
-    }
-
-    #[test]
-    fn all_contains_every_permission() {
-        for repr in 0..128 {
-            if let Some(permission) = Permission::from_repr(repr) {
-                assert!(
-                    Permissions::ALL.contains(permission),
-                    "{permission:?}"
-                );
-            }
-        }
-    }
-
-    #[test]
-    fn iter_skips_unknown_permissions() {
-        let mut bytes = [0; 16];
-        bytes[14..].copy_from_slice(&[0x80, 0x01]);
-        let permissions = Permissions::from_bytes(bytes);
-        assert_eq!(
-            permissions.iter().collect::<Vec<_>>(),
-            [Permission::PullFromCache]
-        );
-        assert_eq!(permissions.to_bytes()[14..], [0x80, 0x01]);
-    }
-
-    #[test]
-    fn permissions_serde_roundtrip() {
-        let permissions = Permissions::new([
-            Permission::PushToCache,
-            Permission::WriteBilling,
-        ]);
-
-        let json = serde_json::to_string(&permissions).unwrap();
-
-        assert_eq!(
-            serde_json::from_str::<Permissions>(&json).unwrap(),
-            permissions
-        );
-    }
-
-    #[test]
-    fn bitand_intersects() {
-        let pull = Permissions::new([Permission::PullFromCache]);
-        let pull_and_push = Permissions::new([
-            Permission::PullFromCache,
-            Permission::PushToCache,
-        ]);
-        assert_eq!(pull_and_push & pull, pull);
-        assert_eq!(Permissions::ALL & pull, pull);
-    }
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum Resource {
+    Access,
+    Account,
+    Anyone,
+    Billing,
+    Cache,
+    CiBinding,
+    Identity,
+    Invoice,
+    PaymentMethod,
+    Robot,
+    RobotToken,
+    Session,
+    StorePath,
+    User,
+    UserToken,
 }

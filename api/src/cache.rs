@@ -1,7 +1,5 @@
 use http::StatusCode;
-#[cfg(doc)]
-use sub60_endpoints_common::Permission;
-use sub60_endpoints_common::{CacheId, CacheName, Permissions, Timestamp};
+use sub60_endpoints_common::{CacheId, CacheName, Permission, Timestamp};
 use url::Url;
 
 use crate::AccountSummary;
@@ -34,9 +32,9 @@ pub struct Cache {
     pub priority: u32,
     pub store_dir: String,
     /// What anyone can do on the cache, with or without a token.
-    pub public_permissions: Permissions,
+    pub public_permissions: Vec<Permission>,
     /// The permissions the request's principal has on the cache.
-    pub my_permissions: Permissions,
+    pub my_permissions: Vec<Permission>,
     /// Whether the cache is private on a plan that doesn't include private
     /// caches.
     pub suspended: bool,
@@ -68,9 +66,8 @@ pub struct CacheUsage {
     pub measured_at: Timestamp,
 }
 
-/// A cache request's `public_permissions` lists permissions other than
-/// [`PullFromCache`](Permission::PullFromCache) and
-/// [`ListCachePaths`](Permission::ListCachePaths).
+/// A cache request's `public_permissions` lists permissions whose action isn't
+/// `read` or `list`, or that have a `within`.
 #[derive(
     Debug,
     Clone,
@@ -81,9 +78,9 @@ pub struct CacheUsage {
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-#[display("only PullFromCache and ListCachePaths can be public permissions")]
+#[display("public permissions can only read and list, and can't have a within")]
 pub struct InvalidPublicPermissions {
-    pub invalid: Permissions,
+    pub invalid: Vec<Permission>,
 }
 
 impl sub60_endpoints_common::response::Status for InvalidPublicPermissions {

@@ -1,15 +1,15 @@
-//! The `DELETE /grants/{grant_id}` endpoint.
+//! The `DELETE /access/{resource}/{principal}` endpoint.
 //!
-//! Removes a grant.
+//! Removes a principal's access to a resource.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{NoContent, WithStatusOf};
 use sub60_endpoints_common::{error, status};
 
-use crate::grant_update;
+use crate::access_put;
 
-pub type Path = grant_update::Path;
+pub type Path = access_put::Path;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -26,10 +26,16 @@ pub struct Endpoint;
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
+    /// The caller or the principal has no access to the resource, or the
+    /// resource doesn't exist.
     NotFound(error::NotFound),
-    /// The grant is the only one giving an org's owner every permission.
-    #[display("removing the grant would leave the org without an owner")]
+    /// The principal is an org's only owner.
+    #[display("removing the access would leave the org without an owner")]
     LastOwner(status::Conflict),
+    /// The principal is Anyone, and the account's plan doesn't include private
+    /// caches.
+    #[display("the account's plan doesn't include private caches")]
+    PrivateCachesNotInPlan(status::Forbidden),
     Internal(error::Internal),
 }
 

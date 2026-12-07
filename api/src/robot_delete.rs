@@ -1,6 +1,6 @@
 //! The `DELETE /robots/{robot_id}` endpoint.
 //!
-//! Deletes a robot and its tokens, CI bindings, and grants.
+//! Deletes a robot with its tokens and CI bindings, and removes its access.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};

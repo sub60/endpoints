@@ -4,6 +4,10 @@ extern crate alloc;
 // The derive macros name `sub60_endpoints_common` as `sub60_endpoints`.
 extern crate sub60_endpoints_common as sub60_endpoints;
 
+mod access;
+pub mod access_delete;
+pub mod access_list;
+pub mod access_put;
 mod account;
 pub mod account_billing_get;
 pub mod account_billing_invoice_list;
@@ -21,8 +25,6 @@ pub mod account_cache_list;
 pub mod account_create;
 pub mod account_delete;
 pub mod account_get;
-pub mod account_grant_create;
-pub mod account_grant_list;
 pub mod account_name_get;
 pub mod account_robot_create;
 pub mod account_robot_list;
@@ -34,8 +36,6 @@ mod billing;
 mod cache;
 pub mod cache_delete;
 pub mod cache_get;
-pub mod cache_grant_create;
-pub mod cache_grant_list;
 pub mod cache_path_delete;
 pub mod cache_path_get;
 pub mod cache_path_list;
@@ -44,20 +44,17 @@ mod ci_binding;
 pub mod ci_binding_delete;
 pub mod ci_binding_update;
 mod expiration;
-mod grant;
-pub mod grant_delete;
-pub mod grant_update;
 pub mod invoice_pay;
 pub mod invoice_pdf_get;
 mod path_info;
 pub mod payment_method_delete;
 pub mod plan_list;
+mod principal;
 mod robot;
 pub mod robot_ci_binding_create;
 pub mod robot_ci_binding_list;
 pub mod robot_delete;
 pub mod robot_get;
-pub mod robot_grant_list;
 pub mod robot_token_create;
 pub mod robot_token_delete;
 pub mod robot_token_list;
@@ -68,7 +65,6 @@ mod terms;
 pub mod user_account_list;
 pub mod user_delete;
 pub mod user_get;
-pub mod user_grant_list;
 pub mod user_session_current_delete;
 pub mod user_session_delete;
 pub mod user_session_list;
@@ -78,6 +74,7 @@ pub mod user_token_delete;
 pub mod user_token_list;
 pub mod user_token_update;
 
+pub use access::{Access, InvalidPermissions};
 pub use account::{Account, AccountKind, AccountSummary};
 pub use billing::{
     AccountPlan,
@@ -104,24 +101,23 @@ pub use billing::{
 pub use cache::{Cache, CacheUsage, InvalidPublicPermissions, PublicKey};
 pub use ci_binding::{CiBinding, CiJobs};
 pub use expiration::Expiration;
-pub use grant::{
-    ExistingGrant,
-    Grant,
-    InvalidGrantPermissions,
-    Principal,
-    Target,
-};
 pub use path_info::PathInfo;
+pub use principal::Principal;
 pub use robot::{Robot, RobotToken};
 pub use session::Session;
 pub use terms::{CachesTerms, Charges, PaymentTerms, Terms};
 pub use user_token::UserToken;
 
+/// The maximum number of permissions in a request's list.
+pub const MAX_PERMISSIONS: usize = 128;
+
 /// Calls the visitor on each of the API's endpoints.
-#[expect(clippy::too_many_lines)]
 pub fn visit_endpoints<V: sub60_endpoints_common::EndpointVisitor>(
     visitor: &mut V,
 ) {
+    visitor.visit::<access_delete::Endpoint>();
+    visitor.visit::<access_list::Endpoint>();
+    visitor.visit::<access_put::Endpoint>();
     visitor.visit::<account_billing_get::Endpoint>();
     visitor.visit::<account_billing_invoice_list::Endpoint>();
     visitor.visit::<account_billing_payment_method_create::Endpoint>();
@@ -138,8 +134,6 @@ pub fn visit_endpoints<V: sub60_endpoints_common::EndpointVisitor>(
     visitor.visit::<account_create::Endpoint>();
     visitor.visit::<account_delete::Endpoint>();
     visitor.visit::<account_get::Endpoint>();
-    visitor.visit::<account_grant_create::Endpoint>();
-    visitor.visit::<account_grant_list::Endpoint>();
     visitor.visit::<account_name_get::Endpoint>();
     visitor.visit::<account_robot_create::Endpoint>();
     visitor.visit::<account_robot_list::Endpoint>();
@@ -149,16 +143,12 @@ pub fn visit_endpoints<V: sub60_endpoints_common::EndpointVisitor>(
     visitor.visit::<auth_github_login::Endpoint>();
     visitor.visit::<cache_delete::Endpoint>();
     visitor.visit::<cache_get::Endpoint>();
-    visitor.visit::<cache_grant_create::Endpoint>();
-    visitor.visit::<cache_grant_list::Endpoint>();
     visitor.visit::<cache_path_delete::Endpoint>();
     visitor.visit::<cache_path_get::Endpoint>();
     visitor.visit::<cache_path_list::Endpoint>();
     visitor.visit::<cache_update::Endpoint>();
     visitor.visit::<ci_binding_delete::Endpoint>();
     visitor.visit::<ci_binding_update::Endpoint>();
-    visitor.visit::<grant_delete::Endpoint>();
-    visitor.visit::<grant_update::Endpoint>();
     visitor.visit::<invoice_pay::Endpoint>();
     visitor.visit::<invoice_pdf_get::Endpoint>();
     visitor.visit::<payment_method_delete::Endpoint>();
@@ -167,7 +157,6 @@ pub fn visit_endpoints<V: sub60_endpoints_common::EndpointVisitor>(
     visitor.visit::<robot_ci_binding_list::Endpoint>();
     visitor.visit::<robot_delete::Endpoint>();
     visitor.visit::<robot_get::Endpoint>();
-    visitor.visit::<robot_grant_list::Endpoint>();
     visitor.visit::<robot_token_create::Endpoint>();
     visitor.visit::<robot_token_delete::Endpoint>();
     visitor.visit::<robot_token_list::Endpoint>();
@@ -176,7 +165,6 @@ pub fn visit_endpoints<V: sub60_endpoints_common::EndpointVisitor>(
     visitor.visit::<user_account_list::Endpoint>();
     visitor.visit::<user_delete::Endpoint>();
     visitor.visit::<user_get::Endpoint>();
-    visitor.visit::<user_grant_list::Endpoint>();
     visitor.visit::<user_session_current_delete::Endpoint>();
     visitor.visit::<user_session_delete::Endpoint>();
     visitor.visit::<user_session_list::Endpoint>();
