@@ -33,7 +33,13 @@ pub use endpoint::{Endpoint, EndpointVisitor};
 #[doc(hidden)]
 pub use path_params::__private;
 pub use path_params::{PathParams, PathParamsError};
-pub use permission::{Action, Permission, Resource};
+pub use permission::{
+    Action,
+    ActionFromStrError,
+    Permission,
+    Resource,
+    ResourceFromStrError,
+};
 pub use resource_ids::{
     AccountId,
     AnyResourceId,

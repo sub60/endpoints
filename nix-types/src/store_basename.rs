@@ -10,7 +10,14 @@ use crate::{
 };
 
 /// TODO: docs.
-#[derive(Clone, PartialEq, Eq, Hash)]
+#[derive(
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    serde_with::SerializeDisplay,
+    serde_with::DeserializeFromStr,
+)]
 pub struct StoreBasename {
     /// TODO: docs.
     pub hash: StoreHash,
@@ -70,27 +77,6 @@ impl FromStr for StoreBasename {
             .map_err(StoreBaseNameFromStrError::Name)?;
 
         Ok(Self { hash, name })
-    }
-}
-
-impl serde::ser::Serialize for StoreBasename {
-    #[inline]
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: serde::Serializer,
-    {
-        serializer.collect_str(self)
-    }
-}
-
-impl<'de> serde::de::Deserialize<'de> for StoreBasename {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::de::Deserializer<'de>,
-    {
-        Cow::<'de, str>::deserialize(deserializer)?
-            .parse()
-            .map_err(serde::de::Error::custom)
     }
 }
 

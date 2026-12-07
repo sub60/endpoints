@@ -5,7 +5,7 @@ use core::str::FromStr;
 use crate::{StoreHash, StoreHashFromStrError};
 
 /// A parsed NARInfo file name of the form `{store_hash}.narinfo`.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde_with::DeserializeFromStr)]
 pub struct NarInfoFileName {
     /// The store hash in the file name.
     pub store_hash: StoreHash,
@@ -38,17 +38,6 @@ impl FromStr for NarInfoFileName {
             .parse()
             .map_err(NarInfoFileNameFromStrError::InvalidStoreHash)
             .map(|store_hash| Self { store_hash })
-    }
-}
-
-impl<'de> serde::de::Deserialize<'de> for NarInfoFileName {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::de::Deserializer<'de>,
-    {
-        Cow::<'de, str>::deserialize(deserializer)?
-            .parse()
-            .map_err(serde::de::Error::custom)
     }
 }
 

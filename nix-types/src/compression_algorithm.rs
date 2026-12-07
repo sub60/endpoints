@@ -3,7 +3,15 @@ use core::fmt;
 use core::str::FromStr;
 
 /// TODO: docs.
-#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    serde_with::SerializeDisplay,
+    serde_with::DeserializeFromStr,
+)]
 pub enum CompressionAlgorithm {
     /// TODO: docs.
     Bzip2,
@@ -18,7 +26,9 @@ pub enum CompressionAlgorithm {
 }
 
 /// The file extension produced by a given [`CompressionAlgorithm`].
-#[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
+#[derive(
+    Debug, Copy, Clone, PartialEq, Eq, Hash, serde_with::DeserializeFromStr,
+)]
 pub enum CompressionExtension {
     /// TODO: docs.
     Bzip2,
@@ -151,27 +161,6 @@ impl FromStr for CompressionAlgorithm {
     }
 }
 
-impl serde::ser::Serialize for CompressionAlgorithm {
-    #[inline]
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: serde::ser::Serializer,
-    {
-        serializer.serialize_str(self.as_str())
-    }
-}
-
-impl<'de> serde::de::Deserialize<'de> for CompressionAlgorithm {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::de::Deserializer<'de>,
-    {
-        Cow::<'de, str>::deserialize(deserializer)?
-            .parse()
-            .map_err(serde::de::Error::custom)
-    }
-}
-
 #[cfg(feature = "schemars")]
 impl schemars::JsonSchema for CompressionAlgorithm {
     fn schema_name() -> Cow<'static, str> {
@@ -205,17 +194,6 @@ impl FromStr for CompressionExtension {
             Self::XZ => Ok(Self::Xz),
             _ => Err(CompressionExtensionFromStrError::InvalidExtension),
         }
-    }
-}
-
-impl<'de> serde::de::Deserialize<'de> for CompressionExtension {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::de::Deserializer<'de>,
-    {
-        Cow::<'de, str>::deserialize(deserializer)?
-            .parse()
-            .map_err(serde::de::Error::custom)
     }
 }
 

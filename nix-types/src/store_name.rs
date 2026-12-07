@@ -7,7 +7,7 @@ use smol_str::SmolStr;
 ///
 /// This is the part of a store path that comes after the hash and a dash, e.g
 /// `"hello"` in `"/nix/store/0123456789abcdfghijklmnpqrsvwxyz-hello"`.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde_with::DeserializeFromStr)]
 pub struct StoreName(SmolStr);
 
 impl StoreName {
@@ -137,16 +137,5 @@ impl FromStr for StoreName {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         Self::validate(s)?;
         Ok(Self(SmolStr::new(s)))
-    }
-}
-
-impl<'de> serde::de::Deserialize<'de> for StoreName {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::de::Deserializer<'de>,
-    {
-        let s = SmolStr::deserialize(deserializer)?;
-        Self::validate(&s).map_err(serde::de::Error::custom)?;
-        Ok(Self(s))
     }
 }

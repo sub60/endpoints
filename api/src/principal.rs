@@ -16,7 +16,15 @@ use sub60_endpoints_common::{
     UserId,
 };
 
-#[derive(Copy, Clone, PartialEq, Eq, Hash)]
+#[derive(
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    serde_with::SerializeDisplay,
+    serde_with::DeserializeFromStr,
+)]
 pub enum Principal {
     User(UserId),
     Account(AccountId),
@@ -79,25 +87,6 @@ impl TryFrom<AnyResourceId> for Principal {
             ResourceIdKind::CiBinding => id.try_into().map(Self::CiBinding),
             _ => Err(ResourceIdKindMismatchError),
         }
-    }
-}
-
-impl serde::Serialize for Principal {
-    fn serialize<S: serde::Serializer>(
-        &self,
-        serializer: S,
-    ) -> Result<S::Ok, S::Error> {
-        serializer.collect_str(self)
-    }
-}
-
-impl<'de> serde::Deserialize<'de> for Principal {
-    fn deserialize<D: serde::Deserializer<'de>>(
-        deserializer: D,
-    ) -> Result<Self, D::Error> {
-        AnyResourceId::deserialize(deserializer)?
-            .try_into()
-            .map_err(serde::de::Error::custom)
     }
 }
 

@@ -15,7 +15,9 @@ use smol_str::SmolStr;
 /// Names keep the casing they were created with (e.g. `NixOS`). Two names that
 /// only differ in casing are considered equal as far as [`PartialEq`] and
 /// [`Hash`] are concerned.
-#[derive(Debug, Clone)]
+#[derive(
+    Debug, Clone, serde_with::SerializeDisplay, serde_with::DeserializeFromStr,
+)]
 pub struct AccountName(SmolStr);
 
 /// The type of error that can occur when parsing a string into a
@@ -227,26 +229,6 @@ impl Deref for AccountName {
 
     fn deref(&self) -> &Self::Target {
         &self.0
-    }
-}
-
-impl serde::Serialize for AccountName {
-    fn serialize<S: serde::Serializer>(
-        &self,
-        serializer: S,
-    ) -> Result<S::Ok, S::Error> {
-        serializer.serialize_str(&self.0)
-    }
-}
-
-impl<'de> serde::de::Deserialize<'de> for AccountName {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::de::Deserializer<'de>,
-    {
-        let s = SmolStr::deserialize(deserializer)?;
-        Self::validate(&s).map_err(serde::de::Error::custom)?;
-        Ok(Self(s))
     }
 }
 

@@ -5,7 +5,15 @@ use core::str::FromStr;
 type Md5Digest = [u8; 16];
 
 /// TODO: docs.
-#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    serde_with::SerializeDisplay,
+    serde_with::DeserializeFromStr,
+)]
 pub struct Etag(Md5Digest);
 
 /// The type of error that can occur when parsing a string into an [`Etag`].
@@ -56,28 +64,6 @@ impl FromStr for Etag {
         }
 
         Ok(Self(digest))
-    }
-}
-
-impl serde::ser::Serialize for Etag {
-    #[inline]
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: serde::Serializer,
-    {
-        serializer.collect_str(self)
-    }
-}
-
-impl<'de> serde::de::Deserialize<'de> for Etag {
-    #[inline]
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::de::Deserializer<'de>,
-    {
-        Cow::<'de, str>::deserialize(deserializer)?
-            .parse()
-            .map_err(serde::de::Error::custom)
     }
 }
 

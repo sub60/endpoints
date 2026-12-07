@@ -46,8 +46,14 @@ pub struct Query {
 
 /// A part of a store path's basename of at least [`MIN_LEN`](Self::MIN_LEN)
 /// characters.
-#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
-#[serde(transparent)]
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    serde_with::SerializeDisplay,
+    serde_with::DeserializeFromStr,
+)]
 pub struct BasenameFragment(String);
 
 #[derive(
@@ -186,16 +192,6 @@ impl Deref for BasenameFragment {
 
     fn deref(&self) -> &Self::Target {
         &self.0
-    }
-}
-
-impl<'de> serde::Deserialize<'de> for BasenameFragment {
-    fn deserialize<D: serde::Deserializer<'de>>(
-        deserializer: D,
-    ) -> Result<Self, D::Error> {
-        let s = String::deserialize(deserializer)?;
-        Self::validate(&s).map_err(serde::de::Error::custom)?;
-        Ok(Self(s))
     }
 }
 

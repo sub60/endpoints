@@ -11,6 +11,7 @@ http = { workspace = true }
 nix-types = { workspace = true, features = ["schemars"] }
 schemars = { workspace = true, features = ["smallvec1", "url2"] }
 serde = { workspace = true, features = ["derive"] }
+serde_with = { workspace = true }
 smallvec = { workspace = true, features = ["serde"] }
 smol_str = { workspace = true, features = ["serde"] }
 sub60-endpoints-common = { workspace = true }

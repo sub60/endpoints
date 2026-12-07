@@ -9,7 +9,15 @@ use core::str::FromStr;
 /// [RFC 5321]: https://www.rfc-editor.org/rfc/rfc5321#section-4.1.2
 /// [`Dot-string`]: https://en.wikipedia.org/wiki/Email_address#Local-part
 /// [`Domain`]: https://en.wikipedia.org/wiki/Email_address#Domain
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    serde_with::SerializeDisplay,
+    serde_with::DeserializeFromStr,
+)]
 pub struct EmailAddress(String);
 
 /// The type of error that can occur when parsing a string into an
@@ -111,26 +119,6 @@ impl Deref for EmailAddress {
 
     fn deref(&self) -> &Self::Target {
         &self.0
-    }
-}
-
-impl serde::Serialize for EmailAddress {
-    fn serialize<S: serde::Serializer>(
-        &self,
-        serializer: S,
-    ) -> Result<S::Ok, S::Error> {
-        serializer.serialize_str(&self.0)
-    }
-}
-
-impl<'de> serde::de::Deserialize<'de> for EmailAddress {
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::de::Deserializer<'de>,
-    {
-        let s = String::deserialize(deserializer)?;
-        Self::validate(&s).map_err(serde::de::Error::custom)?;
-        Ok(Self(s))
     }
 }
 

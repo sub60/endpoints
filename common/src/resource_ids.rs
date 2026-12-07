@@ -21,10 +21,26 @@ pub type UserId = ResourceId<{ ResourceIdKind::User as u8 }>;
 
 // TODO: make `KIND` a `ResourceIdKind` once `adt_const_params` is stable
 // (https://github.com/rust-lang/rust/issues/95174).
-#[derive(Copy, Clone, PartialEq, Eq, Hash)]
+#[derive(
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    serde_with::SerializeDisplay,
+    serde_with::DeserializeFromStr,
+)]
 pub struct ResourceId<const KIND: u8>([u8; 15]);
 
-#[derive(Copy, Clone, PartialEq, Eq, Hash)]
+#[derive(
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    serde_with::SerializeDisplay,
+    serde_with::DeserializeFromStr,
+)]
 pub struct AnyResourceId {
     kind: ResourceIdKind,
     random: [u8; 15],
@@ -213,59 +229,6 @@ impl<const KIND: u8> TryFrom<AnyResourceId> for ResourceId<KIND> {
         } else {
             Err(ResourceIdKindMismatchError)
         }
-    }
-}
-
-impl<const KIND: u8> serde::Serialize for ResourceId<KIND> {
-    fn serialize<S: serde::Serializer>(
-        &self,
-        serializer: S,
-    ) -> Result<S::Ok, S::Error> {
-        serializer.collect_str(self)
-    }
-}
-
-impl serde::Serialize for AnyResourceId {
-    fn serialize<S: serde::Serializer>(
-        &self,
-        serializer: S,
-    ) -> Result<S::Ok, S::Error> {
-        serializer.collect_str(self)
-    }
-}
-
-impl<'de, const KIND: u8> serde::Deserialize<'de> for ResourceId<KIND> {
-    fn deserialize<D: serde::Deserializer<'de>>(
-        deserializer: D,
-    ) -> Result<Self, D::Error> {
-        AnyResourceId::deserialize(deserializer)?
-            .try_into()
-            .map_err(serde::de::Error::custom)
-    }
-}
-
-impl<'de> serde::Deserialize<'de> for AnyResourceId {
-    fn deserialize<D: serde::Deserializer<'de>>(
-        deserializer: D,
-    ) -> Result<Self, D::Error> {
-        struct Visitor;
-
-        impl serde::de::Visitor<'_> for Visitor {
-            type Value = AnyResourceId;
-
-            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-                f.write_str("an ID")
-            }
-
-            fn visit_str<E: serde::de::Error>(
-                self,
-                s: &str,
-            ) -> Result<Self::Value, E> {
-                s.parse().map_err(E::custom)
-            }
-        }
-
-        deserializer.deserialize_str(Visitor)
     }
 }
 

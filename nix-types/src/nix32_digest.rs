@@ -7,7 +7,15 @@ use core::str::FromStr;
 const ALPHABET: &[u8; 32] = b"0123456789abcdfghijklmnpqrsvwxyz";
 
 /// A digest of `NUM_BYTES` bytes written in Nix's base32 alphabet.
-#[derive(Copy, Clone, PartialEq, Eq, Hash)]
+#[derive(
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    serde_with::SerializeDisplay,
+    serde_with::DeserializeFromStr,
+)]
 pub struct Nix32Digest<const NUM_BYTES: usize>([u8; NUM_BYTES]);
 
 /// The type of error that can occur when parsing a string into a
@@ -124,28 +132,6 @@ impl<const NUM_BYTES: usize> FromStr for Nix32Digest<NUM_BYTES> {
         let mut bytes = [0; NUM_BYTES];
         decode_chars_into_bytes(s.as_bytes(), &mut bytes);
         Ok(Self(bytes))
-    }
-}
-
-impl<const NUM_BYTES: usize> serde::ser::Serialize for Nix32Digest<NUM_BYTES> {
-    #[inline]
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: serde::Serializer,
-    {
-        serializer.collect_str(self)
-    }
-}
-
-impl<'de, const NUM_BYTES: usize> serde::de::Deserialize<'de>
-    for Nix32Digest<NUM_BYTES>
-{
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::de::Deserializer<'de>,
-    {
-        let s = Cow::<'de, str>::deserialize(deserializer)?;
-        Self::from_str(&s).map_err(serde::de::Error::custom)
     }
 }
 

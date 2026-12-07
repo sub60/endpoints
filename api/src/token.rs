@@ -39,7 +39,15 @@ pub struct Token {
 }
 
 /// The personal account or robot a token acts as.
-#[derive(Copy, Clone, PartialEq, Eq, Hash)]
+#[derive(
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    serde_with::SerializeDisplay,
+    serde_with::DeserializeFromStr,
+)]
 pub enum TokenOwner {
     Account(AccountId),
     Robot(RobotId),
@@ -82,25 +90,6 @@ impl TryFrom<AnyResourceId> for TokenOwner {
             ResourceIdKind::Robot => id.try_into().map(Self::Robot),
             _ => Err(ResourceIdKindMismatchError),
         }
-    }
-}
-
-impl serde::Serialize for TokenOwner {
-    fn serialize<S: serde::Serializer>(
-        &self,
-        serializer: S,
-    ) -> Result<S::Ok, S::Error> {
-        serializer.collect_str(self)
-    }
-}
-
-impl<'de> serde::Deserialize<'de> for TokenOwner {
-    fn deserialize<D: serde::Deserializer<'de>>(
-        deserializer: D,
-    ) -> Result<Self, D::Error> {
-        AnyResourceId::deserialize(deserializer)?
-            .try_into()
-            .map_err(serde::de::Error::custom)
     }
 }
 

@@ -13,7 +13,13 @@ use crate::{
 ///
 /// It consists of a store directory (usually `"/nix/store"`), a 32-character
 /// hash, and a name.
-#[derive(Clone, PartialEq, Eq)]
+#[derive(
+    Clone,
+    PartialEq,
+    Eq,
+    serde_with::SerializeDisplay,
+    serde_with::DeserializeFromStr,
+)]
 pub struct StorePath<StoreDir = NixStoreLiteral> {
     store_dir: StoreDir,
     basename: StoreBasename,
@@ -113,30 +119,6 @@ impl<StoreDir: FromStr> FromStr for StorePath<StoreDir> {
             .map_err(StorePathFromStrError::BaseName)?;
 
         Ok(Self { store_dir, basename })
-    }
-}
-
-impl<StoreDir: Display> serde::ser::Serialize for StorePath<StoreDir> {
-    #[inline]
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: serde::ser::Serializer,
-    {
-        serializer.collect_str(self)
-    }
-}
-
-impl<'de, StoreDir> serde::de::Deserialize<'de> for StorePath<StoreDir>
-where
-    StoreDir: FromStr<Err: fmt::Display>,
-{
-    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: serde::de::Deserializer<'de>,
-    {
-        Cow::<'de, str>::deserialize(deserializer)?
-            .parse()
-            .map_err(serde::de::Error::custom)
     }
 }
 
