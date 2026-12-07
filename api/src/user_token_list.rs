@@ -1,6 +1,6 @@
 //! The `GET /user/tokens` endpoint.
 //!
-//! Lists the caller's user tokens, newest first.
+//! Lists the caller's tokens, newest first.
 
 use core::num::NonZeroU16;
 
@@ -10,7 +10,7 @@ use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
 use sub60_endpoints_common::{Cursor, PathParams, error};
 
-use crate::UserToken;
+use crate::Token;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -43,9 +43,9 @@ pub struct Query {
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-#[schemars(rename = "UserTokenList")]
+#[schemars(rename = "TokenList")]
 pub struct Response {
-    pub tokens: Vec<UserToken>,
+    pub tokens: Vec<Token>,
     pub next_cursor: Option<Cursor>,
 }
 
@@ -60,6 +60,10 @@ pub struct Response {
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
+    Forbidden(error::Forbidden),
+    /// The tokens' user or robot doesn't exist, or the caller has no access to
+    /// it.
+    NotFound(error::NotFound),
     InvalidCursor(error::InvalidCursor),
     Internal(error::Internal),
 }

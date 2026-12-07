@@ -6,11 +6,13 @@ use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{Cursor, PathParams, RobotId, error};
+use sub60_endpoints_common::{PathParams, RobotId};
 
-use crate::{RobotToken, account_robot_list};
+use crate::user_token_list;
 
-pub type Query = account_robot_list::Query;
+pub type Query = user_token_list::Query;
+pub type Response = user_token_list::Response;
+pub type Error = user_token_list::Error;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -19,37 +21,6 @@ pub struct Endpoint;
 #[route("/robots/{robot_id}/tokens")]
 pub struct Path {
     pub robot_id: RobotId,
-}
-
-#[derive(
-    Debug,
-    Clone,
-    PartialEq,
-    Eq,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-)]
-#[schemars(rename = "RobotTokenList")]
-pub struct Response {
-    pub tokens: Vec<RobotToken>,
-    pub next_cursor: Option<Cursor>,
-}
-
-#[derive(
-    Debug,
-    derive_more::Display,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_endpoints_common::Statuses,
-)]
-#[serde(tag = "code", rename_all = "snake_case")]
-pub enum Error {
-    Unauthorized(error::Unauthorized),
-    NotFound(error::NotFound),
-    InvalidCursor(error::InvalidCursor),
-    Internal(error::Internal),
 }
 
 impl sub60_endpoints_common::Endpoint for Endpoint {

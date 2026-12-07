@@ -15,10 +15,9 @@ pub type IdentityId = ResourceId<{ ResourceIdKind::Identity as u8 }>;
 pub type InvoiceId = ResourceId<{ ResourceIdKind::Invoice as u8 }>;
 pub type PaymentMethodId = ResourceId<{ ResourceIdKind::PaymentMethod as u8 }>;
 pub type RobotId = ResourceId<{ ResourceIdKind::Robot as u8 }>;
-pub type RobotTokenId = ResourceId<{ ResourceIdKind::RobotToken as u8 }>;
 pub type SessionId = ResourceId<{ ResourceIdKind::Session as u8 }>;
+pub type TokenId = ResourceId<{ ResourceIdKind::Token as u8 }>;
 pub type UserId = ResourceId<{ ResourceIdKind::User as u8 }>;
-pub type UserTokenId = ResourceId<{ ResourceIdKind::UserToken as u8 }>;
 
 // TODO: make `KIND` a `ResourceIdKind` once `adt_const_params` is stable
 // (https://github.com/rust-lang/rust/issues/95174).
@@ -56,9 +55,9 @@ pub enum ResourceIdKind {
     User = 0,
     Account = 1,
     Cache = 2,
-    RobotToken = 3,
-    UserToken = 4,
-    Anyone = 5,
+    Anyone = 3,
+    Token = 4,
+    // 5 is retired.
     Robot = 6,
     CiBinding = 7,
     Invoice = 8,
@@ -124,13 +123,12 @@ impl AnyResourceId {
 }
 
 impl ResourceIdKind {
-    const ALL: [Self; 12] = [
+    const ALL: [Self; 11] = [
         Self::User,
         Self::Account,
         Self::Cache,
-        Self::RobotToken,
-        Self::UserToken,
         Self::Anyone,
+        Self::Token,
         Self::Robot,
         Self::CiBinding,
         Self::Invoice,
@@ -309,8 +307,7 @@ fn resource_id_typename(kind: ResourceIdKind) -> &'static str {
         ResourceIdKind::User => "UserId",
         ResourceIdKind::Account => "AccountId",
         ResourceIdKind::Cache => "CacheId",
-        ResourceIdKind::RobotToken => "RobotTokenId",
-        ResourceIdKind::UserToken => "UserTokenId",
+        ResourceIdKind::Token => "TokenId",
         ResourceIdKind::Robot => "RobotId",
         ResourceIdKind::CiBinding => "CiBindingId",
         ResourceIdKind::Invoice => "InvoiceId",

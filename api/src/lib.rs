@@ -56,23 +56,23 @@ pub mod robot_ci_binding_list;
 pub mod robot_delete;
 pub mod robot_get;
 pub mod robot_token_create;
-pub mod robot_token_delete;
 pub mod robot_token_list;
 pub mod robot_update;
 mod session;
 pub mod storage_size;
 mod terms;
+mod token;
+pub mod token_delete;
+pub mod token_get;
+pub mod token_update;
 pub mod user_account_list;
 pub mod user_delete;
 pub mod user_get;
 pub mod user_session_current_delete;
 pub mod user_session_delete;
 pub mod user_session_list;
-mod user_token;
 pub mod user_token_create;
-pub mod user_token_delete;
 pub mod user_token_list;
-pub mod user_token_update;
 
 pub use access::{Access, InvalidPermissions};
 pub use account::{Account, AccountKind, AccountSummary};
@@ -103,10 +103,10 @@ pub use ci_binding::{CiBinding, CiJobs};
 pub use expiration::Expiration;
 pub use path_info::PathInfo;
 pub use principal::Principal;
-pub use robot::{Robot, RobotToken};
+pub use robot::Robot;
 pub use session::Session;
 pub use terms::{CachesTerms, Charges, PaymentTerms, Terms};
-pub use user_token::UserToken;
+pub use token::Token;
 
 /// The maximum number of permissions in a request's list.
 pub const MAX_PERMISSIONS: usize = 128;
@@ -158,10 +158,12 @@ pub fn visit_endpoints<V: sub60_endpoints_common::EndpointVisitor>(
     visitor.visit::<robot_delete::Endpoint>();
     visitor.visit::<robot_get::Endpoint>();
     visitor.visit::<robot_token_create::Endpoint>();
-    visitor.visit::<robot_token_delete::Endpoint>();
     visitor.visit::<robot_token_list::Endpoint>();
     visitor.visit::<robot_update::Endpoint>();
     visitor.visit::<storage_size::Endpoint>();
+    visitor.visit::<token_delete::Endpoint>();
+    visitor.visit::<token_get::Endpoint>();
+    visitor.visit::<token_update::Endpoint>();
     visitor.visit::<user_account_list::Endpoint>();
     visitor.visit::<user_delete::Endpoint>();
     visitor.visit::<user_get::Endpoint>();
@@ -169,7 +171,5 @@ pub fn visit_endpoints<V: sub60_endpoints_common::EndpointVisitor>(
     visitor.visit::<user_session_delete::Endpoint>();
     visitor.visit::<user_session_list::Endpoint>();
     visitor.visit::<user_token_create::Endpoint>();
-    visitor.visit::<user_token_delete::Endpoint>();
     visitor.visit::<user_token_list::Endpoint>();
-    visitor.visit::<user_token_update::Endpoint>();
 }

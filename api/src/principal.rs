@@ -11,9 +11,8 @@ use sub60_endpoints_common::{
     ResourceIdKind,
     ResourceIdKindMismatchError,
     RobotId,
-    RobotTokenId,
     SessionId,
-    UserTokenId,
+    TokenId,
 };
 
 #[derive(Copy, Clone, PartialEq, Eq, Hash)]
@@ -22,8 +21,7 @@ pub enum Principal {
     Robot(RobotId),
     Anyone(AnyoneId),
     Session(SessionId),
-    UserToken(UserTokenId),
-    RobotToken(RobotTokenId),
+    Token(TokenId),
     CiBinding(CiBindingId),
 }
 
@@ -34,8 +32,7 @@ impl fmt::Debug for Principal {
             Self::Robot(id) => id.fmt(f),
             Self::Anyone(id) => id.fmt(f),
             Self::Session(id) => id.fmt(f),
-            Self::UserToken(id) => id.fmt(f),
-            Self::RobotToken(id) => id.fmt(f),
+            Self::Token(id) => id.fmt(f),
             Self::CiBinding(id) => id.fmt(f),
         }
     }
@@ -48,8 +45,7 @@ impl fmt::Display for Principal {
             Self::Robot(id) => id.fmt(f),
             Self::Anyone(id) => id.fmt(f),
             Self::Session(id) => id.fmt(f),
-            Self::UserToken(id) => id.fmt(f),
-            Self::RobotToken(id) => id.fmt(f),
+            Self::Token(id) => id.fmt(f),
             Self::CiBinding(id) => id.fmt(f),
         }
     }
@@ -74,8 +70,7 @@ impl TryFrom<AnyResourceId> for Principal {
             ResourceIdKind::Robot => id.try_into().map(Self::Robot),
             ResourceIdKind::Anyone => id.try_into().map(Self::Anyone),
             ResourceIdKind::Session => id.try_into().map(Self::Session),
-            ResourceIdKind::UserToken => id.try_into().map(Self::UserToken),
-            ResourceIdKind::RobotToken => id.try_into().map(Self::RobotToken),
+            ResourceIdKind::Token => id.try_into().map(Self::Token),
             ResourceIdKind::CiBinding => id.try_into().map(Self::CiBinding),
             _ => Err(ResourceIdKindMismatchError),
         }
@@ -115,8 +110,7 @@ impl schemars::JsonSchema for Principal {
                 generator.subschema_for::<RobotId>(),
                 generator.subschema_for::<AnyoneId>(),
                 generator.subschema_for::<SessionId>(),
-                generator.subschema_for::<UserTokenId>(),
-                generator.subschema_for::<RobotTokenId>(),
+                generator.subschema_for::<TokenId>(),
                 generator.subschema_for::<CiBindingId>(),
             ],
         })

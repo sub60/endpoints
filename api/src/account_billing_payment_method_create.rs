@@ -5,12 +5,12 @@
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::error;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
 
 use crate::account_billing_payment_method_list;
 
 pub type Path = account_billing_payment_method_list::Path;
+pub type Error = account_billing_payment_method_list::Error;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -29,22 +29,6 @@ pub struct Response {
     /// The client secret of the Stripe SetupIntent the payment method is
     /// submitted with.
     pub client_secret: String,
-}
-
-#[derive(
-    Debug,
-    derive_more::Display,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_endpoints_common::Statuses,
-)]
-#[serde(tag = "code", rename_all = "snake_case")]
-pub enum Error {
-    Unauthorized(error::Unauthorized),
-    Forbidden(error::Forbidden),
-    NotFound(error::NotFound),
-    Internal(error::Internal),
 }
 
 impl sub60_endpoints_common::Endpoint for Endpoint {

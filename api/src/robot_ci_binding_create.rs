@@ -4,10 +4,10 @@
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::error;
 use sub60_endpoints_common::response::{Created, WithStatusOf};
+use sub60_endpoints_common::{BoundedVec, Permission, error};
 
-use crate::{CiBinding, CiJobs, robot_ci_binding_list};
+use crate::{CiBinding, CiJobs, MAX_PERMISSIONS, robot_ci_binding_list};
 
 pub type Path = robot_ci_binding_list::Path;
 
@@ -26,6 +26,7 @@ pub struct Endpoint;
 #[schemars(rename = "CreateCiBindingRequest")]
 pub struct Request {
     pub jobs: CiJobs,
+    pub permissions: BoundedVec<Permission, MAX_PERMISSIONS>,
 }
 
 #[derive(

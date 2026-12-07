@@ -4,31 +4,15 @@
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::error;
 use sub60_endpoints_common::response::{NoContent, WithStatusOf};
 
-use crate::cache_get;
+use crate::{cache_get, cache_update};
 
 pub type Path = cache_get::Path;
+pub type Error = cache_update::Error;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
-
-#[derive(
-    Debug,
-    derive_more::Display,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_endpoints_common::Statuses,
-)]
-#[serde(tag = "code", rename_all = "snake_case")]
-pub enum Error {
-    Unauthorized(error::Unauthorized),
-    Forbidden(error::Forbidden),
-    NotFound(error::NotFound),
-    Internal(error::Internal),
-}
 
 impl sub60_endpoints_common::Endpoint for Endpoint {
     const METHOD: Method = Method::DELETE;

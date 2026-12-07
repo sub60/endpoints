@@ -1,4 +1,4 @@
-use sub60_endpoints_common::{CiBindingId, Timestamp};
+use sub60_endpoints_common::{CiBindingId, Permission, Timestamp};
 
 use crate::Principal;
 
@@ -15,6 +15,7 @@ use crate::Principal;
 pub struct CiBinding {
     pub id: CiBindingId,
     pub jobs: CiJobs,
+    pub permissions: Vec<Permission>,
     pub created_by: Principal,
     pub created_at: Timestamp,
 }

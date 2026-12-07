@@ -69,9 +69,8 @@ pub enum Resource {
     Invoice,
     PaymentMethod,
     Robot,
-    RobotToken,
     Session,
     StorePath,
+    Token,
     User,
-    UserToken,
 }

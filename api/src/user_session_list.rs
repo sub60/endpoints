@@ -8,9 +8,11 @@ use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{Cursor, PathParams, error};
+use sub60_endpoints_common::{Cursor, PathParams};
 
 use crate::Session;
+
+pub type Error = crate::user_account_list::Error;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -47,21 +49,6 @@ pub struct Query {
 pub struct Response {
     pub sessions: Vec<Session>,
     pub next_cursor: Option<Cursor>,
-}
-
-#[derive(
-    Debug,
-    derive_more::Display,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_endpoints_common::Statuses,
-)]
-#[serde(tag = "code", rename_all = "snake_case")]
-pub enum Error {
-    Unauthorized(error::Unauthorized),
-    InvalidCursor(error::InvalidCursor),
-    Internal(error::Internal),
 }
 
 impl sub60_endpoints_common::Endpoint for Endpoint {

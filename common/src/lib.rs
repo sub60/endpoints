@@ -49,10 +49,9 @@ pub use resource_ids::{
     ResourceIdKind,
     ResourceIdKindMismatchError,
     RobotId,
-    RobotTokenId,
     SessionId,
+    TokenId,
     UserId,
-    UserTokenId,
 };
 pub use sub60_endpoints_macros::{Alternatives, Statuses};
 pub use timestamp::Timestamp;
