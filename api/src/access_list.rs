@@ -8,13 +8,7 @@ use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{
-    AnyResourceId,
-    Cursor,
-    PathParams,
-    error,
-    status,
-};
+use sub60_endpoints_common::{AnyResourceId, Cursor, PathParams, error};
 
 use crate::{Access, Principal};
 
@@ -35,15 +29,31 @@ pub struct Path;
     schemars::JsonSchema,
 )]
 pub struct Query {
-    /// The resource whose access to list.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub resource: Option<AnyResourceId>,
-    /// The principal whose access to list.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub principal: Option<Principal>,
+    #[serde(flatten)]
+    pub filter: Filter,
     pub limit: NonZeroU16,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<Cursor>,
+}
+
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[serde(untagged)]
+pub enum Filter {
+    /// The principal's access to the resource.
+    Both { resource: AnyResourceId, principal: Principal },
+    /// The access into the resource.
+    Resource { resource: AnyResourceId },
+    /// The access out of the principal.
+    Principal { principal: Principal },
 }
 
 #[derive(
@@ -76,8 +86,6 @@ pub enum Error {
     /// The resource or the principal doesn't exist, or the caller has no access
     /// to it.
     NotFound(error::NotFound),
-    #[display("the query names neither a resource nor a principal")]
-    NoFilter(status::BadRequest),
     InvalidCursor(error::InvalidCursor),
     Internal(error::Internal),
 }

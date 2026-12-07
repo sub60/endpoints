@@ -1,6 +1,8 @@
 //! Prints the OpenAPI 3.1 document describing the sub60 domain named by its
 //! first argument.
 
+use core::iter;
+use std::collections::BTreeMap;
 use std::{env, process};
 
 use http::StatusCode;
@@ -116,12 +118,30 @@ impl OpenApiBuilder {
     /// schema.
     fn parameters<P: JsonSchema>(&mut self, location: &str) -> Vec<Value> {
         let schema = P::json_schema(&mut self.requests);
+        let schema = schema.as_value();
         let required = schema.get("required").and_then(Value::as_array);
-        schema
-            .get("properties")
-            .and_then(Value::as_object)
+
+        // A flattened enum's variants are the schema's alternatives. Their
+        // properties are optional parameters, since OpenAPI can't require one
+        // of several.
+        let alternatives = ["anyOf", "oneOf"]
             .into_iter()
-            .flatten()
+            .filter_map(|key| schema.get(key).and_then(Value::as_array))
+            .flatten();
+
+        let mut properties = BTreeMap::new();
+
+        for object in iter::once(schema).chain(alternatives) {
+            let object_properties =
+                object.get("properties").and_then(Value::as_object);
+
+            for (name, schema) in object_properties.into_iter().flatten() {
+                properties.entry(name).or_insert(schema);
+            }
+        }
+
+        properties
+            .into_iter()
             .map(|(name, schema)| {
                 json!({
                     "name": name,
