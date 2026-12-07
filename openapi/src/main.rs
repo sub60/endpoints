@@ -10,7 +10,7 @@ use serde_json::map::Entry;
 use serde_json::{Map, Value, json};
 use sub60_endpoints_common::body::{Body, Json, WithMessage};
 use sub60_endpoints_common::error::RequestError;
-use sub60_endpoints_common::request::Request;
+use sub60_endpoints_common::request::Head;
 use sub60_endpoints_common::response::{
     Response,
     ResponseVisitor,
@@ -144,7 +144,10 @@ impl EndpointVisitor for OpenApiBuilder {
         let mut operation = Map::new();
 
         let mut path_params = Vec::new();
-        E::Path::param_schemas(&mut self.requests, &mut path_params);
+        <E::Head as Head>::Path::param_schemas(
+            &mut self.requests,
+            &mut path_params,
+        );
 
         let mut parameters = path_params
             .into_iter()
@@ -158,20 +161,16 @@ impl EndpointVisitor for OpenApiBuilder {
             })
             .collect::<Vec<_>>();
 
-        parameters
-            .extend(self.parameters::<<E::Request as Request>::Query>("query"));
+        parameters.extend(self.parameters::<<E::Head as Head>::Query>("query"));
 
-        parameters.extend(
-            self.parameters::<<E::Request as Request>::Headers>("header"),
-        );
+        parameters
+            .extend(self.parameters::<<E::Head as Head>::Headers>("header"));
 
         if !parameters.is_empty() {
             operation.insert("parameters".to_owned(), parameters.into());
         }
 
-        if let Some(content) =
-            body_content::<<E::Request as Request>::Body>(&mut self.requests)
-        {
+        if let Some(content) = body_content::<E::Body>(&mut self.requests) {
             operation.insert(
                 "requestBody".to_owned(),
                 json!({ "required": true, "content": content }),

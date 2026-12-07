@@ -69,8 +69,8 @@ pub struct ResponseBody {
 impl sub60_endpoints_common::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
-    type Path = Path;
-    type Request = Json<RequestBody>;
+    type Head = Path;
+    type Body = Json<RequestBody>;
     type Response = Ok<Json<ResponseBody>>;
     type Error = StatusCode;
 }

@@ -28,8 +28,8 @@ pub enum Response {
 impl sub60_endpoints_common::Endpoint for Endpoint {
     const METHOD: Method = Method::PUT;
 
-    type Path = Path;
-    type Request = NarInfoBody;
+    type Head = Path;
+    type Body = NarInfoBody;
     type Response = Response;
     type Error = StatusCode;
 }

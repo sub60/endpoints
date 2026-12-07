@@ -53,7 +53,14 @@ impl IntoResponse for RequestError {
     }
 }
 
-impl<E> IntoResponse for request::DecodeError<E> {
+impl IntoResponse for request::HeadDecodeError {
+    #[inline]
+    fn into_response(self) -> Response {
+        RequestError::from(self).into_response()
+    }
+}
+
+impl<E> IntoResponse for request::BodyDecodeError<E> {
     #[inline]
     fn into_response(self) -> Response {
         RequestError::from(self).into_response()

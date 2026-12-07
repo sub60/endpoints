@@ -82,8 +82,8 @@ pub enum Error {
 impl sub60_endpoints_common::Endpoint for Endpoint {
     const METHOD: Method = Method::PATCH;
 
-    type Path = Path;
-    type Request = Json<Request>;
+    type Head = Path;
+    type Body = Json<Request>;
     type Response = Response;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

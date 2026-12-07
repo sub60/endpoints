@@ -213,16 +213,27 @@ impl Status for Internal {
     const STATUS: StatusCode = StatusCode::INTERNAL_SERVER_ERROR;
 }
 
-impl<E> From<request::DecodeError<E>> for RequestError {
+impl From<request::HeadDecodeError> for RequestError {
     #[inline]
-    fn from(error: request::DecodeError<E>) -> Self {
+    fn from(error: request::HeadDecodeError) -> Self {
         match error {
-            request::DecodeError::MediaType { .. } => {
+            request::HeadDecodeError::Path(error) => error.into(),
+            request::HeadDecodeError::Query(_)
+            | request::HeadDecodeError::Headers(_) => {
+                Self::InvalidRequest(InvalidRequest)
+            },
+        }
+    }
+}
+
+impl<E> From<request::BodyDecodeError<E>> for RequestError {
+    #[inline]
+    fn from(error: request::BodyDecodeError<E>) -> Self {
+        match error {
+            request::BodyDecodeError::MediaType { .. } => {
                 Self::UnsupportedMediaType(UnsupportedMediaType)
             },
-            request::DecodeError::Query(_)
-            | request::DecodeError::Headers(_)
-            | request::DecodeError::Body(_) => {
+            request::BodyDecodeError::Body(_) => {
                 Self::InvalidRequest(InvalidRequest)
             },
         }

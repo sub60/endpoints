@@ -1,7 +1,8 @@
 use http::Method;
 
 use crate::PathParams;
-use crate::request::Request;
+use crate::body::Body;
+use crate::request::Head;
 use crate::response::Response;
 
 /// An HTTP endpoint.
@@ -10,13 +11,13 @@ pub trait Endpoint {
     const METHOD: Method;
 
     /// The template of the endpoint's path.
-    const PATH: &'static str = <Self::Path as PathParams>::PATH;
-
-    /// The parameters in the endpoint's path.
-    type Path: PathParams;
+    const PATH: &'static str = <<Self::Head as Head>::Path as PathParams>::PATH;
 
     /// TODO: docs.
-    type Request: Request;
+    type Head: Head;
+
+    /// TODO: docs.
+    type Body: Body;
 
     /// TODO: docs.
     type Response: Response;

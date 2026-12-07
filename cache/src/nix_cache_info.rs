@@ -33,8 +33,8 @@ pub struct NixCacheInfoBody(pub NixCacheInfo<SmolStr>);
 impl sub60_endpoints_common::Endpoint for Endpoint {
     const METHOD: Method = Method::GET;
 
-    type Path = Path;
-    type Request = ();
+    type Head = Path;
+    type Body = ();
     type Response = Ok<NixCacheInfoBody>;
     type Error = StatusCode;
 }

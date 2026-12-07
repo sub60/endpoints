@@ -69,8 +69,8 @@ pub enum Error {
 impl sub60_endpoints_common::Endpoint for Endpoint {
     const METHOD: Method = Method::GET;
 
-    type Path = Path;
-    type Request = WithQuery<Query>;
+    type Head = WithQuery<Path, Query>;
+    type Body = ();
     type Response = Ok<Json<Response>>;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

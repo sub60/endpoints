@@ -42,8 +42,8 @@ pub enum Error {
 impl sub60_endpoints_common::Endpoint for Endpoint {
     const METHOD: Method = Method::DELETE;
 
-    type Path = Path;
-    type Request = ();
+    type Head = Path;
+    type Body = ();
     type Response = NoContent;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

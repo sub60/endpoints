@@ -71,8 +71,8 @@ pub enum StoreHashesDecodeError {
 impl sub60_endpoints_common::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
-    type Path = Path;
-    type Request = RequestBody;
+    type Head = Path;
+    type Body = RequestBody;
     type Response = Ok<ResponseBody>;
     type Error = StatusCode;
 }

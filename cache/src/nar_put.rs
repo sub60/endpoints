@@ -29,8 +29,8 @@ pub enum Response {
 impl sub60_endpoints_common::Endpoint for Endpoint {
     const METHOD: Method = Method::PUT;
 
-    type Path = Path;
-    type Request = NarBody;
+    type Head = Path;
+    type Body = NarBody;
     type Response = Response;
     type Error = StatusCode;
 }
