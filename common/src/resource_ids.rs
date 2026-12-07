@@ -38,9 +38,11 @@ pub struct ResourceId<const KIND: u8>([u8; 15]);
     PartialEq,
     Eq,
     Hash,
+    schemars::JsonSchema,
     serde_with::SerializeDisplay,
     serde_with::DeserializeFromStr,
 )]
+#[schemars(with = "String", extend("pattern" = "^[0-9A-Za-z]{22}$"))]
 pub struct AnyResourceId {
     kind: ResourceIdKind,
     random: [u8; 15],
@@ -242,19 +244,6 @@ impl<const KIND: u8> schemars::JsonSchema for ResourceId<KIND> {
         schemars::json_schema!({
             "type": "string",
             "pattern": format!("^{kind}[0-9A-Za-z]{{21}}$"),
-        })
-    }
-}
-
-impl schemars::JsonSchema for AnyResourceId {
-    fn schema_name() -> Cow<'static, str> {
-        "AnyResourceId".into()
-    }
-
-    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        schemars::json_schema!({
-            "type": "string",
-            "pattern": "^[0-9A-Za-z]{22}$",
         })
     }
 }

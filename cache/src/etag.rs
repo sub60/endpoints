@@ -1,4 +1,3 @@
-use alloc::borrow::Cow;
 use core::fmt;
 use core::str::FromStr;
 
@@ -11,8 +10,14 @@ type Md5Digest = [u8; 16];
     Clone,
     PartialEq,
     Eq,
+    schemars::JsonSchema,
     serde_with::SerializeDisplay,
     serde_with::DeserializeFromStr,
+)]
+#[schemars(
+    with = "String",
+    description = "",
+    extend("pattern" = "^[0-9A-Fa-f]{32}$")
 )]
 pub struct Etag(Md5Digest);
 
@@ -64,19 +69,6 @@ impl FromStr for Etag {
         }
 
         Ok(Self(digest))
-    }
-}
-
-impl schemars::JsonSchema for Etag {
-    fn schema_name() -> Cow<'static, str> {
-        "Etag".into()
-    }
-
-    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        schemars::json_schema!({
-            "type": "string",
-            "pattern": "^[0-9A-Fa-f]{32}$",
-        })
     }
 }
 

@@ -16,7 +16,20 @@ use smol_str::SmolStr;
 /// only differ in casing are considered equal as far as [`PartialEq`] and
 /// [`Hash`] are concerned.
 #[derive(
-    Debug, Clone, serde_with::SerializeDisplay, serde_with::DeserializeFromStr,
+    Debug,
+    Clone,
+    schemars::JsonSchema,
+    serde_with::SerializeDisplay,
+    serde_with::DeserializeFromStr,
+)]
+#[schemars(
+    with = "String",
+    description = "",
+    extend(
+        "minLength" = 1,
+        "maxLength" = Self::MAX_LEN,
+        "pattern" = "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+    )
 )]
 pub struct AccountName(SmolStr);
 
@@ -229,21 +242,6 @@ impl Deref for AccountName {
 
     fn deref(&self) -> &Self::Target {
         &self.0
-    }
-}
-
-impl schemars::JsonSchema for AccountName {
-    fn schema_name() -> alloc::borrow::Cow<'static, str> {
-        "AccountName".into()
-    }
-
-    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        schemars::json_schema!({
-            "type": "string",
-            "minLength": 1,
-            "maxLength": Self::MAX_LEN,
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
-        })
     }
 }
 

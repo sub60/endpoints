@@ -15,8 +15,17 @@ use core::str::FromStr;
     PartialEq,
     Eq,
     Hash,
+    schemars::JsonSchema,
     serde_with::SerializeDisplay,
     serde_with::DeserializeFromStr,
+)]
+#[schemars(
+    description = "",
+    extend(
+        "format" = "email",
+        "maxLength" = Self::MAX_LEN,
+        "pattern" = r"^(?=[^@]{1,64}@)[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$",
+    )
 )]
 pub struct EmailAddress(String);
 
@@ -119,21 +128,6 @@ impl Deref for EmailAddress {
 
     fn deref(&self) -> &Self::Target {
         &self.0
-    }
-}
-
-impl schemars::JsonSchema for EmailAddress {
-    fn schema_name() -> alloc::borrow::Cow<'static, str> {
-        "EmailAddress".into()
-    }
-
-    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        schemars::json_schema!({
-            "type": "string",
-            "format": "email",
-            "maxLength": Self::MAX_LEN,
-            "pattern": r"^(?=[^@]{1,64}@)[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$",
-        })
     }
 }
 

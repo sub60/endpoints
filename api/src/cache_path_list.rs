@@ -2,7 +2,6 @@
 //!
 //! Lists a cache's store paths.
 
-use alloc::borrow::Cow;
 use core::fmt;
 use core::num::NonZeroU16;
 use core::ops::Deref;
@@ -51,8 +50,16 @@ pub struct Query {
     Clone,
     PartialEq,
     Eq,
+    schemars::JsonSchema,
     serde_with::SerializeDisplay,
     serde_with::DeserializeFromStr,
+)]
+#[schemars(
+    description = "A part of a store path's basename.",
+    extend(
+        "minLength" = Self::MIN_LEN,
+        "pattern" = "^[0-9A-Za-z+._?=-]*$",
+    )
 )]
 pub struct BasenameFragment(String);
 
@@ -193,21 +200,6 @@ impl Deref for BasenameFragment {
 
     fn deref(&self) -> &Self::Target {
         &self.0
-    }
-}
-
-impl schemars::JsonSchema for BasenameFragment {
-    fn schema_name() -> Cow<'static, str> {
-        "BasenameFragment".into()
-    }
-
-    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        schemars::json_schema!({
-            "description": "A part of a store path's basename.",
-            "type": "string",
-            "minLength": Self::MIN_LEN,
-            "pattern": "^[0-9A-Za-z+._?=-]*$",
-        })
     }
 }
 

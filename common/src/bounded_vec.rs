@@ -1,13 +1,16 @@
-use alloc::borrow::Cow;
 use alloc::vec::Vec;
 use core::fmt;
 use core::marker::PhantomData;
 use core::ops::Deref;
 
 /// A `Vec<T>` of at most `MAX` elements.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize)]
-#[serde(transparent)]
-pub struct BoundedVec<T, const MAX: usize>(Vec<T>);
+#[derive(
+    Debug, Clone, PartialEq, Eq, Hash, serde::Serialize, schemars::JsonSchema,
+)]
+#[schemars(inline, description = "")]
+pub struct BoundedVec<T, const MAX: usize>(
+    #[schemars(length(max = MAX))] Vec<T>,
+);
 
 /// The error returned when converting a `Vec` into a [`BoundedVec`] fails
 /// because it has more than `MAX` elements.
@@ -106,28 +109,6 @@ where
         }
 
         deserializer.deserialize_seq(Visitor(PhantomData))
-    }
-}
-
-impl<T: schemars::JsonSchema, const MAX: usize> schemars::JsonSchema
-    for BoundedVec<T, MAX>
-{
-    fn inline_schema() -> bool {
-        true
-    }
-
-    fn schema_name() -> Cow<'static, str> {
-        alloc::format!("BoundedVec_{}_{MAX}", T::schema_name()).into()
-    }
-
-    fn json_schema(
-        generator: &mut schemars::SchemaGenerator,
-    ) -> schemars::Schema {
-        schemars::json_schema!({
-            "type": "array",
-            "items": generator.subschema_for::<T>(),
-            "maxItems": MAX,
-        })
     }
 }
 

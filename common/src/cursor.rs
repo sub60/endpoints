@@ -1,11 +1,16 @@
-use alloc::borrow::Cow;
 use alloc::string::String;
 
 /// An opaque position in a paginated list.
 #[derive(
-    Debug, Clone, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
 )]
-#[serde(transparent)]
 pub struct Cursor(String);
 
 impl Cursor {
@@ -19,18 +24,5 @@ impl Cursor {
     #[inline]
     pub const fn new(cursor: String) -> Self {
         Self(cursor)
-    }
-}
-
-impl schemars::JsonSchema for Cursor {
-    fn schema_name() -> Cow<'static, str> {
-        "Cursor".into()
-    }
-
-    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        schemars::json_schema!({
-            "description": "An opaque position in a paginated list.",
-            "type": "string",
-        })
     }
 }

@@ -1,9 +1,20 @@
-use alloc::borrow::Cow;
 use core::ops::Add;
 use core::time::Duration;
 
 /// A point in time with second-level precision.
-#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    schemars::JsonSchema,
+)]
+#[schemars(description = "A point in time, as the number of seconds since \
+                          the UNIX epoch.")]
 pub struct Timestamp(u64);
 
 impl Timestamp {
@@ -69,19 +80,5 @@ impl<'de> serde::Deserialize<'de> for Timestamp {
         deserializer: D,
     ) -> Result<Self, D::Error> {
         u64::deserialize(deserializer).map(Self)
-    }
-}
-
-impl schemars::JsonSchema for Timestamp {
-    fn schema_name() -> Cow<'static, str> {
-        "Timestamp".into()
-    }
-
-    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        schemars::json_schema!({
-            "description": "A point in time, as the number of seconds since the UNIX epoch.",
-            "type": "integer",
-            "minimum": 0,
-        })
     }
 }
