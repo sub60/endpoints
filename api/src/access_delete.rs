@@ -17,6 +17,7 @@ pub struct Endpoint;
 #[derive(
     Debug,
     derive_more::Display,
+    derive_more::From,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
@@ -31,10 +32,12 @@ pub enum Error {
     NotFound(error::NotFound),
     /// The principal is an org's only owner.
     #[display("removing the access would leave the org without an owner")]
+    #[from(skip)]
     LastOwner(status::Conflict),
     /// The principal is Anyone, and the account's plan doesn't include private
     /// caches.
     #[display("the account's plan doesn't include private caches")]
+    #[from(skip)]
     PrivateCachesNotInPlan(status::Forbidden),
     Internal(error::Internal),
 }

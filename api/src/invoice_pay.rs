@@ -49,6 +49,7 @@ pub enum Response {
 #[derive(
     Debug,
     derive_more::Display,
+    derive_more::From,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
@@ -62,6 +63,7 @@ pub enum Error {
     /// it.
     NotFound(error::NotFound),
     #[display("the invoice isn't open")]
+    #[from(skip)]
     InvoiceNotOpen(status::Conflict),
     /// The charge was declined.
     #[display("the payment failed: {}", _0.reason)]

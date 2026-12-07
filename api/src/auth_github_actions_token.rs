@@ -52,6 +52,7 @@ pub struct Response {
 #[derive(
     Debug,
     derive_more::Display,
+    derive_more::From,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
@@ -66,6 +67,7 @@ pub enum Error {
     InvalidToken(TokenRejection),
     /// The job can't access any cache.
     #[display("the job can't access any cache")]
+    #[from(skip)]
     NoAccess(status::Forbidden),
     Internal(error::Internal),
 }

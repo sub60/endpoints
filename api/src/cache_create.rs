@@ -56,6 +56,7 @@ pub struct Request {
 #[derive(
     Debug,
     derive_more::Display,
+    derive_more::From,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
@@ -69,9 +70,11 @@ pub enum Error {
     NotFound(error::NotFound),
     InvalidPublicPermissions(InvalidPublicPermissions),
     #[display("the account's plan doesn't include private caches")]
+    #[from(skip)]
     PrivateCachesNotInPlan(status::Forbidden),
     /// The account already has a cache with the name, ignoring case.
     #[display("the account already has a cache with that name")]
+    #[from(skip)]
     NameTaken(status::Conflict),
     Internal(error::Internal),
 }

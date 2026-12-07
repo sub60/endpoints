@@ -41,6 +41,7 @@ pub enum Response {
 #[derive(
     Debug,
     derive_more::Display,
+    derive_more::From,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
@@ -52,13 +53,16 @@ pub enum Error {
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
     #[display("the account already has a subscription")]
+    #[from(skip)]
     AlreadySubscribed(status::Conflict),
     /// The plan is set by hand, and accounts can't switch to it themselves.
     #[display("the plan isn't self-serve")]
+    #[from(skip)]
     NotSelfServe(status::BadRequest),
     /// The account has overdue invoices that have to be paid before it can
     /// subscribe again.
     #[display("the account has overdue invoices")]
+    #[from(skip)]
     PastDue(status::Conflict),
     /// The charge was declined.
     #[display("the payment failed: {}", _0.reason)]

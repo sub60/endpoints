@@ -54,6 +54,7 @@ pub struct Response {
 #[derive(
     Debug,
     derive_more::Display,
+    derive_more::From,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
@@ -66,13 +67,16 @@ pub enum Error {
     NotFound(error::NotFound),
     /// The plan is set by hand, and accounts can't switch to it themselves.
     #[display("the plan isn't self-serve")]
+    #[from(skip)]
     NotSelfServe(status::BadRequest),
     /// The plan doesn't cost more than the account's current subscription.
     #[display("the plan isn't an upgrade")]
+    #[from(skip)]
     NotAnUpgrade(status::BadRequest),
     /// The account has overdue invoices that have to be paid before its plan
     /// can change.
     #[display("the account has overdue invoices")]
+    #[from(skip)]
     PastDue(status::Conflict),
     Internal(error::Internal),
 }

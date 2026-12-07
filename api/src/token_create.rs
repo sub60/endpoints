@@ -64,6 +64,7 @@ pub struct Response {
 #[derive(
     Debug,
     derive_more::Display,
+    derive_more::From,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
@@ -79,8 +80,10 @@ pub enum Error {
     /// to it.
     NotFound(error::NotFound),
     #[display("the ID is an org's, not a personal account's")]
+    #[from(skip)]
     NotAPersonalAccount(status::BadRequest),
     #[display("the token's expiration time is in the past")]
+    #[from(skip)]
     ExpiresInThePast(status::BadRequest),
     Internal(error::Internal),
 }

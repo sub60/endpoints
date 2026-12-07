@@ -41,6 +41,7 @@ pub struct Request {
 #[derive(
     Debug,
     derive_more::Display,
+    derive_more::From,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
@@ -51,14 +52,17 @@ pub enum Error {
     Unauthorized(error::Unauthorized),
     /// Another account has the name, ignoring case.
     #[display("the name is already taken by another account")]
+    #[from(skip)]
     NameTaken(status::Conflict),
     /// The request asks for a personal account, but the user already has one.
     #[display("the user already has a personal account")]
+    #[from(skip)]
     PersonalAccountExists(status::Conflict),
     /// The request asks for an org, but the user has no personal account yet.
     #[display(
         "the request creates an org, but the user has no personal account yet"
     )]
+    #[from(skip)]
     PersonalAccountRequired(status::Conflict),
     Internal(error::Internal),
 }

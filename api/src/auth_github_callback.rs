@@ -92,6 +92,7 @@ pub enum LoginOutcome {
 #[derive(
     Debug,
     derive_more::Display,
+    derive_more::From,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
@@ -102,17 +103,21 @@ pub enum Error {
     /// GitHub refused to exchange the code, e.g. because it expired, was
     /// already used, or doesn't match the code verifier.
     #[display("GitHub refused to exchange the code")]
+    #[from(skip)]
     InvalidCode(status::BadRequest),
     /// The GitHub user has no verified email address.
     #[display("the GitHub user has no verified email address")]
+    #[from(skip)]
     NoVerifiedEmail(status::Forbidden),
     /// The GitHub user's verified email address isn't a valid
     /// [`EmailAddress`].
     #[display("the GitHub user's email address isn't valid")]
+    #[from(skip)]
     InvalidEmail(status::UnprocessableEntity),
     /// GitHub couldn't be reached, or answered with an unexpected response.
     #[display("the request to GitHub failed")]
     #[serde(rename = "github_unavailable")]
+    #[from(skip)]
     GitHubUnavailable(status::BadGateway),
     Internal(error::Internal),
 }

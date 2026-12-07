@@ -17,6 +17,7 @@ pub struct Endpoint;
 #[derive(
     Debug,
     derive_more::Display,
+    derive_more::From,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
@@ -33,6 +34,7 @@ pub enum Error {
         "a personal account can only be deleted by deleting its user, with \
          DELETE /user"
     )]
+    #[from(skip)]
     PersonalAccount(status::Conflict),
     Internal(error::Internal),
 }

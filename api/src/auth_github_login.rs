@@ -65,6 +65,7 @@ pub struct Response {
 #[derive(
     Debug,
     derive_more::Display,
+    derive_more::From,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
@@ -74,6 +75,7 @@ pub struct Response {
 pub enum Error {
     /// The redirect URL's scheme isn't `http` or `https`.
     #[display("the redirect URL isn't an HTTP(S) URL")]
+    #[from(skip)]
     InvalidRedirectUrl(status::BadRequest),
 }
 

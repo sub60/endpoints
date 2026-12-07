@@ -19,6 +19,7 @@ pub struct Path {
 #[derive(
     Debug,
     derive_more::Display,
+    derive_more::From,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
@@ -34,11 +35,13 @@ pub enum Error {
         "removing the default payment method would leave the account without \
          a default"
     )]
+    #[from(skip)]
     DefaultPaymentMethod(status::Conflict),
     #[display(
         "removing the payment method would leave the subscription with \
          nothing to charge"
     )]
+    #[from(skip)]
     PaymentMethodInUse(status::Conflict),
     Internal(error::Internal),
 }

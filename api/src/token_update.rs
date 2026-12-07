@@ -35,6 +35,7 @@ pub struct Request {
 #[derive(
     Debug,
     derive_more::Display,
+    derive_more::From,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
@@ -47,6 +48,7 @@ pub enum Error {
     NotFound(error::NotFound),
     /// The request's `expires_at` is in the past.
     #[display("the token's expiration time is in the past")]
+    #[from(skip)]
     ExpiresInThePast(status::BadRequest),
     Internal(error::Internal),
 }

@@ -45,6 +45,7 @@ pub enum Response {
 #[derive(
     Debug,
     derive_more::Display,
+    derive_more::From,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
@@ -59,19 +60,24 @@ pub enum Error {
         "max_overage_bytes can't be set on a subscription without storage \
          overage"
     )]
+    #[from(skip)]
     NoStorageOverage(status::BadRequest),
     /// The account is on its base plan, without a subscription.
     #[display("the account has no subscription")]
+    #[from(skip)]
     NoSubscription(status::Conflict),
     /// The plan is set by hand, and accounts can't switch to it themselves.
     #[display("the plan isn't self-serve")]
+    #[from(skip)]
     NotSelfServe(status::BadRequest),
     /// `max_overage_bytes` is larger than [`i64::MAX`].
     #[display("max_overage_bytes is larger than 2^63 - 1")]
+    #[from(skip)]
     OverageTooLarge(status::BadRequest),
     /// The account has overdue invoices that have to be paid before its plan
     /// can change.
     #[display("the account has overdue invoices")]
+    #[from(skip)]
     PastDue(status::Conflict),
     /// The charge was declined.
     #[display("the payment failed: {}", _0.reason)]

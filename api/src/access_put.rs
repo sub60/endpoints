@@ -43,6 +43,7 @@ pub struct Request {
 #[derive(
     Debug,
     derive_more::Display,
+    derive_more::From,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
@@ -56,17 +57,21 @@ pub enum Error {
     /// to the resource.
     NotFound(error::NotFound),
     #[display("the principal can't be given access to the resource")]
+    #[from(skip)]
     InvalidPrincipal(status::BadRequest),
     #[display("the ID is an org's, not a personal account's")]
+    #[from(skip)]
     NotAPersonalAccount(status::BadRequest),
     InvalidPermissions(InvalidPermissions),
     /// The principal is the org's only owner, and the request takes some of its
     /// permissions away.
     #[display("the change would leave the org without an owner")]
+    #[from(skip)]
     LastOwner(status::Conflict),
     /// The principal is Anyone, the request would make the cache private, but
     /// the account's plan doesn't include private caches.
     #[display("the account's plan doesn't include private caches")]
+    #[from(skip)]
     PrivateCachesNotInPlan(status::Forbidden),
     Internal(error::Internal),
 }

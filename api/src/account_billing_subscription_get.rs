@@ -21,6 +21,7 @@ pub struct Path {
 #[derive(
     Debug,
     derive_more::Display,
+    derive_more::From,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
@@ -33,6 +34,7 @@ pub enum Error {
     NotFound(error::NotFound),
     /// The account is on its base plan, without a subscription.
     #[display("the account has no subscription")]
+    #[from(skip)]
     NoSubscription(status::Conflict),
     Internal(error::Internal),
 }
