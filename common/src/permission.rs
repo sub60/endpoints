@@ -14,16 +14,14 @@ use crate::AnyResourceId;
     serde::Deserialize,
     schemars::JsonSchema,
 )]
+#[serde(from = "PermissionRepr", into = "PermissionRepr")]
 pub struct Permission {
     /// The action, or `None` for any.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub action: Option<Action>,
     /// The resource, or `None` for any.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resource: Option<Resource>,
     /// The resource whose subtree the permission is limited to, or `None` for
     /// any.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub within: Option<AnyResourceId>,
 }
 
@@ -78,6 +76,27 @@ pub enum Resource {
     User,
 }
 
+#[derive(serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[serde(untagged)]
+enum PermissionRepr {
+    All(All),
+    Narrowed {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        action: Option<Action>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        resource: Option<Resource>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        within: Option<AnyResourceId>,
+    },
+}
+
+#[derive(serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "snake_case")]
+#[schemars(inline)]
+enum All {
+    All,
+}
+
 /// The error returned when parsing text that isn't an [`Action`]'s name.
 #[derive(Debug, Copy, Clone, PartialEq, Eq, derive_more::Display)]
 #[display("unknown action")]
@@ -87,6 +106,26 @@ pub struct ActionFromStrError;
 #[derive(Debug, Copy, Clone, PartialEq, Eq, derive_more::Display)]
 #[display("unknown resource")]
 pub struct ResourceFromStrError;
+
+impl Permission {
+    /// Every action on every resource.
+    pub const ALL: Self = Self { action: None, resource: None, within: None };
+
+    #[must_use]
+    pub const fn action(self, action: Action) -> Self {
+        Self { action: Some(action), ..self }
+    }
+
+    #[must_use]
+    pub const fn resource(self, resource: Resource) -> Self {
+        Self { resource: Some(resource), ..self }
+    }
+
+    #[must_use]
+    pub fn within(self, within: impl Into<AnyResourceId>) -> Self {
+        Self { within: Some(within.into()), ..self }
+    }
+}
 
 impl Action {
     const ALL: [Self; 5] =
@@ -153,6 +192,28 @@ impl fmt::Display for Resource {
     }
 }
 
+impl From<Permission> for PermissionRepr {
+    fn from(permission: Permission) -> Self {
+        if permission == Permission::ALL {
+            return Self::All(All::All);
+        }
+
+        let Permission { action, resource, within } = permission;
+        Self::Narrowed { action, resource, within }
+    }
+}
+
+impl From<PermissionRepr> for Permission {
+    fn from(repr: PermissionRepr) -> Self {
+        match repr {
+            PermissionRepr::All(All::All) => Self::ALL,
+            PermissionRepr::Narrowed { action, resource, within } => {
+                Self { action, resource, within }
+            },
+        }
+    }
+}
+
 impl FromStr for Action {
     type Err = ActionFromStrError;
 
@@ -182,6 +243,18 @@ impl core::error::Error for ResourceFromStrError {}
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn permission_all_serde_round_trip() {
+        assert_eq!(serde_json::to_value(Permission::ALL).unwrap(), "all");
+
+        for json in [serde_json::json!("all"), serde_json::json!({})] {
+            assert_eq!(
+                serde_json::from_value::<Permission>(json).unwrap(),
+                Permission::ALL,
+            );
+        }
+    }
 
     #[test]
     fn names_round_trip() {
