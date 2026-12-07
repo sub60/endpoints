@@ -28,12 +28,9 @@ pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
-    /// The account is a personal one, which can only be deleted by deleting
-    /// its user.
-    #[display(
-        "a personal account can only be deleted by deleting its user, with \
-         DELETE /user"
-    )]
+    /// The account is a personal one, which can only be deleted by deleting its
+    /// user.
+    #[display("a personal account can only be deleted by deleting its user")]
     #[from(skip)]
     PersonalAccount(status::Conflict),
     Internal(error::Internal),

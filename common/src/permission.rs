@@ -1,7 +1,7 @@
 use core::fmt;
 use core::str::FromStr;
 
-use crate::AnyResourceId;
+use crate::{AnyResourceId, ResourceIdKind};
 
 #[derive(
     Debug,
@@ -189,6 +189,24 @@ impl fmt::Display for Action {
 impl fmt::Display for Resource {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(self.as_str())
+    }
+}
+
+impl From<ResourceIdKind> for Resource {
+    fn from(kind: ResourceIdKind) -> Self {
+        match kind {
+            ResourceIdKind::User => Self::User,
+            ResourceIdKind::Account => Self::Account,
+            ResourceIdKind::Cache => Self::Cache,
+            ResourceIdKind::Anyone => Self::Anyone,
+            ResourceIdKind::Token => Self::Token,
+            ResourceIdKind::Robot => Self::Robot,
+            ResourceIdKind::CiBinding => Self::CiBinding,
+            ResourceIdKind::Invoice => Self::Invoice,
+            ResourceIdKind::Session => Self::Session,
+            ResourceIdKind::Identity => Self::Identity,
+            ResourceIdKind::PaymentMethod => Self::PaymentMethod,
+        }
     }
 }
 

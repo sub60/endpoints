@@ -1,6 +1,6 @@
-//! The `GET /user` endpoint.
+//! The `GET /users/{user_id}` endpoint.
 //!
-//! Gets the user the request's token acts as.
+//! Gets a user.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
@@ -13,8 +13,10 @@ use crate::AccountSummary;
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/user")]
-pub struct Path;
+#[route("/users/{user_id}")]
+pub struct Path {
+    pub user_id: UserId,
+}
 
 #[derive(
     Debug,
@@ -43,6 +45,8 @@ pub struct User {
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
+    Forbidden(error::Forbidden),
+    NotFound(error::NotFound),
     Internal(error::Internal),
 }
 

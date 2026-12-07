@@ -1,4 +1,3 @@
-use alloc::borrow::Cow;
 use core::fmt;
 use core::str::FromStr;
 
@@ -45,9 +44,11 @@ pub struct Token {
     PartialEq,
     Eq,
     Hash,
+    schemars::JsonSchema,
     serde_with::SerializeDisplay,
     serde_with::DeserializeFromStr,
 )]
+#[schemars(untagged)]
 pub enum TokenOwner {
     Account(AccountId),
     Robot(RobotId),
@@ -81,6 +82,15 @@ impl FromStr for TokenOwner {
     }
 }
 
+impl From<TokenOwner> for AnyResourceId {
+    fn from(owner: TokenOwner) -> Self {
+        match owner {
+            TokenOwner::Account(id) => id.into(),
+            TokenOwner::Robot(id) => id.into(),
+        }
+    }
+}
+
 impl TryFrom<AnyResourceId> for TokenOwner {
     type Error = ResourceIdKindMismatchError;
 
@@ -90,22 +100,5 @@ impl TryFrom<AnyResourceId> for TokenOwner {
             ResourceIdKind::Robot => id.try_into().map(Self::Robot),
             _ => Err(ResourceIdKindMismatchError),
         }
-    }
-}
-
-impl schemars::JsonSchema for TokenOwner {
-    fn schema_name() -> Cow<'static, str> {
-        "TokenOwner".into()
-    }
-
-    fn json_schema(
-        generator: &mut schemars::SchemaGenerator,
-    ) -> schemars::Schema {
-        schemars::json_schema!({
-            "anyOf": [
-                generator.subschema_for::<AccountId>(),
-                generator.subschema_for::<RobotId>(),
-            ],
-        })
     }
 }

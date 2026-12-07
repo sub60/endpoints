@@ -1,4 +1,3 @@
-use alloc::borrow::Cow;
 use core::fmt;
 use core::str::FromStr;
 
@@ -22,9 +21,11 @@ use sub60_endpoints_common::{
     PartialEq,
     Eq,
     Hash,
+    schemars::JsonSchema,
     serde_with::SerializeDisplay,
     serde_with::DeserializeFromStr,
 )]
+#[schemars(untagged)]
 pub enum Principal {
     User(UserId),
     Account(AccountId),
@@ -73,6 +74,20 @@ impl FromStr for Principal {
     }
 }
 
+impl From<Principal> for AnyResourceId {
+    fn from(principal: Principal) -> Self {
+        match principal {
+            Principal::User(id) => id.into(),
+            Principal::Account(id) => id.into(),
+            Principal::Robot(id) => id.into(),
+            Principal::Anyone(id) => id.into(),
+            Principal::Session(id) => id.into(),
+            Principal::Token(id) => id.into(),
+            Principal::CiBinding(id) => id.into(),
+        }
+    }
+}
+
 impl TryFrom<AnyResourceId> for Principal {
     type Error = ResourceIdKindMismatchError;
 
@@ -87,27 +102,5 @@ impl TryFrom<AnyResourceId> for Principal {
             ResourceIdKind::CiBinding => id.try_into().map(Self::CiBinding),
             _ => Err(ResourceIdKindMismatchError),
         }
-    }
-}
-
-impl schemars::JsonSchema for Principal {
-    fn schema_name() -> Cow<'static, str> {
-        "Principal".into()
-    }
-
-    fn json_schema(
-        generator: &mut schemars::SchemaGenerator,
-    ) -> schemars::Schema {
-        schemars::json_schema!({
-            "anyOf": [
-                generator.subschema_for::<UserId>(),
-                generator.subschema_for::<AccountId>(),
-                generator.subschema_for::<RobotId>(),
-                generator.subschema_for::<AnyoneId>(),
-                generator.subschema_for::<SessionId>(),
-                generator.subschema_for::<TokenId>(),
-                generator.subschema_for::<CiBindingId>(),
-            ],
-        })
     }
 }

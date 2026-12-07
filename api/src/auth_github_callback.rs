@@ -11,6 +11,7 @@ use sub60_endpoints_common::{
     PathParams,
     SessionId,
     Timestamp,
+    UserId,
     error,
     status,
 };
@@ -52,6 +53,9 @@ pub struct Request {
 )]
 #[schemars(rename = "GitHubCallbackResponse")]
 pub struct Response {
+    /// The ID of the user who logged in.
+    pub user_id: UserId,
+
     /// The ID of the session the login started.
     pub session_id: SessionId,
 

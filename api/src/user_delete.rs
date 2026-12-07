@@ -4,19 +4,15 @@
 
 use http::{Method, StatusCode};
 use sub60_endpoints_common::body::{Json, WithMessage};
+use sub60_endpoints_common::error;
 use sub60_endpoints_common::response::{NoContent, Status, WithStatusOf};
-use sub60_endpoints_common::{PathParams, UserId, error};
 
-use crate::AccountSummary;
+use crate::{AccountSummary, user_get};
+
+pub type Path = user_get::Path;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
-
-#[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/users/{user_id}")]
-pub struct Path {
-    pub user_id: UserId,
-}
 
 #[derive(
     Debug,
