@@ -1,5 +1,10 @@
 use http::StatusCode;
-use sub60_endpoints_common::{AnyResourceId, PermissionPattern, Timestamp};
+use sub60_endpoints_common::{
+    AnyResourceId,
+    Blocked,
+    PermissionPattern,
+    Timestamp,
+};
 
 use crate::Principal;
 
@@ -14,9 +19,10 @@ use crate::Principal;
     schemars::JsonSchema,
 )]
 pub struct Access {
-    pub resource: AnyResourceId,
+    pub parent_id: AnyResourceId,
     pub principal: Principal,
     pub permissions: Vec<PermissionPattern>,
+    pub blocked: Vec<Blocked>,
     pub created_by: Principal,
     pub created_at: Timestamp,
 }

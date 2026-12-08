@@ -50,6 +50,26 @@ pub struct PermissionPattern {
     PartialEq,
     Eq,
     Hash,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+pub struct Blocked {
+    /// The action, or `None` for any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action: Option<Action>,
+    /// The resource, or `None` for any (except [`Access`](Resource::Access)).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resource: Option<Resource>,
+}
+
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
     schemars::JsonSchema,
     serde_with::SerializeDisplay,
     serde_with::DeserializeFromStr,

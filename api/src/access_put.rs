@@ -7,6 +7,7 @@ use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
 use sub60_endpoints_common::{
     AnyResourceId,
+    Blocked,
     BoundedVec,
     PathParams,
     PermissionPattern,
@@ -38,6 +39,7 @@ pub struct Path {
 #[schemars(rename = "PutAccessRequest")]
 pub struct Request {
     pub permissions: BoundedVec<PermissionPattern, MAX_PERMISSIONS>,
+    pub blocked: BoundedVec<Blocked, MAX_PERMISSIONS>,
 }
 
 #[derive(
@@ -63,6 +65,9 @@ pub enum Error {
     #[from(skip)]
     NotAPersonalAccount(status::BadRequest),
     InvalidPermissions(InvalidPermissions),
+    #[display("access can't be blocked")]
+    #[from(skip)]
+    AccessBlocked(status::BadRequest),
     /// The principal is the org's only owner, and the request takes some of its
     /// permissions away.
     #[display("the change would leave the org without an owner")]

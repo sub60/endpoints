@@ -36,6 +36,7 @@ pub use path_params::{PathParams, PathParamsError};
 pub use permission::{
     Action,
     ActionFromStrError,
+    Blocked,
     Permission,
     PermissionPattern,
 };
