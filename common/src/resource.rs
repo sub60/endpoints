@@ -7,19 +7,53 @@ const BASE62_ALPHABET: &[u8; 62] =
 
 const NUM_DIGITS_AFTER_KIND: usize = 21;
 
-pub type AccountId = ResourceId<{ ResourceIdKind::Account as u8 }>;
-pub type AnyoneId = ResourceId<{ ResourceIdKind::Anyone as u8 }>;
-pub type CacheId = ResourceId<{ ResourceIdKind::Cache as u8 }>;
-pub type CiBindingId = ResourceId<{ ResourceIdKind::CiBinding as u8 }>;
-pub type IdentityId = ResourceId<{ ResourceIdKind::Identity as u8 }>;
-pub type InvoiceId = ResourceId<{ ResourceIdKind::Invoice as u8 }>;
-pub type PaymentMethodId = ResourceId<{ ResourceIdKind::PaymentMethod as u8 }>;
-pub type RobotId = ResourceId<{ ResourceIdKind::Robot as u8 }>;
-pub type SessionId = ResourceId<{ ResourceIdKind::Session as u8 }>;
-pub type TokenId = ResourceId<{ ResourceIdKind::Token as u8 }>;
-pub type UserId = ResourceId<{ ResourceIdKind::User as u8 }>;
+pub type AccountId = ResourceId<{ Resource::Account as u8 }>;
+pub type AnyoneId = ResourceId<{ Resource::Anyone as u8 }>;
+pub type CacheId = ResourceId<{ Resource::Cache as u8 }>;
+pub type CiBindingId = ResourceId<{ Resource::CiBinding as u8 }>;
+pub type CiJobId = ResourceId<{ Resource::CiJob as u8 }>;
+pub type IdentityId = ResourceId<{ Resource::Identity as u8 }>;
+pub type InvoiceId = ResourceId<{ Resource::Invoice as u8 }>;
+pub type PaymentMethodId = ResourceId<{ Resource::PaymentMethod as u8 }>;
+pub type RobotId = ResourceId<{ Resource::Robot as u8 }>;
+pub type SessionId = ResourceId<{ Resource::Session as u8 }>;
+pub type TokenId = ResourceId<{ Resource::Token as u8 }>;
+pub type UserId = ResourceId<{ Resource::User as u8 }>;
 
-// TODO: make `KIND` a `ResourceIdKind` once `adt_const_params` is stable
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    schemars::JsonSchema,
+    serde_with::SerializeDisplay,
+    serde_with::DeserializeFromStr,
+)]
+#[schemars(rename_all = "snake_case")]
+// Each kind's u8 repr is the first base62 digit of its IDs' text form, so it
+// must never change, be reused after the kind is removed, or be >= 62.
+#[repr(u8)]
+pub enum Resource {
+    Access = 5,
+    Account = 1,
+    Anyone = 3,
+    Billing = 13,
+    Cache = 2,
+    CiBinding = 7,
+    CiJob = 12,
+    Identity = 10,
+    Invoice = 8,
+    PaymentMethod = 11,
+    Robot = 6,
+    Session = 9,
+    StorePath = 14,
+    Token = 4,
+    User = 0,
+}
+
+// TODO: make `KIND_REPR` a `Resource` once `adt_const_params` is stable
 // (https://github.com/rust-lang/rust/issues/95174).
 #[derive(
     Copy,
@@ -30,7 +64,7 @@ pub type UserId = ResourceId<{ ResourceIdKind::User as u8 }>;
     serde_with::SerializeDisplay,
     serde_with::DeserializeFromStr,
 )]
-pub struct ResourceId<const KIND: u8>([u8; 15]);
+pub struct ResourceId<const KIND_REPR: u8>([u8; 15]);
 
 #[derive(
     Copy,
@@ -44,9 +78,14 @@ pub struct ResourceId<const KIND: u8>([u8; 15]);
 )]
 #[schemars(with = "String", extend("pattern" = "^[0-9A-Za-z]{22}$"))]
 pub struct AnyResourceId {
-    kind: ResourceIdKind,
+    kind: Resource,
     random: [u8; 15],
 }
+
+/// The error returned when parsing text that isn't a [`Resource`]'s name.
+#[derive(Debug, Copy, Clone, PartialEq, Eq, derive_more::Display)]
+#[display("unknown resource")]
+pub struct ResourceFromStrError;
 
 /// The error returned when converting bytes that aren't an ID of the expected
 /// kind.
@@ -54,106 +93,55 @@ pub struct AnyResourceId {
 #[display("the bytes are an ID of another kind")]
 pub struct ResourceIdFromBytesError;
 
+/// The error returned when parsing text that isn't an ID of the expected kind.
+#[derive(Debug, Copy, Clone, PartialEq, Eq, derive_more::Display)]
+#[display("invalid ID")]
+pub struct ResourceIdFromStrError;
+
 /// The error returned when converting an [`AnyResourceId`] whose kind isn't the
 /// expected one.
 #[derive(Debug, Copy, Clone, PartialEq, Eq, derive_more::Display)]
 #[display("the ID is of another kind")]
 pub struct ResourceIdKindMismatchError;
 
-/// The error returned when parsing text that isn't an ID of the expected kind.
-#[derive(Debug, Copy, Clone, PartialEq, Eq, derive_more::Display)]
-#[display("invalid ID")]
-pub struct ResourceIdFromStrError;
-
-// Each kind's u8 repr is the first base62 digit of its IDs' text form, so it
-// must never change, be reused after the kind is removed, or be >= 62.
-#[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
-#[repr(u8)]
-pub enum ResourceIdKind {
-    User = 0,
-    Account = 1,
-    Cache = 2,
-    Anyone = 3,
-    Token = 4,
-    // 5 is retired.
-    Robot = 6,
-    CiBinding = 7,
-    Invoice = 8,
-    Session = 9,
-    Identity = 10,
-    PaymentMethod = 11,
-}
-
-impl<const KIND: u8> ResourceId<KIND> {
-    const ID_KIND: ResourceIdKind = match ResourceIdKind::from_repr(KIND) {
-        Some(kind) => kind,
-        None => panic!("invalid repr"),
-    };
-
-    #[inline]
-    pub const fn from_bytes(
-        bytes: [u8; 16],
-    ) -> Result<Self, ResourceIdFromBytesError> {
-        match bytes {
-            [kind, random @ ..] if kind == Self::ID_KIND as u8 => {
-                Ok(Self(random))
-            },
-            _ => Err(ResourceIdFromBytesError),
-        }
-    }
-
-    #[inline]
-    pub const fn new(random: [u8; 15]) -> Self {
-        Self(random)
-    }
-
-    #[inline]
-    pub const fn to_bytes(self) -> [u8; 16] {
-        let mut bytes = [Self::ID_KIND as u8; 16];
-        bytes.split_at_mut(1).1.copy_from_slice(&self.0);
-        bytes
-    }
-}
-
-impl AnyResourceId {
-    #[inline]
-    pub const fn from_bytes(
-        bytes: [u8; 16],
-    ) -> Result<Self, ResourceIdFromBytesError> {
-        let [kind, random @ ..] = bytes;
-        match ResourceIdKind::from_repr(kind) {
-            Some(kind) => Ok(Self { kind, random }),
-            None => Err(ResourceIdFromBytesError),
-        }
-    }
-
-    #[inline]
-    pub const fn kind(self) -> ResourceIdKind {
-        self.kind
-    }
-
-    #[inline]
-    pub const fn to_bytes(self) -> [u8; 16] {
-        let mut bytes = [self.kind as u8; 16];
-        bytes.split_at_mut(1).1.copy_from_slice(&self.random);
-        bytes
-    }
-}
-
-impl ResourceIdKind {
-    const ALL: [Self; 11] = [
-        Self::User,
+impl Resource {
+    const ALL: [Self; 15] = [
+        Self::Access,
         Self::Account,
-        Self::Cache,
         Self::Anyone,
-        Self::Token,
-        Self::Robot,
+        Self::Billing,
+        Self::Cache,
         Self::CiBinding,
-        Self::Invoice,
-        Self::Session,
+        Self::CiJob,
         Self::Identity,
+        Self::Invoice,
         Self::PaymentMethod,
+        Self::Robot,
+        Self::Session,
+        Self::StorePath,
+        Self::Token,
+        Self::User,
     ];
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Access => "access",
+            Self::Account => "account",
+            Self::Anyone => "anyone",
+            Self::Billing => "billing",
+            Self::Cache => "cache",
+            Self::CiBinding => "ci_binding",
+            Self::CiJob => "ci_job",
+            Self::Identity => "identity",
+            Self::Invoice => "invoice",
+            Self::PaymentMethod => "payment_method",
+            Self::Robot => "robot",
+            Self::Session => "session",
+            Self::StorePath => "store_path",
+            Self::Token => "token",
+            Self::User => "user",
+        }
+    }
 
     const fn from_repr(repr: u8) -> Option<Self> {
         let mut idx = 0;
@@ -167,25 +155,81 @@ impl ResourceIdKind {
     }
 }
 
+impl<const KIND_REPR: u8> ResourceId<KIND_REPR> {
+    const KIND: Resource = match Resource::from_repr(KIND_REPR) {
+        Some(kind) => kind,
+        None => panic!("invalid repr"),
+    };
+
+    #[inline]
+    pub const fn from_bytes(
+        bytes: [u8; 16],
+    ) -> Result<Self, ResourceIdFromBytesError> {
+        match bytes {
+            [kind, random @ ..] if kind == Self::KIND as u8 => Ok(Self(random)),
+            _ => Err(ResourceIdFromBytesError),
+        }
+    }
+
+    #[inline]
+    pub const fn new(random: [u8; 15]) -> Self {
+        Self(random)
+    }
+
+    #[inline]
+    pub const fn to_bytes(self) -> [u8; 16] {
+        let mut bytes = [Self::KIND as u8; 16];
+        bytes.split_at_mut(1).1.copy_from_slice(&self.0);
+        bytes
+    }
+}
+
+impl AnyResourceId {
+    #[inline]
+    pub const fn from_bytes(
+        bytes: [u8; 16],
+    ) -> Result<Self, ResourceIdFromBytesError> {
+        let [kind_repr, random @ ..] = bytes;
+        match Resource::from_repr(kind_repr) {
+            Some(kind) => Ok(Self { kind, random }),
+            None => Err(ResourceIdFromBytesError),
+        }
+    }
+
+    #[inline]
+    pub const fn kind(self) -> Resource {
+        self.kind
+    }
+
+    #[inline]
+    pub const fn to_bytes(self) -> [u8; 16] {
+        let mut bytes = [self.kind as u8; 16];
+        bytes.split_at_mut(1).1.copy_from_slice(&self.random);
+        bytes
+    }
+}
+
 impl<const KIND: u8> fmt::Debug for ResourceId<KIND> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_tuple(resource_id_typename(Self::ID_KIND))
-            .field(&format_args!("{self}"))
-            .finish()
+        write!(f, "{:?}Id({self})", Self::KIND)
     }
 }
 
 impl fmt::Debug for AnyResourceId {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_tuple(resource_id_typename(self.kind))
-            .field(&format_args!("{self}"))
-            .finish()
+        write!(f, "{:?}Id({self})", self.kind)
+    }
+}
+
+impl fmt::Display for Resource {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
     }
 }
 
 impl<const KIND: u8> fmt::Display for ResourceId<KIND> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write_id(Self::ID_KIND, &self.0, f)
+        write_id(Self::KIND, &self.0, f)
     }
 }
 
@@ -195,12 +239,23 @@ impl fmt::Display for AnyResourceId {
     }
 }
 
+impl FromStr for Resource {
+    type Err = ResourceFromStrError;
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        Self::ALL
+            .into_iter()
+            .find(|resource| resource.as_str() == name)
+            .ok_or(ResourceFromStrError)
+    }
+}
+
 impl<const KIND: u8> FromStr for ResourceId<KIND> {
     type Err = ResourceIdFromStrError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match parse_id(s)? {
-            (kind, random) if kind == Self::ID_KIND => Ok(Self(random)),
+            (kind, random) if kind == Self::KIND => Ok(Self(random)),
             _ => Err(ResourceIdFromStrError),
         }
     }
@@ -217,7 +272,7 @@ impl FromStr for AnyResourceId {
 impl<const KIND: u8> From<ResourceId<KIND>> for AnyResourceId {
     #[inline]
     fn from(id: ResourceId<KIND>) -> Self {
-        Self { kind: ResourceId::<KIND>::ID_KIND, random: id.0 }
+        Self { kind: ResourceId::<KIND>::KIND, random: id.0 }
     }
 }
 
@@ -226,7 +281,7 @@ impl<const KIND: u8> TryFrom<AnyResourceId> for ResourceId<KIND> {
 
     #[inline]
     fn try_from(id: AnyResourceId) -> Result<Self, Self::Error> {
-        if id.kind == Self::ID_KIND {
+        if id.kind == Self::KIND {
             Ok(Self(id.random))
         } else {
             Err(ResourceIdKindMismatchError)
@@ -236,11 +291,11 @@ impl<const KIND: u8> TryFrom<AnyResourceId> for ResourceId<KIND> {
 
 impl<const KIND: u8> schemars::JsonSchema for ResourceId<KIND> {
     fn schema_name() -> Cow<'static, str> {
-        resource_id_typename(Self::ID_KIND).into()
+        format!("{:?}Id", Self::KIND).into()
     }
 
     fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        let kind = char::from(BASE62_ALPHABET[Self::ID_KIND as usize]);
+        let kind = char::from(BASE62_ALPHABET[Self::KIND as usize]);
         schemars::json_schema!({
             "type": "string",
             "pattern": format!("^{kind}[0-9A-Za-z]{{21}}$"),
@@ -248,30 +303,16 @@ impl<const KIND: u8> schemars::JsonSchema for ResourceId<KIND> {
     }
 }
 
+impl core::error::Error for ResourceFromStrError {}
+
 impl core::error::Error for ResourceIdFromBytesError {}
 
 impl core::error::Error for ResourceIdFromStrError {}
 
 impl core::error::Error for ResourceIdKindMismatchError {}
 
-fn resource_id_typename(kind: ResourceIdKind) -> &'static str {
-    match kind {
-        ResourceIdKind::User => "UserId",
-        ResourceIdKind::Account => "AccountId",
-        ResourceIdKind::Cache => "CacheId",
-        ResourceIdKind::Token => "TokenId",
-        ResourceIdKind::Robot => "RobotId",
-        ResourceIdKind::CiBinding => "CiBindingId",
-        ResourceIdKind::Invoice => "InvoiceId",
-        ResourceIdKind::Session => "SessionId",
-        ResourceIdKind::Identity => "IdentityId",
-        ResourceIdKind::PaymentMethod => "PaymentMethodId",
-        ResourceIdKind::Anyone => "AnyoneId",
-    }
-}
-
 fn write_id(
-    kind: ResourceIdKind,
+    kind: Resource,
     random: &[u8; 15],
     f: &mut fmt::Formatter<'_>,
 ) -> fmt::Result {
@@ -290,15 +331,13 @@ fn write_id(
     f.write_str(str::from_utf8(&digits).expect("digits are ASCII"))
 }
 
-fn parse_id(
-    s: &str,
-) -> Result<(ResourceIdKind, [u8; 15]), ResourceIdFromStrError> {
+fn parse_id(s: &str) -> Result<(Resource, [u8; 15]), ResourceIdFromStrError> {
     let mut bytes = s.bytes();
 
     let kind = bytes
         .next()
         .and_then(|digit| BASE62_ALPHABET.iter().position(|&c| c == digit))
-        .and_then(|repr| ResourceIdKind::from_repr(repr as u8))
+        .and_then(|repr| Resource::from_repr(repr as u8))
         .ok_or(ResourceIdFromStrError)?;
 
     if bytes.len() != NUM_DIGITS_AFTER_KIND {
@@ -331,6 +370,19 @@ mod tests {
     use alloc::string::ToString;
 
     use super::*;
+
+    #[test]
+    fn resource_names_round_trip() {
+        for resource in Resource::ALL {
+            let name = resource.as_str();
+            assert_eq!(name.parse(), Ok(resource));
+            assert_eq!(serde_json::to_value(resource).unwrap(), name);
+            assert_eq!(
+                serde_json::from_value::<Resource>(name.into()).unwrap(),
+                resource
+            );
+        }
+    }
 
     #[test]
     fn display_from_str_roundtrip() {

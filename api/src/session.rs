@@ -1,4 +1,4 @@
-use sub60_endpoints_common::{SessionId, Timestamp};
+use sub60_endpoints_common::{SessionId, Timestamp, UserId};
 
 /// A user's login in a browser.
 #[derive(
@@ -12,6 +12,7 @@ use sub60_endpoints_common::{SessionId, Timestamp};
 )]
 pub struct Session {
     pub id: SessionId,
+    pub parent_id: UserId,
     pub created_at: Timestamp,
     pub expires_at: Timestamp,
     /// A recent time the session authenticated a request, or `None` if it

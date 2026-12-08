@@ -1,8 +1,13 @@
 use http::StatusCode;
-use sub60_endpoints_common::{CacheId, CacheName, Permission, Timestamp};
+use sub60_endpoints_common::{
+    AccountId,
+    CacheId,
+    CacheName,
+    Permission,
+    PermissionPattern,
+    Timestamp,
+};
 use url::Url;
-
-use crate::AccountSummary;
 
 /// A public key as written in `trusted-public-keys`.
 pub type PublicKey = String;
@@ -18,7 +23,7 @@ pub type PublicKey = String;
 )]
 pub struct Cache {
     pub id: CacheId,
-    pub account: AccountSummary,
+    pub parent_id: AccountId,
     pub name: CacheName,
     pub substituter_url: Url,
     /// The public half of the key the cache signs its NARInfos with.
@@ -34,7 +39,7 @@ pub struct Cache {
     /// What anyone can do on the cache, with or without a token.
     pub public_permissions: Vec<Permission>,
     /// The permissions the request's principal has on the cache.
-    pub my_permissions: Vec<Permission>,
+    pub my_permissions: Vec<PermissionPattern>,
     /// Whether the cache is private on a plan that doesn't include private
     /// caches.
     pub suspended: bool,
@@ -80,7 +85,7 @@ pub struct CacheUsage {
 )]
 #[display("public permissions can only read and list, and can't have a within")]
 pub struct InvalidPublicPermissions {
-    pub invalid: Vec<Permission>,
+    pub invalid: Vec<PermissionPattern>,
 }
 
 impl sub60_endpoints_common::response::Status for InvalidPublicPermissions {

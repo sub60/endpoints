@@ -9,7 +9,7 @@ use sub60_endpoints_common::{
     AnyResourceId,
     BoundedVec,
     PathParams,
-    Permission,
+    PermissionPattern,
     error,
     status,
 };
@@ -37,7 +37,7 @@ pub struct Path {
 )]
 #[schemars(rename = "PutAccessRequest")]
 pub struct Request {
-    pub permissions: BoundedVec<Permission, MAX_PERMISSIONS>,
+    pub permissions: BoundedVec<PermissionPattern, MAX_PERMISSIONS>,
 }
 
 #[derive(

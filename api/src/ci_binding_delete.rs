@@ -1,6 +1,6 @@
 //! The `DELETE /ci-bindings/{binding_id}` endpoint.
 //!
-//! Stops CI jobs from authenticating as a robot through a binding.
+//! Stops CI jobs from getting access to a cache through a binding.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};

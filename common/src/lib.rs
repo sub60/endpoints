@@ -19,7 +19,7 @@ pub mod error;
 mod path_params;
 mod permission;
 pub mod request;
-mod resource_ids;
+mod resource;
 pub mod response;
 pub mod status;
 mod timestamp;
@@ -37,22 +37,23 @@ pub use permission::{
     Action,
     ActionFromStrError,
     Permission,
-    Resource,
-    ResourceFromStrError,
+    PermissionPattern,
 };
-pub use resource_ids::{
+pub use resource::{
     AccountId,
     AnyResourceId,
     AnyoneId,
     CacheId,
     CiBindingId,
+    CiJobId,
     IdentityId,
     InvoiceId,
     PaymentMethodId,
+    Resource,
+    ResourceFromStrError,
     ResourceId,
     ResourceIdFromBytesError,
     ResourceIdFromStrError,
-    ResourceIdKind,
     ResourceIdKindMismatchError,
     RobotId,
     SessionId,

@@ -1,8 +1,8 @@
-use sub60_endpoints_common::{CiBindingId, Permission, Timestamp};
+use sub60_endpoints_common::{CacheId, CiBindingId, Permission, Timestamp};
 
 use crate::Principal;
 
-/// A way for CI jobs to authenticate as a robot.
+/// A way for CI jobs to get access to a cache.
 #[derive(
     Debug,
     Clone,
@@ -14,6 +14,7 @@ use crate::Principal;
 )]
 pub struct CiBinding {
     pub id: CiBindingId,
+    pub parent_id: CacheId,
     pub jobs: CiJobs,
     pub permissions: Vec<Permission>,
     pub created_by: Principal,

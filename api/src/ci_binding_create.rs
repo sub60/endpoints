@@ -1,12 +1,12 @@
 //! The `POST /ci-bindings` endpoint.
 //!
-//! Lets CI jobs authenticate as a robot.
+//! Lets CI jobs get access to a cache.
 
 use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Created, WithStatusOf};
-use sub60_endpoints_common::{BoundedVec, Permission, RobotId, error};
+use sub60_endpoints_common::{BoundedVec, CacheId, Permission, error};
 
 use crate::{CiBinding, CiJobs, MAX_PERMISSIONS, ci_binding_list};
 
@@ -26,7 +26,7 @@ pub struct Endpoint;
     schemars::JsonSchema,
 )]
 pub struct Query {
-    pub robot_id: RobotId,
+    pub cache_id: CacheId,
 }
 
 #[derive(

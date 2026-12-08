@@ -1,7 +1,7 @@
 use core::fmt;
 use core::str::FromStr;
 
-use crate::{AnyResourceId, ResourceIdKind};
+use crate::{AnyResourceId, Resource};
 
 #[derive(
     Debug,
@@ -14,13 +14,31 @@ use crate::{AnyResourceId, ResourceIdKind};
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-#[serde(from = "PermissionRepr", into = "PermissionRepr")]
 pub struct Permission {
+    pub action: Action,
+    pub resource: Resource,
+    /// The resource whose subtree the permission is limited to.
+    pub within: AnyResourceId,
+}
+
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[serde(from = "PermissionPatternRepr", into = "PermissionPatternRepr")]
+pub struct PermissionPattern {
     /// The action, or `None` for any.
     pub action: Option<Action>,
     /// The resource, or `None` for any.
     pub resource: Option<Resource>,
-    /// The resource whose subtree the permission is limited to, or `None` for
+    /// The resource whose subtree the pattern is limited to, or `None` for
     /// any.
     pub within: Option<AnyResourceId>,
 }
@@ -47,38 +65,9 @@ pub enum Action {
     Delete,
 }
 
-#[derive(
-    Debug,
-    Copy,
-    Clone,
-    PartialEq,
-    Eq,
-    Hash,
-    schemars::JsonSchema,
-    serde_with::SerializeDisplay,
-    serde_with::DeserializeFromStr,
-)]
-#[schemars(rename_all = "snake_case")]
-pub enum Resource {
-    Access,
-    Account,
-    Anyone,
-    Billing,
-    Cache,
-    CiBinding,
-    Identity,
-    Invoice,
-    PaymentMethod,
-    Robot,
-    Session,
-    StorePath,
-    Token,
-    User,
-}
-
 #[derive(serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
 #[serde(untagged)]
-enum PermissionRepr {
+enum PermissionPatternRepr {
     All(All),
     Narrowed {
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -102,12 +91,7 @@ enum All {
 #[display("unknown action")]
 pub struct ActionFromStrError;
 
-/// The error returned when parsing text that isn't a [`Resource`]'s name.
-#[derive(Debug, Copy, Clone, PartialEq, Eq, derive_more::Display)]
-#[display("unknown resource")]
-pub struct ResourceFromStrError;
-
-impl Permission {
+impl PermissionPattern {
     /// Every action on every resource.
     pub const ALL: Self = Self { action: None, resource: None, within: None };
 
@@ -142,90 +126,40 @@ impl Action {
     }
 }
 
-impl Resource {
-    const ALL: [Self; 14] = [
-        Self::Access,
-        Self::Account,
-        Self::Anyone,
-        Self::Billing,
-        Self::Cache,
-        Self::CiBinding,
-        Self::Identity,
-        Self::Invoice,
-        Self::PaymentMethod,
-        Self::Robot,
-        Self::Session,
-        Self::StorePath,
-        Self::Token,
-        Self::User,
-    ];
-
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Access => "access",
-            Self::Account => "account",
-            Self::Anyone => "anyone",
-            Self::Billing => "billing",
-            Self::Cache => "cache",
-            Self::CiBinding => "ci_binding",
-            Self::Identity => "identity",
-            Self::Invoice => "invoice",
-            Self::PaymentMethod => "payment_method",
-            Self::Robot => "robot",
-            Self::Session => "session",
-            Self::StorePath => "store_path",
-            Self::Token => "token",
-            Self::User => "user",
-        }
-    }
-}
-
 impl fmt::Display for Action {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(self.as_str())
     }
 }
 
-impl fmt::Display for Resource {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
+impl From<Permission> for PermissionPattern {
+    fn from(permission: Permission) -> Self {
+        let Permission { action, resource, within } = permission;
 
-impl From<ResourceIdKind> for Resource {
-    fn from(kind: ResourceIdKind) -> Self {
-        match kind {
-            ResourceIdKind::User => Self::User,
-            ResourceIdKind::Account => Self::Account,
-            ResourceIdKind::Cache => Self::Cache,
-            ResourceIdKind::Anyone => Self::Anyone,
-            ResourceIdKind::Token => Self::Token,
-            ResourceIdKind::Robot => Self::Robot,
-            ResourceIdKind::CiBinding => Self::CiBinding,
-            ResourceIdKind::Invoice => Self::Invoice,
-            ResourceIdKind::Session => Self::Session,
-            ResourceIdKind::Identity => Self::Identity,
-            ResourceIdKind::PaymentMethod => Self::PaymentMethod,
+        Self {
+            action: Some(action),
+            resource: Some(resource),
+            within: Some(within),
         }
     }
 }
 
-impl From<Permission> for PermissionRepr {
-    fn from(permission: Permission) -> Self {
-        if permission == Permission::ALL {
+impl From<PermissionPattern> for PermissionPatternRepr {
+    fn from(pattern: PermissionPattern) -> Self {
+        if pattern == PermissionPattern::ALL {
             return Self::All(All::All);
         }
 
-        let Permission { action, resource, within } = permission;
+        let PermissionPattern { action, resource, within } = pattern;
         Self::Narrowed { action, resource, within }
     }
 }
 
-impl From<PermissionRepr> for Permission {
-    fn from(repr: PermissionRepr) -> Self {
+impl From<PermissionPatternRepr> for PermissionPattern {
+    fn from(repr: PermissionPatternRepr) -> Self {
         match repr {
-            PermissionRepr::All(All::All) => Self::ALL,
-            PermissionRepr::Narrowed { action, resource, within } => {
+            PermissionPatternRepr::All(All::All) => Self::ALL,
+            PermissionPatternRepr::Narrowed { action, resource, within } => {
                 Self { action, resource, within }
             },
         }
@@ -243,39 +177,29 @@ impl FromStr for Action {
     }
 }
 
-impl FromStr for Resource {
-    type Err = ResourceFromStrError;
-
-    fn from_str(name: &str) -> Result<Self, Self::Err> {
-        Self::ALL
-            .into_iter()
-            .find(|resource| resource.as_str() == name)
-            .ok_or(ResourceFromStrError)
-    }
-}
-
 impl core::error::Error for ActionFromStrError {}
-
-impl core::error::Error for ResourceFromStrError {}
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn permission_all_serde_round_trip() {
-        assert_eq!(serde_json::to_value(Permission::ALL).unwrap(), "all");
+    fn permission_pattern_all_serde_round_trip() {
+        assert_eq!(
+            serde_json::to_value(PermissionPattern::ALL).unwrap(),
+            "all"
+        );
 
         for json in [serde_json::json!("all"), serde_json::json!({})] {
             assert_eq!(
-                serde_json::from_value::<Permission>(json).unwrap(),
-                Permission::ALL,
+                serde_json::from_value::<PermissionPattern>(json).unwrap(),
+                PermissionPattern::ALL,
             );
         }
     }
 
     #[test]
-    fn names_round_trip() {
+    fn action_names_round_trip() {
         for action in Action::ALL {
             let name = action.as_str();
             assert_eq!(name.parse(), Ok(action));
@@ -283,16 +207,6 @@ mod tests {
             assert_eq!(
                 serde_json::from_value::<Action>(name.into()).unwrap(),
                 action
-            );
-        }
-
-        for resource in Resource::ALL {
-            let name = resource.as_str();
-            assert_eq!(name.parse(), Ok(resource));
-            assert_eq!(serde_json::to_value(resource).unwrap(), name);
-            assert_eq!(
-                serde_json::from_value::<Resource>(name.into()).unwrap(),
-                resource
             );
         }
     }

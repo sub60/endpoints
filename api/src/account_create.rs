@@ -15,8 +15,8 @@ use sub60_endpoints_common::{
     AnyResourceId,
     EmailAddress,
     PathParams,
+    Resource,
     ResourceIdFromStrError,
-    ResourceIdKind,
     ResourceIdKindMismatchError,
     UserId,
     error,
@@ -156,8 +156,8 @@ impl TryFrom<AnyResourceId> for Owner {
 
     fn try_from(id: AnyResourceId) -> Result<Self, Self::Error> {
         match id.kind() {
-            ResourceIdKind::User => id.try_into().map(Self::User),
-            ResourceIdKind::Account => id.try_into().map(Self::Account),
+            Resource::User => id.try_into().map(Self::User),
+            Resource::Account => id.try_into().map(Self::Account),
             _ => Err(ResourceIdKindMismatchError),
         }
     }

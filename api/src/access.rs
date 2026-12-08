@@ -1,5 +1,5 @@
 use http::StatusCode;
-use sub60_endpoints_common::{AnyResourceId, Permission, Timestamp};
+use sub60_endpoints_common::{AnyResourceId, PermissionPattern, Timestamp};
 
 use crate::Principal;
 
@@ -16,7 +16,7 @@ use crate::Principal;
 pub struct Access {
     pub resource: AnyResourceId,
     pub principal: Principal,
-    pub permissions: Vec<Permission>,
+    pub permissions: Vec<PermissionPattern>,
     pub created_by: Principal,
     pub created_at: Timestamp,
 }
@@ -33,7 +33,7 @@ pub struct Access {
 )]
 #[display("some of the permissions can't be given on the resource")]
 pub struct InvalidPermissions {
-    pub invalid: Vec<Permission>,
+    pub invalid: Vec<PermissionPattern>,
 }
 
 impl sub60_endpoints_common::response::Status for InvalidPermissions {

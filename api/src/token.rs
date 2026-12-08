@@ -4,9 +4,9 @@ use core::str::FromStr;
 use sub60_endpoints_common::{
     AccountId,
     AnyResourceId,
-    Permission,
+    PermissionPattern,
+    Resource,
     ResourceIdFromStrError,
-    ResourceIdKind,
     ResourceIdKindMismatchError,
     RobotId,
     Timestamp,
@@ -15,7 +15,7 @@ use sub60_endpoints_common::{
 
 use crate::{Expiration, Principal};
 
-/// A token acting as its account or robot, narrowed to its `permissions`.
+/// A token acting as its account or robot.
 #[derive(
     Debug,
     Clone,
@@ -27,8 +27,9 @@ use crate::{Expiration, Principal};
 )]
 pub struct Token {
     pub id: TokenId,
+    pub parent_id: TokenOwner,
     pub description: String,
-    pub permissions: Vec<Permission>,
+    pub permissions: Vec<PermissionPattern>,
     pub created_by: Principal,
     pub created_at: Timestamp,
     pub expires_at: Expiration,
@@ -96,8 +97,8 @@ impl TryFrom<AnyResourceId> for TokenOwner {
 
     fn try_from(id: AnyResourceId) -> Result<Self, Self::Error> {
         match id.kind() {
-            ResourceIdKind::Account => id.try_into().map(Self::Account),
-            ResourceIdKind::Robot => id.try_into().map(Self::Robot),
+            Resource::Account => id.try_into().map(Self::Account),
+            Resource::Robot => id.try_into().map(Self::Robot),
             _ => Err(ResourceIdKindMismatchError),
         }
     }

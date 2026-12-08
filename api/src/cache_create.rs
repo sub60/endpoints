@@ -10,7 +10,7 @@ use sub60_endpoints_common::{
     AccountId,
     BoundedVec,
     CacheName,
-    Permission,
+    PermissionPattern,
     error,
     status,
 };
@@ -50,7 +50,7 @@ pub struct Request {
     pub name: CacheName,
     pub priority: u32,
     /// What anyone can do on the cache, with or without a token.
-    pub public_permissions: BoundedVec<Permission, MAX_PERMISSIONS>,
+    pub public_permissions: BoundedVec<PermissionPattern, MAX_PERMISSIONS>,
 }
 
 #[derive(

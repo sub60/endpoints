@@ -1,6 +1,6 @@
 //! The `GET /ci-bindings` endpoint.
 //!
-//! Lists a robot's CI bindings, newest first.
+//! Lists a cache's CI bindings, newest first.
 
 use core::num::NonZeroU16;
 
@@ -8,7 +8,7 @@ use http::Method;
 use sub60_endpoints_common::body::{Json, WithMessage};
 use sub60_endpoints_common::request::WithQuery;
 use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{Cursor, PathParams, RobotId, error};
+use sub60_endpoints_common::{CacheId, Cursor, PathParams, error};
 
 use crate::CiBinding;
 
@@ -29,7 +29,7 @@ pub struct Path;
     schemars::JsonSchema,
 )]
 pub struct Query {
-    pub robot_id: RobotId,
+    pub cache_id: CacheId,
     pub limit: NonZeroU16,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<Cursor>,

@@ -1,4 +1,9 @@
-use sub60_endpoints_common::{AccountId, AccountName, Permission, Timestamp};
+use sub60_endpoints_common::{
+    AccountId,
+    AccountName,
+    PermissionPattern,
+    Timestamp,
+};
 
 #[derive(
     Debug,
@@ -16,7 +21,7 @@ pub struct Account {
     /// The time the account was created.
     pub created_at: Timestamp,
     /// The permissions the request's principal has on the account.
-    pub my_permissions: Vec<Permission>,
+    pub my_permissions: Vec<PermissionPattern>,
 }
 
 #[derive(

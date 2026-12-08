@@ -5,9 +5,9 @@ use sub60_endpoints_common::{
     AccountId,
     AnyResourceId,
     AnyoneId,
-    CiBindingId,
+    CiJobId,
+    Resource,
     ResourceIdFromStrError,
-    ResourceIdKind,
     ResourceIdKindMismatchError,
     RobotId,
     SessionId,
@@ -33,7 +33,7 @@ pub enum Principal {
     Anyone(AnyoneId),
     Session(SessionId),
     Token(TokenId),
-    CiBinding(CiBindingId),
+    CiJob(CiJobId),
 }
 
 impl fmt::Debug for Principal {
@@ -45,7 +45,7 @@ impl fmt::Debug for Principal {
             Self::Anyone(id) => id.fmt(f),
             Self::Session(id) => id.fmt(f),
             Self::Token(id) => id.fmt(f),
-            Self::CiBinding(id) => id.fmt(f),
+            Self::CiJob(id) => id.fmt(f),
         }
     }
 }
@@ -59,7 +59,7 @@ impl fmt::Display for Principal {
             Self::Anyone(id) => id.fmt(f),
             Self::Session(id) => id.fmt(f),
             Self::Token(id) => id.fmt(f),
-            Self::CiBinding(id) => id.fmt(f),
+            Self::CiJob(id) => id.fmt(f),
         }
     }
 }
@@ -83,7 +83,7 @@ impl From<Principal> for AnyResourceId {
             Principal::Anyone(id) => id.into(),
             Principal::Session(id) => id.into(),
             Principal::Token(id) => id.into(),
-            Principal::CiBinding(id) => id.into(),
+            Principal::CiJob(id) => id.into(),
         }
     }
 }
@@ -93,13 +93,13 @@ impl TryFrom<AnyResourceId> for Principal {
 
     fn try_from(id: AnyResourceId) -> Result<Self, Self::Error> {
         match id.kind() {
-            ResourceIdKind::User => id.try_into().map(Self::User),
-            ResourceIdKind::Account => id.try_into().map(Self::Account),
-            ResourceIdKind::Robot => id.try_into().map(Self::Robot),
-            ResourceIdKind::Anyone => id.try_into().map(Self::Anyone),
-            ResourceIdKind::Session => id.try_into().map(Self::Session),
-            ResourceIdKind::Token => id.try_into().map(Self::Token),
-            ResourceIdKind::CiBinding => id.try_into().map(Self::CiBinding),
+            Resource::User => id.try_into().map(Self::User),
+            Resource::Account => id.try_into().map(Self::Account),
+            Resource::Robot => id.try_into().map(Self::Robot),
+            Resource::Anyone => id.try_into().map(Self::Anyone),
+            Resource::Session => id.try_into().map(Self::Session),
+            Resource::Token => id.try_into().map(Self::Token),
+            Resource::CiJob => id.try_into().map(Self::CiJob),
             _ => Err(ResourceIdKindMismatchError),
         }
     }

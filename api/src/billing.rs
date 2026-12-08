@@ -4,6 +4,7 @@ use core::str::FromStr;
 use http::StatusCode;
 use sub60_endpoints_common::response::Status;
 use sub60_endpoints_common::{
+    AccountId,
     EmailAddress,
     InvoiceId,
     PaymentMethodId,
@@ -130,6 +131,7 @@ pub struct Subscription {
 )]
 pub struct Invoice {
     pub id: InvoiceId,
+    pub parent_id: AccountId,
     pub created_at: Timestamp,
     pub reason: InvoiceReason,
     pub plan: PaidPlan,
@@ -240,6 +242,7 @@ pub enum Currency {
 )]
 pub struct PaymentMethod {
     pub id: PaymentMethodId,
+    pub parent_id: AccountId,
     #[serde(flatten)]
     pub kind: PaymentMethodKind,
 }
