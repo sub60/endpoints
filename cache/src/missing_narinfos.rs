@@ -12,11 +12,9 @@ use std::io::Write as _;
 use bytes::BufMut;
 use http::{Method, StatusCode};
 use nix_types::{StoreHash, StoreHashFromStrError};
-use sub60_endpoints_common::PathParams;
-use sub60_endpoints_common::body::{Body, Decode, Encode};
-use sub60_endpoints_common::response::Ok;
-
-use crate::CachePath;
+use sub60_types::body::{Body, Decode, Encode};
+use sub60_types::response::Ok;
+use sub60_types::{CachePath, PathParams};
 
 /// The maximum number of store hashes in a request.
 pub const MAX_STORE_HASHES: usize = 10_000;
@@ -68,7 +66,7 @@ pub enum StoreHashesDecodeError {
     FromStr(StoreHashesFromStrError),
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Head = Path;

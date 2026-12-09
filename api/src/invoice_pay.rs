@@ -3,17 +3,16 @@
 //! Pays an open invoice.
 
 use http::Method;
-use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::response::{Accepted, Ok, WithStatusOf};
-use sub60_endpoints_common::{
+use sub60_types::body::{Json, WithMessage};
+use sub60_types::response::{Accepted, Ok, WithStatusOf};
+use sub60_types::{
+    Invoice,
     InvoiceId,
     PathParams,
     PaymentMethodId,
     error,
     status,
 };
-
-use crate::{ChargeConfirmation, DeclinedCharge, Invoice};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -40,10 +39,26 @@ pub struct Request {
     pub payment_method_id: PaymentMethodId,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, sub60_endpoints_common::Alternatives)]
+#[derive(Debug, Clone, PartialEq, Eq, sub60_types::Alternatives)]
 pub enum Response {
     Charged(Ok<Json<Invoice>>),
     ConfirmationRequired(Accepted<Json<ChargeConfirmation>>),
+}
+
+/// A charge waiting for the customer to confirm it with Stripe.
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+pub struct ChargeConfirmation {
+    /// The client secret of the Stripe PaymentIntent the charge is confirmed
+    /// with.
+    pub stripe_client_secret: String,
 }
 
 #[derive(
@@ -53,7 +68,7 @@ pub enum Response {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
-    sub60_endpoints_common::Statuses,
+    sub60_types::Statuses,
 )]
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
@@ -67,11 +82,11 @@ pub enum Error {
     InvoiceNotOpen(status::Conflict),
     /// The charge was declined.
     #[display("the payment failed: {}", _0.reason)]
-    PaymentFailed(DeclinedCharge),
+    PaymentFailed(error::DeclinedCharge),
     Internal(error::Internal),
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Head = Path;

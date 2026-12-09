@@ -14,7 +14,7 @@ serde = { workspace = true, features = ["derive"] }
 serde_with = { workspace = true }
 smallvec = { workspace = true, features = ["serde"] }
 smol_str = { workspace = true, features = ["serde"] }
-sub60-endpoints-common = { workspace = true }
+sub60-types = { workspace = true }
 url = { workspace = true, features = ["serde"] }
 
 [lints]

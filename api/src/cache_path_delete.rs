@@ -4,9 +4,9 @@
 
 use http::Method;
 use nix_types::StoreHash;
-use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{BoundedVec, CacheId, PathParams};
+use sub60_types::body::{Json, WithMessage};
+use sub60_types::response::{Ok, WithStatusOf};
+use sub60_types::{BoundedVec, CacheId, PathParams};
 
 /// The maximum number of paths a request can delete.
 pub const MAX_PATHS: usize = 1000;
@@ -51,7 +51,7 @@ pub struct Response {
     pub deleted: Vec<StoreHash>,
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Head = Path;

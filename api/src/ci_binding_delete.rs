@@ -3,9 +3,9 @@
 //! Stops CI jobs from getting access to a cache through a binding.
 
 use http::Method;
-use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::response::{NoContent, WithStatusOf};
-use sub60_endpoints_common::{CiBindingId, PathParams};
+use sub60_types::body::{Json, WithMessage};
+use sub60_types::response::{NoContent, WithStatusOf};
+use sub60_types::{CiBindingId, PathParams};
 
 pub type Error = crate::ci_binding_update::Error;
 
@@ -18,7 +18,7 @@ pub struct Path {
     pub binding_id: CiBindingId,
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::DELETE;
 
     type Head = Path;

@@ -7,10 +7,9 @@
 
 use http::{Method, StatusCode};
 use nix_types::NarFileName;
-use sub60_endpoints_common::response::{NotFound, Ok};
-use sub60_endpoints_common::{Alternatives, PathParams};
-
-use crate::{CachePath, NarBody};
+use sub60_types::body::Body;
+use sub60_types::response::{NotFound, Ok};
+use sub60_types::{Alternatives, CachePath, PathParams};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -40,11 +39,24 @@ pub enum Response {
     NotFound(NotFound),
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+/// The body of a request or response holding a NAR.
+#[derive(Debug, Copy, Clone, Default, PartialEq, Eq)]
+pub struct NarBody;
+
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::GET;
 
     type Head = Path;
     type Body = ();
     type Response = Response;
     type Error = StatusCode;
+}
+
+impl Body for NarBody {
+    const MEDIA_TYPE: Option<&'static str> = Some("application/x-nix-nar");
+
+    #[inline]
+    fn schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+        schemars::json_schema!({ "type": "string", "format": "binary" })
+    }
 }

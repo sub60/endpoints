@@ -794,15 +794,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
-name = "sub60-endpoints"
-version = "0.1.0"
-dependencies = [
- "sub60-endpoints-api",
- "sub60-endpoints-cache",
- "sub60-endpoints-common",
-]
-
-[[package]]
 name = "sub60-endpoints-api"
 version = "0.1.0"
 dependencies = [
@@ -813,7 +804,7 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_with",
- "sub60-endpoints-common",
+ "sub60-types",
  "url",
 ]
 
@@ -831,42 +822,8 @@ dependencies = [
  "serde_with",
  "smallvec",
  "smol_str",
- "sub60-endpoints-common",
+ "sub60-types",
  "url",
-]
-
-[[package]]
-name = "sub60-endpoints-common"
-version = "0.1.0"
-dependencies = [
- "axum",
- "bytes",
- "cauchy",
- "const_format",
- "derive_more",
- "http",
- "percent-encoding",
- "schemars",
- "serde",
- "serde_json",
- "serde_urlencoded",
- "serde_with",
- "smol_str",
- "sub60-endpoints-macros",
-]
-
-[[package]]
-name = "sub60-endpoints-macros"
-version = "0.1.0"
-dependencies = [
- "derive_more",
- "http",
- "proc-macro2",
- "quote",
- "schemars",
- "serde",
- "sub60-endpoints-common",
- "syn 3.0.10",
 ]
 
 [[package]]
@@ -878,7 +835,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sub60-endpoints-api",
- "sub60-endpoints-common",
+ "sub60-types",
 ]
 
 [[package]]
@@ -888,7 +845,43 @@ dependencies = [
  "http",
  "sub60-endpoints-api",
  "sub60-endpoints-cache",
- "sub60-endpoints-common",
+ "sub60-types",
+]
+
+[[package]]
+name = "sub60-types"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "bytes",
+ "cauchy",
+ "const_format",
+ "derive_more",
+ "http",
+ "nix-types",
+ "percent-encoding",
+ "schemars",
+ "serde",
+ "serde_json",
+ "serde_urlencoded",
+ "serde_with",
+ "smol_str",
+ "sub60-types-macros",
+ "url",
+]
+
+[[package]]
+name = "sub60-types-macros"
+version = "0.1.0"
+dependencies = [
+ "derive_more",
+ "http",
+ "proc-macro2",
+ "quote",
+ "schemars",
+ "serde",
+ "sub60-types",
+ "syn 3.0.10",
 ]
 
 [[package]]

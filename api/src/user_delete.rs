@@ -3,11 +3,11 @@
 //! Deletes a user, along with their personal account and its caches.
 
 use http::{Method, StatusCode};
-use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::error;
-use sub60_endpoints_common::response::{NoContent, Status, WithStatusOf};
+use sub60_types::body::{Json, WithMessage};
+use sub60_types::response::{NoContent, Status, WithStatusOf};
+use sub60_types::{AccountSummary, error};
 
-use crate::{AccountSummary, user_get};
+use crate::user_get;
 
 pub type Path = user_get::Path;
 
@@ -21,7 +21,7 @@ pub struct Endpoint;
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
-    sub60_endpoints_common::Statuses,
+    sub60_types::Statuses,
 )]
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
@@ -49,7 +49,7 @@ pub struct OwnedAccounts {
     pub accounts: Vec<AccountSummary>,
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::DELETE;
 
     type Head = Path;

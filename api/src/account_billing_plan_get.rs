@@ -1,13 +1,11 @@
 //! The `GET /accounts/{account_id}/billing/plan` endpoint.
 //!
-//! Gets an account's [`AccountPlan`].
+//! Gets an account's [plan](Response).
 
 use http::Method;
-use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{AccountId, PathParams};
-
-use crate::AccountPlan;
+use sub60_types::body::{Json, WithMessage};
+use sub60_types::response::{Ok, WithStatusOf};
+use sub60_types::{AccountId, BasePlan, PaidPlan, PathParams, Terms};
 
 pub type Error = crate::account_billing_get::Error;
 
@@ -20,11 +18,44 @@ pub struct Path {
     pub account_id: AccountId,
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[schemars(rename = "AccountPlan")]
+pub struct Response {
+    pub plan: Plan,
+    /// What the account's current plan includes and charges.
+    pub terms: Terms,
+}
+
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[serde(untagged)]
+pub enum Plan {
+    Base(BasePlan),
+    Paid(PaidPlan),
+}
+
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::GET;
 
     type Head = Path;
     type Body = ();
-    type Response = Ok<Json<AccountPlan>>;
+    type Response = Ok<Json<Response>>;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
 }

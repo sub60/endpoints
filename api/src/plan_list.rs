@@ -3,11 +3,9 @@
 //! Gets the terms of the self-serve plans.
 
 use http::Method;
-use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{PathParams, error};
-
-use crate::Terms;
+use sub60_types::body::{Json, WithMessage};
+use sub60_types::response::{Ok, WithStatusOf};
+use sub60_types::{PathParams, Terms, error};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -39,14 +37,14 @@ pub struct Response {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
-    sub60_endpoints_common::Statuses,
+    sub60_types::Statuses,
 )]
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Internal(error::Internal),
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::GET;
 
     type Head = Path;

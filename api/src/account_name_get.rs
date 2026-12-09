@@ -3,11 +3,9 @@
 //! Gets an account name's availability.
 
 use http::Method;
-use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{AccountNameFromStrError, PathParams, error};
-
-use crate::AccountSummary;
+use sub60_types::body::{Json, WithMessage};
+use sub60_types::response::{Ok, WithStatusOf};
+use sub60_types::{AccountNameFromStrError, AccountSummary, PathParams, error};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -40,14 +38,14 @@ pub enum NameAvailability {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
-    sub60_endpoints_common::Statuses,
+    sub60_types::Statuses,
 )]
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Internal(error::Internal),
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::GET;
 
     type Head = Path;

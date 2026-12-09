@@ -7,7 +7,7 @@ edition.workspace = true
 http = { workspace = true }
 sub60-endpoints-api = { workspace = true }
 sub60-endpoints-cache = { workspace = true }
-sub60-endpoints-common = { workspace = true }
+sub60-types = { workspace = true }
 
 [lints]
 workspace = true

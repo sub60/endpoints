@@ -2,7 +2,7 @@ use core::fmt;
 use std::{env, process};
 
 use http::Method;
-use sub60_endpoints_common::{Endpoint, EndpointVisitor};
+use sub60_types::{Endpoint, EndpointVisitor};
 
 const DOMAINS: &[Domain] = &[
     Domain {

@@ -10,7 +10,7 @@ nix-types = { workspace = true, features = ["schemars"] }
 schemars = { workspace = true, features = ["url2"] }
 serde = { workspace = true, features = ["derive"] }
 serde_with = { workspace = true }
-sub60-endpoints-common = { workspace = true }
+sub60-types = { workspace = true }
 url = { workspace = true, features = ["serde"] }
 
 [dev-dependencies]

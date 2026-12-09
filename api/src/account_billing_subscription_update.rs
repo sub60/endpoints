@@ -3,11 +3,12 @@
 //! Changes an account's [`Subscription`] and returns the updated version.
 
 use http::Method;
-use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::response::{Accepted, Ok, WithStatusOf};
-use sub60_endpoints_common::{error, status};
+use sub60_types::body::{Json, WithMessage};
+use sub60_types::response::{Accepted, Ok, WithStatusOf};
+use sub60_types::{PaidPlan, error, status};
 
-use crate::{ChargeConfirmation, DeclinedCharge, PaidPlan, Subscription};
+use crate::account_billing_subscription_get::Subscription;
+use crate::invoice_pay::ChargeConfirmation;
 
 pub type Path = crate::account_billing_subscription_get::Path;
 
@@ -35,7 +36,7 @@ pub struct Request {
     pub max_overage_bytes: Option<u64>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, sub60_endpoints_common::Alternatives)]
+#[derive(Debug, Clone, PartialEq, Eq, sub60_types::Alternatives)]
 pub enum Response {
     Updated(Ok<Json<Subscription>>),
     /// An upgrade's charge is waiting for the customer to confirm it.
@@ -49,7 +50,7 @@ pub enum Response {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
-    sub60_endpoints_common::Statuses,
+    sub60_types::Statuses,
 )]
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
@@ -81,11 +82,11 @@ pub enum Error {
     PastDue(status::Conflict),
     /// The charge was declined.
     #[display("the payment failed: {}", _0.reason)]
-    PaymentFailed(DeclinedCharge),
+    PaymentFailed(error::DeclinedCharge),
     Internal(error::Internal),
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::PATCH;
 
     type Head = Path;

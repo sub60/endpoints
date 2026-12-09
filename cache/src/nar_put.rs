@@ -6,18 +6,17 @@
 //! with a `400 Bad Request`.
 
 use http::{Method, StatusCode};
-use sub60_endpoints_common::response::{Created, NoContent};
+use sub60_types::response::{Created, NoContent};
 
-use crate::{NarBody, nar_head};
+use crate::nar_get::NarBody;
+use crate::nar_head;
 
 pub type Path = nar_head::Path;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
-#[derive(
-    Debug, Copy, Clone, PartialEq, Eq, sub60_endpoints_common::Alternatives,
-)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, sub60_types::Alternatives)]
 pub enum Response {
     /// The NAR was stored.
     Created(Created),
@@ -26,7 +25,7 @@ pub enum Response {
     AlreadyExists(NoContent),
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::PUT;
 
     type Head = Path;

@@ -1,14 +1,10 @@
 //! The endpoints of `api.sub60.dev`.
 
 extern crate alloc;
-// The derive macros name `sub60_endpoints_common` as `sub60_endpoints`.
-extern crate sub60_endpoints_common as sub60_endpoints;
 
-mod access;
 pub mod access_delete;
 pub mod access_list;
 pub mod access_put;
-mod account;
 pub mod account_billing_get;
 pub mod account_billing_plan_get;
 pub mod account_billing_subscription_create;
@@ -25,8 +21,6 @@ pub mod account_usage_get;
 pub mod auth_github_actions_token;
 pub mod auth_github_callback;
 pub mod auth_github_login;
-mod billing;
-mod cache;
 pub mod cache_create;
 pub mod cache_delete;
 pub mod cache_get;
@@ -35,33 +29,25 @@ pub mod cache_path_delete;
 pub mod cache_path_get;
 pub mod cache_path_list;
 pub mod cache_update;
-mod ci_binding;
 pub mod ci_binding_create;
 pub mod ci_binding_delete;
 pub mod ci_binding_list;
 pub mod ci_binding_update;
-mod expiration;
 pub mod invoice_list;
 pub mod invoice_pay;
 pub mod invoice_pdf_get;
-mod path_info;
 pub mod payment_method_create;
 pub mod payment_method_delete;
 pub mod payment_method_list;
 pub mod plan_list;
-mod principal;
-mod robot;
 pub mod robot_create;
 pub mod robot_delete;
 pub mod robot_get;
 pub mod robot_list;
 pub mod robot_update;
-mod session;
 pub mod session_delete;
 pub mod session_list;
 pub mod storage_size;
-mod terms;
-mod token;
 pub mod token_create;
 pub mod token_delete;
 pub mod token_get;
@@ -70,47 +56,11 @@ pub mod token_update;
 pub mod user_delete;
 pub mod user_get;
 
-pub use access::{Access, InvalidPermissions};
-pub use account::{Account, AccountKind, AccountSummary};
-pub use billing::{
-    AccountPlan,
-    BasePlan,
-    BasePlanFromStrError,
-    Billing,
-    ChargeConfirmation,
-    Currency,
-    CurrencyFromStrError,
-    DeclinedCharge,
-    Invoice,
-    InvoiceReason,
-    InvoiceReasonFromStrError,
-    InvoiceStatus,
-    Money,
-    PaidPlan,
-    PaidPlanFromStrError,
-    Payment,
-    PaymentMethod,
-    PaymentMethodKind,
-    Plan,
-    Subscription,
-};
-pub use cache::{Cache, CacheUsage, InvalidPublicPermissions, PublicKey};
-pub use ci_binding::{CiBinding, CiJobs};
-pub use expiration::Expiration;
-pub use path_info::PathInfo;
-pub use principal::Principal;
-pub use robot::Robot;
-pub use session::Session;
-pub use terms::{CachesTerms, Charges, PaymentTerms, Terms};
-pub use token::{Token, TokenOwner};
-
 /// The maximum number of permissions in a request's list.
 pub const MAX_PERMISSIONS: usize = 128;
 
 /// Calls the visitor on each of the API's endpoints.
-pub fn visit_endpoints<V: sub60_endpoints_common::EndpointVisitor>(
-    visitor: &mut V,
-) {
+pub fn visit_endpoints<V: sub60_types::EndpointVisitor>(visitor: &mut V) {
     visitor.visit::<access_delete::Endpoint>();
     visitor.visit::<access_list::Endpoint>();
     visitor.visit::<access_put::Endpoint>();

@@ -3,9 +3,9 @@
 //! Removes a principal's access to a resource.
 
 use http::Method;
-use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::response::{NoContent, WithStatusOf};
-use sub60_endpoints_common::{error, status};
+use sub60_types::body::{Json, WithMessage};
+use sub60_types::response::{NoContent, WithStatusOf};
+use sub60_types::{error, status};
 
 use crate::access_put;
 
@@ -21,7 +21,7 @@ pub struct Endpoint;
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
-    sub60_endpoints_common::Statuses,
+    sub60_types::Statuses,
 )]
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
@@ -42,7 +42,7 @@ pub enum Error {
     Internal(error::Internal),
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::DELETE;
 
     type Head = Path;

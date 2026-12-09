@@ -6,12 +6,11 @@ use core::num::NonZeroU16;
 
 use http::{Method, StatusCode};
 use smallvec::SmallVec;
-use sub60_endpoints_common::body::Json;
-use sub60_endpoints_common::response::Ok;
-use sub60_endpoints_common::{PathParams, Timestamp};
+use sub60_types::body::Json;
+use sub60_types::response::Ok;
+use sub60_types::{CachePath, PathParams, Timestamp};
 use url::Url;
 
-use crate::CachePath;
 use crate::nar_multiparts::UploadId;
 
 #[derive(Debug, Copy, Clone)]
@@ -64,7 +63,7 @@ pub struct ResponseBody {
     pub expiration_ts: Timestamp,
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Head = Path;

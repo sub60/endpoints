@@ -2,20 +2,21 @@
 //!
 //! Creates a cache.
 
-use http::Method;
-use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::request::WithQuery;
-use sub60_endpoints_common::response::{Created, WithStatusOf};
-use sub60_endpoints_common::{
+use http::{Method, StatusCode};
+use sub60_types::body::{Json, WithMessage};
+use sub60_types::request::WithQuery;
+use sub60_types::response::{Created, WithStatusOf};
+use sub60_types::{
     AccountId,
     BoundedVec,
+    Cache,
     CacheName,
     PermissionPattern,
     error,
     status,
 };
 
-use crate::{Cache, InvalidPublicPermissions, MAX_PERMISSIONS, cache_list};
+use crate::{MAX_PERMISSIONS, cache_list};
 
 pub type Path = cache_list::Path;
 
@@ -60,7 +61,7 @@ pub struct Request {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
-    sub60_endpoints_common::Statuses,
+    sub60_types::Statuses,
 )]
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
@@ -79,11 +80,32 @@ pub enum Error {
     Internal(error::Internal),
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+/// A cache request's `public_permissions` lists permissions whose action isn't
+/// `read` or `list`, or that have a `within`.
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    derive_more::Display,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[display("public permissions can only read and list, and can't have a within")]
+pub struct InvalidPublicPermissions {
+    pub invalid: Vec<PermissionPattern>,
+}
+
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Head = WithQuery<Path, Query>;
     type Body = Json<Request>;
     type Response = Created<Json<Cache>>;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
+}
+
+impl sub60_types::response::Status for InvalidPublicPermissions {
+    const STATUS: StatusCode = StatusCode::BAD_REQUEST;
 }

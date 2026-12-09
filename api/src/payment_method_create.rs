@@ -4,9 +4,9 @@
 //! payment method to Stripe with the response's client secret.
 
 use http::Method;
-use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::request::WithQuery;
-use sub60_endpoints_common::response::{Ok, WithStatusOf};
+use sub60_types::body::{Json, WithMessage};
+use sub60_types::request::WithQuery;
+use sub60_types::response::{Ok, WithStatusOf};
 
 use crate::payment_method_list;
 
@@ -33,7 +33,7 @@ pub struct Response {
     pub client_secret: String,
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Head = WithQuery<Path, Query>;

@@ -3,11 +3,11 @@
 //! Changes the CI jobs a binding matches.
 
 use http::Method;
-use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::error;
-use sub60_endpoints_common::response::{Ok, WithStatusOf};
+use sub60_types::body::{Json, WithMessage};
+use sub60_types::response::{Ok, WithStatusOf};
+use sub60_types::{CiBinding, CiJobs, error};
 
-use crate::{CiBinding, CiJobs, ci_binding_delete};
+use crate::ci_binding_delete;
 
 pub type Path = ci_binding_delete::Path;
 
@@ -35,7 +35,7 @@ pub struct Request {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
-    sub60_endpoints_common::Statuses,
+    sub60_types::Statuses,
 )]
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
@@ -45,7 +45,7 @@ pub enum Error {
     Internal(error::Internal),
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::PATCH;
 
     type Head = Path;

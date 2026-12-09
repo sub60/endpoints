@@ -2,12 +2,11 @@
 members = [
   "api",
   "cache",
-  "common",
-  "common/macros",
-  "endpoints",
   "nix-types",
   "openapi",
   "route-tree",
+  "sub60-types",
+  "sub60-types/macros",
 ]
 resolver = "3"
 
@@ -44,8 +43,8 @@ url = "2"
 nix-types = { path = "./nix-types" }
 sub60-endpoints-api = { path = "./api" }
 sub60-endpoints-cache = { path = "./cache" }
-sub60-endpoints-common = { path = "./common" }
-sub60-endpoints-macros = { path = "./common/macros" }
+sub60-types = { path = "./sub60-types" }
+sub60-types-macros = { path = "./sub60-types/macros" }
 
 [workspace.lints.clippy]
 alloc_instead_of_core = "warn"

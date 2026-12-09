@@ -5,7 +5,7 @@
 //! Its NAR must already have been uploaded.
 
 use http::{Method, StatusCode};
-use sub60_endpoints_common::response::{Created, Ok};
+use sub60_types::response::{Created, Ok};
 
 use crate::narinfo_get::{self, NarInfoBody};
 
@@ -14,9 +14,7 @@ pub type Path = narinfo_get::Path;
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
-#[derive(
-    Debug, Copy, Clone, PartialEq, Eq, sub60_endpoints_common::Alternatives,
-)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, sub60_types::Alternatives)]
 pub enum Response {
     /// The NARInfo was stored.
     Created(Created),
@@ -25,7 +23,7 @@ pub enum Response {
     AlreadyExists(Ok),
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::PUT;
 
     type Head = Path;

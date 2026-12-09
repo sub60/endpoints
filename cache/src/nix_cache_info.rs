@@ -8,11 +8,9 @@ use bytes::BufMut;
 use http::{Method, StatusCode};
 use nix_types::NixCacheInfo;
 use smol_str::SmolStr;
-use sub60_endpoints_common::PathParams;
-use sub60_endpoints_common::body::{Body, Encode};
-use sub60_endpoints_common::response::Ok;
-
-use crate::CachePath;
+use sub60_types::body::{Body, Encode};
+use sub60_types::response::Ok;
+use sub60_types::{CachePath, PathParams};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -30,7 +28,7 @@ pub struct Path {
 #[derive(Debug, PartialEq, Eq)]
 pub struct NixCacheInfoBody(pub NixCacheInfo<SmolStr>);
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::GET;
 
     type Head = Path;

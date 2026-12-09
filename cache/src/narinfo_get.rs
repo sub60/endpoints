@@ -7,11 +7,9 @@ use std::io::Write as _;
 use bytes::BufMut;
 use http::{Method, StatusCode};
 use nix_types::{NarInfo, NarInfoFileName};
-use sub60_endpoints_common::body::{Body, Encode};
-use sub60_endpoints_common::response::{NotFound, Ok};
-use sub60_endpoints_common::{Alternatives, PathParams};
-
-use crate::CachePath;
+use sub60_types::body::{Body, Encode};
+use sub60_types::response::{NotFound, Ok};
+use sub60_types::{Alternatives, CachePath, PathParams};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -43,7 +41,7 @@ pub enum Response {
 #[derive(Debug, PartialEq, Eq)]
 pub struct NarInfoBody(pub NarInfo<String>);
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::GET;
 
     type Head = Path;

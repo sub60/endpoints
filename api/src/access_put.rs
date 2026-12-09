@@ -2,20 +2,22 @@
 //!
 //! Gives a principal access to a resource, or replaces its permissions.
 
-use http::Method;
-use sub60_endpoints_common::body::{Json, WithMessage};
-use sub60_endpoints_common::response::{Ok, WithStatusOf};
-use sub60_endpoints_common::{
+use http::{Method, StatusCode};
+use sub60_types::body::{Json, WithMessage};
+use sub60_types::response::{Ok, WithStatusOf};
+use sub60_types::{
+    Access,
     AnyResourceId,
     Blocked,
     BoundedVec,
     PathParams,
     PermissionPattern,
+    Principal,
     error,
     status,
 };
 
-use crate::{Access, InvalidPermissions, MAX_PERMISSIONS, Principal};
+use crate::MAX_PERMISSIONS;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -49,7 +51,7 @@ pub struct Request {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
-    sub60_endpoints_common::Statuses,
+    sub60_types::Statuses,
 )]
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
@@ -81,11 +83,30 @@ pub enum Error {
     Internal(error::Internal),
 }
 
-impl sub60_endpoints_common::Endpoint for Endpoint {
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    derive_more::Display,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[display("some of the permissions can't be given on the resource")]
+pub struct InvalidPermissions {
+    pub invalid: Vec<PermissionPattern>,
+}
+
+impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::PUT;
 
     type Head = Path;
     type Body = Json<Request>;
     type Response = Ok<Json<Access>>;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
+}
+
+impl sub60_types::response::Status for InvalidPermissions {
+    const STATUS: StatusCode = StatusCode::BAD_REQUEST;
 }
