@@ -63,7 +63,6 @@ pub struct Response {
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
-    /// The account doesn't exist, or the caller can't see it.
     NotFound(error::NotFound),
     InvalidCursor(error::InvalidCursor),
     Internal(error::Internal),

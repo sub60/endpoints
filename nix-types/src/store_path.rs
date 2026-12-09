@@ -1,4 +1,3 @@
-use alloc::borrow::Cow;
 use core::fmt::{self, Display};
 use core::str::FromStr;
 
@@ -124,7 +123,7 @@ impl<StoreDir: FromStr> FromStr for StorePath<StoreDir> {
 
 #[cfg(feature = "schemars")]
 impl<StoreDir> schemars::JsonSchema for StorePath<StoreDir> {
-    fn schema_name() -> Cow<'static, str> {
+    fn schema_name() -> alloc::borrow::Cow<'static, str> {
         "StorePath".into()
     }
 

@@ -1,5 +1,3 @@
-use url::Url;
-
 use crate::{
     AccountId,
     CacheName,
@@ -28,7 +26,6 @@ pub struct Cache {
     pub id: CacheId,
     pub parent_id: AccountId,
     pub name: CacheName,
-    pub substituter_url: Url,
     /// The public half of the key the cache signs its NARInfos with.
     pub public_key: PublicKey,
     /// The public halves of the cache's previous keys, each still signing its

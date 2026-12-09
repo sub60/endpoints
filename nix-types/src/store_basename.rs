@@ -1,4 +1,3 @@
-use alloc::borrow::Cow;
 use core::fmt;
 use core::str::FromStr;
 
@@ -82,7 +81,7 @@ impl FromStr for StoreBasename {
 
 #[cfg(feature = "schemars")]
 impl schemars::JsonSchema for StoreBasename {
-    fn schema_name() -> Cow<'static, str> {
+    fn schema_name() -> alloc::borrow::Cow<'static, str> {
         "StoreBasename".into()
     }
 

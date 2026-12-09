@@ -1,4 +1,3 @@
-use alloc::borrow::Cow;
 use core::fmt::{self, Write};
 use core::str::FromStr;
 
@@ -141,7 +140,7 @@ impl<const NUM_BYTES: usize> schemars::JsonSchema for Nix32Digest<NUM_BYTES> {
         true
     }
 
-    fn schema_name() -> Cow<'static, str> {
+    fn schema_name() -> alloc::borrow::Cow<'static, str> {
         "Nix32Digest".into()
     }
 

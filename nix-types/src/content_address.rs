@@ -1,4 +1,3 @@
-use alloc::borrow::Cow;
 use core::fmt;
 use core::str::FromStr;
 
@@ -119,7 +118,7 @@ impl FromStr for ContentAddress {
 
 #[cfg(feature = "schemars")]
 impl schemars::JsonSchema for ContentAddress {
-    fn schema_name() -> Cow<'static, str> {
+    fn schema_name() -> alloc::borrow::Cow<'static, str> {
         "ContentAddress".into()
     }
 

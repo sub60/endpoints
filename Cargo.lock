@@ -532,7 +532,6 @@ dependencies = [
  "memchr",
  "rand_core",
  "schemars",
- "serde",
  "serde_with",
  "smallvec",
  "smol_str",
@@ -867,7 +866,6 @@ dependencies = [
  "serde_with",
  "smol_str",
  "sub60-types-macros",
- "url",
 ]
 
 [[package]]

@@ -1,4 +1,3 @@
-use alloc::borrow::Cow;
 use core::fmt;
 use core::str::FromStr;
 
@@ -163,7 +162,7 @@ impl FromStr for CompressionAlgorithm {
 
 #[cfg(feature = "schemars")]
 impl schemars::JsonSchema for CompressionAlgorithm {
-    fn schema_name() -> Cow<'static, str> {
+    fn schema_name() -> alloc::borrow::Cow<'static, str> {
         "CompressionAlgorithm".into()
     }
 
