@@ -46,7 +46,7 @@ mod timestamp;
 mod token;
 mod user;
 
-pub use access::{Access, Blocked};
+pub use access::{Access, BlockedAccessError, BlockedPattern};
 pub use account::{Account, AccountId, AccountKind, AccountSummary};
 pub use account_name::{AccountName, AccountNameFromStrError};
 pub use anyone::{Anyone, AnyoneId};

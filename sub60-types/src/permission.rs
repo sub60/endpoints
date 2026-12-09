@@ -119,11 +119,11 @@ impl Permission {
         self.action
     }
 
-    /// Returns the permission to do `action` on resources of type `R` at or
-    /// under `within`.
+    /// Returns the permission to do `action` on `within`'s descendants of type
+    /// `R`.
     ///
-    /// Note that this won't compile if [`R::KIND`](Resource::KIND) can't be at
-    /// or under `within`.
+    /// Note that this won't compile if `within`'s kind can't be an ancestor of
+    /// [`R::KIND`](Resource::KIND).
     pub fn new<R: Resource>(
         action: Action,
         within: ResourceId<impl Resource>,
@@ -247,8 +247,8 @@ impl<R: BuilderResourceSlot, W: BuilderResourceSlot>
 {
     /// Returns the pattern.
     ///
-    /// Note that this won't compile if a resource of type `R` can't be at or
-    /// under a resource of type `W`.
+    /// Note that this won't compile if a resource of type `W` can't be an
+    /// ancestor of one of type `R`.
     pub fn build(self) -> PermissionPattern {
         const {
             if let (Some(resource), Some(within)) = (R::KIND, W::KIND) {
