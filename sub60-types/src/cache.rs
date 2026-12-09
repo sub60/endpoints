@@ -3,7 +3,6 @@ use url::Url;
 use crate::{
     AccountId,
     CacheName,
-    Permission,
     PermissionPattern,
     Resource,
     ResourceId,
@@ -41,15 +40,13 @@ pub struct Cache {
     pub priority: u32,
     pub store_dir: String,
     /// What anyone can do on the cache, with or without a token.
-    pub public_permissions: Vec<Permission>,
-    /// The permissions the request's principal has on the cache.
-    pub my_permissions: Vec<PermissionPattern>,
+    pub public_permissions: Vec<PermissionPattern>,
     /// Whether the cache is private on a plan that doesn't include private
     /// caches.
     pub suspended: bool,
     pub created_at: Timestamp,
-    /// The cache's usage, or `None` if the request's principal isn't a member
-    /// of the cache's account.
+    /// The cache's usage, or `None` if the caller can't read the billing of the
+    /// cache's account.
     pub usage: Option<CacheUsage>,
 }
 

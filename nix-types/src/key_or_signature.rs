@@ -190,13 +190,23 @@ impl PartialEq<&str> for KeyOrSignatureName {
 
 #[cfg(test)]
 mod tests {
-    use crate::CacheSigningKey;
+    use alloc::string::ToString;
+
+    use crate::{CachePublicKey, CacheSigningKey};
 
     #[test]
-    fn cache_signing_key_from_str() {
+    fn cache_public_key_display_round_trips() {
         let key =
             "cache.example.org-1:CBMkUz1hLHjc0nP54+12CJ8AfO4a0aXCs0I3Ao/HBRY=";
-        let parsed = key.parse::<CacheSigningKey>().unwrap();
-        assert_eq!(parsed.name, "cache.example.org-1");
+
+        let key = key.parse::<CacheSigningKey>().unwrap();
+
+        let public_key = key.public_key().to_string();
+
+        assert!(public_key.starts_with("cache.example.org-1:"), "{public_key}");
+        assert_eq!(
+            public_key.parse::<CachePublicKey>().unwrap(),
+            key.public_key()
+        );
     }
 }

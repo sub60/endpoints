@@ -1,11 +1,4 @@
-use crate::{
-    AccountName,
-    PermissionPattern,
-    Resource,
-    ResourceId,
-    ResourceKind,
-    Timestamp,
-};
+use crate::{AccountName, Resource, ResourceId, ResourceKind, Timestamp};
 
 pub type AccountId = ResourceId<Account>;
 
@@ -24,8 +17,6 @@ pub struct Account {
     pub kind: AccountKind,
     /// The time the account was created.
     pub created_at: Timestamp,
-    /// The permissions the request's principal has on the account.
-    pub my_permissions: Vec<PermissionPattern>,
 }
 
 #[derive(
