@@ -1,7 +1,6 @@
 use crate::{
     AccountId,
     CacheName,
-    PermissionPattern,
     Resource,
     ResourceId,
     ResourceKind,
@@ -36,8 +35,6 @@ pub struct Cache {
     pub client_public_keys: Vec<(PublicKey, Timestamp)>,
     pub priority: u32,
     pub store_dir: String,
-    /// What anyone can do on the cache, with or without a token.
-    pub public_permissions: Vec<PermissionPattern>,
     /// Whether the cache is private on a plan that doesn't include private
     /// caches.
     pub suspended: bool,
