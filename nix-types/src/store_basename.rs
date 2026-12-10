@@ -41,6 +41,38 @@ pub enum StoreBaseNameFromStrError {
     MissingDashAfterHash,
 }
 
+/// Parses a string into a [`StoreBasename`] at compile time.
+#[macro_export]
+macro_rules! store_basename {
+    ($basename:expr) => {
+        const { $crate::StoreBasename::from_static($basename) }
+    };
+}
+
+impl StoreBasename {
+    #[doc(hidden)]
+    pub const fn from_static(s: &'static str) -> Self {
+        let Some((hash, dash_and_name)) =
+            s.split_at_checked(StoreHash::NUM_CHARACTERS)
+        else {
+            panic!("the string is shorter than a store hash");
+        };
+
+        let Some((dash, name)) = dash_and_name.split_at_checked(1) else {
+            panic!("the string has no dash after its store hash");
+        };
+
+        let [b'-'] = dash.as_bytes() else {
+            panic!("the string has no dash after its store hash");
+        };
+
+        Self {
+            hash: StoreHash::from_static(hash),
+            name: StoreName::from_static(name),
+        }
+    }
+}
+
 impl fmt::Debug for StoreBasename {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "\"{self}\"")
@@ -91,5 +123,19 @@ impl schemars::JsonSchema for StoreBasename {
             "type": "string",
             "pattern": "^[0-9a-df-np-sv-z]{32}-[0-9A-Za-z+._?=-]+$",
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn macro_matches_from_str() {
+        const BASENAME: &str = "0mdqa9w1p6cmli6976v4wi0sw9r4p5pr-hello-2.12.1";
+        assert_eq!(
+            Ok(crate::store_basename!(BASENAME)),
+            BASENAME.parse::<StoreBasename>()
+        );
     }
 }

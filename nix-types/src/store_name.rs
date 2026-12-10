@@ -10,6 +10,14 @@ use smol_str::SmolStr;
 #[derive(Debug, Clone, PartialEq, Eq, Hash, serde_with::DeserializeFromStr)]
 pub struct StoreName(SmolStr);
 
+/// Parses a string into a [`StoreName`] at compile time.
+#[macro_export]
+macro_rules! store_name {
+    ($name:expr) => {
+        const { $crate::StoreName::from_static($name) }
+    };
+}
+
 impl StoreName {
     const MAX_LEN: usize = 211;
 
@@ -18,11 +26,19 @@ impl StoreName {
         &self.0
     }
 
+    #[doc(hidden)]
+    pub const fn from_static(s: &'static str) -> Self {
+        if Self::validate(s).is_err() {
+            panic!("the string isn't a valid store name");
+        }
+        Self(SmolStr::new_static(s))
+    }
+
     const fn is_byte_valid(byte: u8) -> bool {
         matches!(byte, b'0'..=b'9' | b'a'..=b'z' | b'A'..=b'Z' | b'+' | b'-' | b'.' | b'_' | b'?' | b'=')
     }
 
-    fn validate(s: &str) -> Result<(), StoreNameFromStrError> {
+    const fn validate(s: &str) -> Result<(), StoreNameFromStrError> {
         if s.is_empty() {
             return Err(StoreNameFromStrError::Empty);
         }
@@ -31,43 +47,30 @@ impl StoreName {
             return Err(StoreNameFromStrError::TooLong);
         }
 
-        for (offset, byte) in s.bytes().enumerate() {
-            if !Self::is_byte_valid(byte) {
-                let character = s[offset..]
-                    .chars()
-                    .next()
-                    .expect("offset must be less that string length");
+        let bytes = s.as_bytes();
+
+        let mut offset = 0;
+        while offset < bytes.len() {
+            if !Self::is_byte_valid(bytes[offset]) {
                 return Err(StoreNameFromStrError::InvalidCharacter {
-                    character,
+                    character: crate::char_at(s, offset),
                     offset,
                 });
             }
+            offset += 1;
         }
 
-        let bytes = s.as_bytes();
-
-        if bytes[0] == b'.' {
-            let Some(&second_byte) = bytes.get(1) else {
-                return Err(StoreNameFromStrError::StringIsDot);
-            };
-            if second_byte == b'-' {
-                return Err(
-                    StoreNameFromStrError::FirstDashSeparatedComponentIsDot,
-                );
-            }
-            if second_byte == b'.' {
-                let Some(&third_byte) = bytes.get(2) else {
-                    return Err(StoreNameFromStrError::StringIsDoubleDot);
-                };
-                if third_byte == b'-' {
-                    return Err(
-                        StoreNameFromStrError::FirstDashSeparatedComponentIsDoubleDot,
-                    );
-                }
-            }
+        match bytes {
+            [b'.'] => Err(StoreNameFromStrError::StringIsDot),
+            [b'.', b'-', ..] => {
+                Err(StoreNameFromStrError::FirstDashSeparatedComponentIsDot)
+            },
+            [b'.', b'.'] => Err(StoreNameFromStrError::StringIsDoubleDot),
+            [b'.', b'.', b'-', ..] => Err(
+                StoreNameFromStrError::FirstDashSeparatedComponentIsDoubleDot,
+            ),
+            _ => Ok(()),
         }
-
-        Ok(())
     }
 }
 
@@ -137,5 +140,16 @@ impl FromStr for StoreName {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         Self::validate(s)?;
         Ok(Self(SmolStr::new(s)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn macro_matches_from_str() {
+        const NAME: &str = "hello-2.12.1";
+        assert_eq!(Ok(crate::store_name!(NAME)), NAME.parse::<StoreName>());
     }
 }

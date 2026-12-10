@@ -17,6 +17,14 @@ const ALPHABET: &[u8; 32] = b"0123456789abcdfghijklmnpqrsvwxyz";
 )]
 pub struct Nix32Digest<const NUM_BYTES: usize>([u8; NUM_BYTES]);
 
+/// Parses a string into a [`Nix32Digest`] at compile time.
+#[macro_export]
+macro_rules! nix32 {
+    ($digest:expr) => {
+        const { $crate::Nix32Digest::from_static($digest) }
+    };
+}
+
 /// The type of error that can occur when parsing a string into a
 /// [`Nix32Digest`].
 #[derive(
@@ -58,6 +66,16 @@ impl<const NUM_BYTES: usize> Nix32Digest<NUM_BYTES> {
         &self.0
     }
 
+    #[doc(hidden)]
+    pub const fn from_static(s: &'static str) -> Self {
+        if Self::validate(s).is_err() {
+            panic!("the string isn't a valid Nix32 digest");
+        }
+        let mut bytes = [0; NUM_BYTES];
+        decode_chars_into_bytes(s.as_bytes(), &mut bytes);
+        Self(bytes)
+    }
+
     const fn is_byte_valid(byte: u8) -> bool {
         const VALID_BYTES: [bool; 256] = {
             let mut lut = [false; 256];
@@ -74,22 +92,24 @@ impl<const NUM_BYTES: usize> Nix32Digest<NUM_BYTES> {
         VALID_BYTES[byte as usize]
     }
 
-    fn validate(s: &str) -> Result<(), Nix32DigestFromStrError<NUM_BYTES>> {
+    const fn validate(
+        s: &str,
+    ) -> Result<(), Nix32DigestFromStrError<NUM_BYTES>> {
         if s.len() != Self::NUM_CHARACTERS {
             return Err(Nix32DigestFromStrError::InvalidLength);
         }
 
-        for (offset, byte) in s.bytes().enumerate() {
-            if !Self::is_byte_valid(byte) {
-                let character = s[offset..]
-                    .chars()
-                    .next()
-                    .expect("offset must be less that string length");
+        let bytes = s.as_bytes();
+
+        let mut offset = 0;
+        while offset < bytes.len() {
+            if !Self::is_byte_valid(bytes[offset]) {
                 return Err(Nix32DigestFromStrError::InvalidCharacter {
-                    character,
+                    character: crate::char_at(s, offset),
                     offset,
                 });
             }
+            offset += 1;
         }
 
         Ok(())
@@ -226,6 +246,15 @@ mod tests {
         assert_eq!(
             nix32.parse::<Nix32Digest<32>>().unwrap().as_bytes(),
             &bytes
+        );
+    }
+
+    #[test]
+    fn macro_matches_from_str() {
+        const DIGEST: &str = EMPTY_SHA256.1;
+        assert_eq!(
+            Ok(crate::nix32!(DIGEST)),
+            DIGEST.parse::<Nix32Digest<32>>()
         );
     }
 
