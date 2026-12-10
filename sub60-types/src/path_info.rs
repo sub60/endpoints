@@ -5,7 +5,6 @@ use nix_types::{
     ContentAddress,
     Nix32Digest,
     StoreBasename,
-    StorePath,
 };
 
 use crate::{Resource, ResourceKind, Timestamp};
@@ -21,7 +20,7 @@ use crate::{Resource, ResourceKind, Timestamp};
     schemars::JsonSchema,
 )]
 pub struct PathInfo {
-    pub store_path: StorePath<String>,
+    pub basename: StoreBasename,
     pub nar_hash: Nix32Digest<32>,
     pub nar_size: NonZeroU64,
     pub references: Vec<StoreBasename>,
