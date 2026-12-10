@@ -11,6 +11,12 @@ impl WithRef<[u8]> for ed25519_dalek::Signature {
     }
 }
 
+impl WithRef<[u8]> for ed25519_dalek::SigningKey {
+    fn with_ref<R>(&self, f: impl FnOnce(&[u8]) -> R) -> R {
+        f(self.as_bytes())
+    }
+}
+
 impl WithRef<[u8]> for ed25519_dalek::VerifyingKey {
     fn with_ref<R>(&self, f: impl FnOnce(&[u8]) -> R) -> R {
         f(self.as_bytes())

@@ -195,11 +195,13 @@ mod tests {
     use crate::{CachePublicKey, CacheSigningKey};
 
     #[test]
-    fn cache_public_key_display_round_trips() {
-        let key =
+    fn cache_keys_display_round_trip() {
+        let signing_key =
             "cache.example.org-1:CBMkUz1hLHjc0nP54+12CJ8AfO4a0aXCs0I3Ao/HBRY=";
 
-        let key = key.parse::<CacheSigningKey>().unwrap();
+        let key = signing_key.parse::<CacheSigningKey>().unwrap();
+
+        assert_eq!(key.to_string(), signing_key);
 
         let public_key = key.public_key().to_string();
 
