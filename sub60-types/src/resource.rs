@@ -211,6 +211,13 @@ impl<R: Resource> ResourceId<R> {
     }
 
     #[inline]
+    pub fn from_rng(rng: &mut impl rand_core::CryptoRng) -> Self {
+        let mut random = [0; 15];
+        rng.fill_bytes(&mut random);
+        Self::new(random)
+    }
+
+    #[inline]
     pub const fn new(random: [u8; 15]) -> Self {
         Self(random, PhantomData)
     }

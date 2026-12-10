@@ -14,6 +14,7 @@ derive_more = { workspace = true, features = ["display"] }
 http = { workspace = true }
 nix-types = { workspace = true, features = ["schemars"] }
 percent-encoding = { workspace = true }
+rand_core = { workspace = true }
 schemars = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
