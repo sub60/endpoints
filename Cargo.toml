@@ -1,13 +1,5 @@
 [workspace]
-members = [
-  "api",
-  "cache",
-  "nix-types",
-  "openapi",
-  "route-tree",
-  "sub60-types",
-  "sub60-types/macros",
-]
+members = ["api", "cache", "openapi", "route-tree"]
 resolver = "3"
 
 [workspace.package]
@@ -16,35 +8,23 @@ edition = "2024"
 
 [workspace.dependencies]
 # 3rd-party dependencies.
-axum = { version = "0.8", default-features = false }
-base64 = "0.23"
 bytes = "1"
 cauchy = { git = "https://github.com/nomad/cauchy.git" }
-const_format = "0.2"
 derive_more = { version = "2", default-features = false }
-ed25519-dalek = "3"
 http = "1"
-memchr = "2"
-percent-encoding = "2"
-proc-macro2 = "1"
-quote = "1"
-rand_core = "0.10"
 schemars = "1"
 serde = "1"
 serde_json = "1"
-serde_urlencoded = "0.7"
 serde_with = { version = "3", default-features = false, features = ["macros"] }
 smallvec = "1"
 smol_str = "0.3"
-syn = "3"
 url = "2"
 
 # Internal dependencies.
-nix-types = { path = "./nix-types" }
+nix-types = { git = "https://github.com/sub60/types" }
 sub60-endpoints-api = { path = "./api" }
 sub60-endpoints-cache = { path = "./cache" }
-sub60-types = { path = "./sub60-types" }
-sub60-types-macros = { path = "./sub60-types/macros" }
+sub60-types = { git = "https://github.com/sub60/types" }
 
 [workspace.lints.clippy]
 alloc_instead_of_core = "warn"
