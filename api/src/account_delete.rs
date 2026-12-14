@@ -33,6 +33,12 @@ pub enum Error {
     #[display("a personal account can only be deleted by deleting its user")]
     #[from(skip)]
     PersonalAccount(status::Conflict),
+    #[display("the account has a subscription")]
+    #[from(skip)]
+    ActiveSubscription(status::Conflict),
+    #[display("the account has unpaid invoices")]
+    #[from(skip)]
+    UnpaidInvoices(status::Conflict),
     Internal(error::Internal),
 }
 
