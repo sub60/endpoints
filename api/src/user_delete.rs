@@ -5,7 +5,7 @@
 use http::{Method, StatusCode};
 use sub60_types::body::{Json, WithMessage};
 use sub60_types::response::{NoContent, Status, WithStatusOf};
-use sub60_types::{AccountSummary, error};
+use sub60_types::{AccountSummary, error, status};
 
 use crate::user_get;
 
@@ -32,6 +32,15 @@ pub enum Error {
     /// leave those accounts without an owner.
     #[display("the user is the only owner of {} org accounts", _0.accounts.len())]
     LastOwner(OwnedAccounts),
+    /// The user's personal account still has a subscription. The user can be
+    /// deleted once it ends.
+    #[display("the user's personal account has a subscription")]
+    #[from(skip)]
+    ActiveSubscription(status::Conflict),
+    /// The user's personal account has invoices that are neither paid nor void.
+    #[display("the user's personal account has unpaid invoices")]
+    #[from(skip)]
+    UnpaidInvoices(status::Conflict),
     Internal(error::Internal),
 }
 
