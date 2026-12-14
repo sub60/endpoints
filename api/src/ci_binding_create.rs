@@ -2,7 +2,7 @@
 //!
 //! Lets CI jobs get access to a cache.
 
-use http::Method;
+use http::{Method, StatusCode};
 use sub60_types::body::{Json, WithMessage};
 use sub60_types::request::WithQuery;
 use sub60_types::response::{Created, WithStatusOf};
@@ -56,9 +56,31 @@ pub struct Request {
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
+    /// The caller can't create the binding or can't perform one of the
+    /// operations the binding would allow on the cache.
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
+    InvalidOperations(InvalidOperations),
     Internal(error::Internal),
+}
+
+/// [`Request::permissions`] lists operations on kinds of resources that can't
+/// be in a cache.
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    derive_more::Display,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[display(
+    "a CI binding can only allow operations on a cache and its resources"
+)]
+pub struct InvalidOperations {
+    pub invalid: Vec<Operation>,
 }
 
 impl sub60_types::Endpoint for Endpoint {
@@ -68,4 +90,8 @@ impl sub60_types::Endpoint for Endpoint {
     type Body = Json<Request>;
     type Response = Created<Json<CiBinding>>;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
+}
+
+impl sub60_types::response::Status for InvalidOperations {
+    const STATUS: StatusCode = StatusCode::BAD_REQUEST;
 }
