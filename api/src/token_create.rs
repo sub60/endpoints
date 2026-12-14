@@ -2,7 +2,7 @@
 //!
 //! Creates a token for a personal account or a robot.
 
-use http::Method;
+use http::{Method, StatusCode};
 use sub60_types::body::{Json, WithMessage};
 use sub60_types::request::WithQuery;
 use sub60_types::response::{Created, WithStatusOf};
@@ -81,9 +81,11 @@ pub struct Response {
 #[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
-    /// The request's `permissions` has permissions the request's token
-    /// doesn't.
+    /// The caller can't create tokens for the account or robot.
     Forbidden(error::Forbidden),
+    /// The request's `permissions` has patterns the caller doesn't hold on
+    /// the token's account or robot.
+    PermissionsNotHeld(PermissionsNotHeld),
     /// The token's account or robot doesn't exist, or the caller has no access
     /// to it.
     NotFound(error::NotFound),
@@ -96,6 +98,22 @@ pub enum Error {
     Internal(error::Internal),
 }
 
+/// The patterns of a token request that the caller doesn't hold.
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    derive_more::Display,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[display("the caller doesn't hold every permission the token would have")]
+pub struct PermissionsNotHeld {
+    pub not_held: Vec<PermissionPattern>,
+}
+
 impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
@@ -103,4 +121,8 @@ impl sub60_types::Endpoint for Endpoint {
     type Body = Json<Request>;
     type Response = Created<Json<Response>>;
     type Error = WithStatusOf<Json<WithMessage<Error>>>;
+}
+
+impl sub60_types::response::Status for PermissionsNotHeld {
+    const STATUS: StatusCode = StatusCode::FORBIDDEN;
 }
