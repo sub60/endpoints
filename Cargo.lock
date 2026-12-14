@@ -438,7 +438,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "nix-types"
 version = "0.1.0"
-source = "git+https://github.com/sub60/types#f8f521c2c24b45f911d5d2ccd372eeae6e5334a1"
+source = "git+https://github.com/sub60/types#cb763b09b5cb579e582d192db5ee98071857c867"
 dependencies = [
  "base64",
  "cauchy",
@@ -753,7 +753,7 @@ dependencies = [
 [[package]]
 name = "sub60-types"
 version = "0.1.0"
-source = "git+https://github.com/sub60/types#f8f521c2c24b45f911d5d2ccd372eeae6e5334a1"
+source = "git+https://github.com/sub60/types#cb763b09b5cb579e582d192db5ee98071857c867"
 dependencies = [
  "bytes",
  "cauchy",
@@ -777,7 +777,7 @@ dependencies = [
 [[package]]
 name = "sub60-types-macros"
 version = "0.1.0"
-source = "git+https://github.com/sub60/types#f8f521c2c24b45f911d5d2ccd372eeae6e5334a1"
+source = "git+https://github.com/sub60/types#cb763b09b5cb579e582d192db5ee98071857c867"
 dependencies = [
  "proc-macro2",
  "quote",

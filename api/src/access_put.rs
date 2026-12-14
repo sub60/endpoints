@@ -8,8 +8,8 @@ use sub60_types::response::{Ok, WithStatusOf};
 use sub60_types::{
     Access,
     AnyResourceId,
-    BlockedPattern,
     BoundedVec,
+    OperationPattern,
     PathParams,
     PermissionPattern,
     Principal,
@@ -41,7 +41,7 @@ pub struct Path {
 #[schemars(rename = "PutAccessRequest")]
 pub struct Request {
     pub permissions: BoundedVec<PermissionPattern, MAX_PERMISSIONS>,
-    pub blocked: BoundedVec<BlockedPattern, MAX_PERMISSIONS>,
+    pub blocked: BoundedVec<OperationPattern, MAX_PERMISSIONS>,
 }
 
 #[derive(
