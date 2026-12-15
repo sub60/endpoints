@@ -39,7 +39,7 @@ pub struct Path {
     serde::Deserialize,
     schemars::JsonSchema,
 )]
-#[schemars(rename = "PutAccessRequest")]
+#[schemars(rename = "SetAccessRequest")]
 pub struct Request {
     pub permissions: Unique<BoundedVec<PermissionPattern, MAX_PERMISSIONS>>,
     pub blocked: Unique<BoundedVec<OperationPattern, MAX_PERMISSIONS>>,

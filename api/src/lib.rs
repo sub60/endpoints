@@ -4,7 +4,7 @@ extern crate alloc;
 
 pub mod access_delete;
 pub mod access_list;
-pub mod access_put;
+pub mod access_set;
 pub mod account_billing_get;
 pub mod account_billing_plan_get;
 pub mod account_billing_subscription_create;
@@ -68,7 +68,7 @@ pub const MAX_PERMISSIONS: usize = 128;
 pub fn visit_endpoints<V: sub60_types::EndpointVisitor>(visitor: &mut V) {
     visitor.visit::<access_delete::Endpoint>();
     visitor.visit::<access_list::Endpoint>();
-    visitor.visit::<access_put::Endpoint>();
+    visitor.visit::<access_set::Endpoint>();
     visitor.visit::<account_billing_get::Endpoint>();
     visitor.visit::<account_billing_plan_get::Endpoint>();
     visitor.visit::<account_billing_subscription_create::Endpoint>();

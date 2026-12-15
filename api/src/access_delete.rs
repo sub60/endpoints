@@ -7,9 +7,9 @@ use sub60_types::body::{Json, WithMessage};
 use sub60_types::response::{NoContent, WithStatusOf};
 use sub60_types::{error, status};
 
-use crate::access_put;
+use crate::access_set;
 
-pub type Path = access_put::Path;
+pub type Path = access_set::Path;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -29,7 +29,7 @@ pub enum Error {
     Forbidden(error::Forbidden),
     /// The principal's access has permissions the caller doesn't hold on the
     /// resource.
-    PermissionsNotHeld(access_put::PermissionsNotHeld),
+    PermissionsNotHeld(access_set::PermissionsNotHeld),
     /// The caller or the principal has no access to the resource, or the
     /// resource doesn't exist.
     NotFound(error::NotFound),
