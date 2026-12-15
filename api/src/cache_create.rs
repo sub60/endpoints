@@ -12,6 +12,7 @@ use sub60_types::{
     Cache,
     CacheName,
     PermissionPattern,
+    Unique,
     error,
     status,
 };
@@ -51,7 +52,8 @@ pub struct Request {
     pub name: CacheName,
     pub priority: u32,
     /// What anyone can do on the cache, with or without a token.
-    pub public_permissions: BoundedVec<PermissionPattern, MAX_PERMISSIONS>,
+    pub public_permissions:
+        Unique<BoundedVec<PermissionPattern, MAX_PERMISSIONS>>,
 }
 
 #[derive(

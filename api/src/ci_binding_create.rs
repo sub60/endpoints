@@ -6,7 +6,15 @@ use http::{Method, StatusCode};
 use sub60_types::body::{Json, WithMessage};
 use sub60_types::request::WithQuery;
 use sub60_types::response::{Created, WithStatusOf};
-use sub60_types::{BoundedVec, CacheId, CiBinding, CiJobs, Operation, error};
+use sub60_types::{
+    BoundedVec,
+    CacheId,
+    CiBinding,
+    CiJobs,
+    Operation,
+    Unique,
+    error,
+};
 
 use crate::{MAX_PERMISSIONS, ci_binding_list};
 
@@ -41,7 +49,7 @@ pub struct Query {
 #[schemars(rename = "CreateCiBindingRequest")]
 pub struct Request {
     pub jobs: CiJobs,
-    pub permissions: BoundedVec<Operation, MAX_PERMISSIONS>,
+    pub permissions: Unique<BoundedVec<Operation, MAX_PERMISSIONS>>,
 }
 
 #[derive(

@@ -1,6 +1,7 @@
 //! The `GET /access` endpoint.
 //!
-//! Lists the access into a resource, or out of a principal, newest first.
+//! Lists who has access to a resource, or what a principal has access to,
+//! newest first.
 
 use core::num::NonZeroU16;
 
@@ -55,9 +56,9 @@ pub struct Query {
 pub enum Filter {
     /// The principal's access to the resource.
     Both { resource: AnyResourceId, principal: Principal },
-    /// The access into the resource.
+    /// Who has access to the resource.
     Resource { resource: AnyResourceId },
-    /// The access out of the principal.
+    /// What the principal has access to.
     Principal { principal: Principal },
 }
 

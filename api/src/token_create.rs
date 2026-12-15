@@ -12,6 +12,7 @@ use sub60_types::{
     PermissionPattern,
     Token,
     TokenOwner,
+    Unique,
     error,
     status,
 };
@@ -49,7 +50,7 @@ pub struct Query {
 #[schemars(rename = "CreateTokenRequest")]
 pub struct Request {
     pub description: String,
-    pub permissions: BoundedVec<PermissionPattern, MAX_PERMISSIONS>,
+    pub permissions: Unique<BoundedVec<PermissionPattern, MAX_PERMISSIONS>>,
     pub expires_at: Expiration,
 }
 

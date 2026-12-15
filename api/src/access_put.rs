@@ -13,6 +13,7 @@ use sub60_types::{
     PathParams,
     PermissionPattern,
     Principal,
+    Unique,
     error,
     status,
 };
@@ -40,8 +41,8 @@ pub struct Path {
 )]
 #[schemars(rename = "PutAccessRequest")]
 pub struct Request {
-    pub permissions: BoundedVec<PermissionPattern, MAX_PERMISSIONS>,
-    pub blocked: BoundedVec<OperationPattern, MAX_PERMISSIONS>,
+    pub permissions: Unique<BoundedVec<PermissionPattern, MAX_PERMISSIONS>>,
+    pub blocked: Unique<BoundedVec<OperationPattern, MAX_PERMISSIONS>>,
 }
 
 #[derive(
