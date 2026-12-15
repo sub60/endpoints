@@ -57,6 +57,9 @@ pub struct Request {
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
+    /// The request gives or takes away permissions the caller doesn't hold on
+    /// the resource.
+    PermissionsNotHeld(PermissionsNotHeld),
     /// The resource or the principal doesn't exist, or the caller has no access
     /// to the resource.
     NotFound(error::NotFound),
@@ -95,6 +98,25 @@ pub struct InvalidPermissions {
     pub invalid: Vec<PermissionPattern>,
 }
 
+/// The patterns of an access change that the caller doesn't hold.
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    derive_more::Display,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+)]
+#[display(
+    "the caller doesn't hold every permission the change gives or takes away"
+)]
+#[schemars(rename = "AccessPermissionsNotHeld")]
+pub struct PermissionsNotHeld {
+    pub not_held: Vec<PermissionPattern>,
+}
+
 impl sub60_types::Endpoint for Endpoint {
     const METHOD: Method = Method::PUT;
 
@@ -106,4 +128,8 @@ impl sub60_types::Endpoint for Endpoint {
 
 impl sub60_types::response::Status for InvalidPermissions {
     const STATUS: StatusCode = StatusCode::BAD_REQUEST;
+}
+
+impl sub60_types::response::Status for PermissionsNotHeld {
+    const STATUS: StatusCode = StatusCode::FORBIDDEN;
 }

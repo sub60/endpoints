@@ -27,9 +27,15 @@ pub struct Endpoint;
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
+    /// The principal's access has permissions the caller doesn't hold on the
+    /// resource.
+    PermissionsNotHeld(access_put::PermissionsNotHeld),
     /// The caller or the principal has no access to the resource, or the
     /// resource doesn't exist.
     NotFound(error::NotFound),
+    #[display("the principal's access to the resource can't be removed")]
+    #[from(skip)]
+    InvalidPrincipal(status::BadRequest),
     /// The principal is an org's only owner.
     #[display("removing the access would leave the org without an owner")]
     #[from(skip)]
