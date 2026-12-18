@@ -3,11 +3,10 @@
 //! Previews how much it would cost to subscribe an account to a paid plan or to
 //! upgrade its subscription to a more expensive one.
 
-use http::Method;
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::request::WithQuery;
-use sub60_types::response::{Ok, WithStatusOf};
-use sub60_types::{AccountId, Money, PaidPlan, PathParams, error, status};
+use http::{Method, StatusCode};
+use sub60_endpoint::format::{Json, JsonError};
+use sub60_endpoint::{PathParams, WithQuery, error};
+use sub60_types::{AccountId, Money, PaidPlan};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -40,7 +39,11 @@ pub struct Query {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
+#[body(Json)]
+#[status(StatusCode::OK)]
 #[schemars(rename = "SubscriptionPreview")]
 pub struct Response {
     /// The amount charged right away. A first subscription charges the plan's
@@ -53,37 +56,36 @@ pub struct Response {
     Debug,
     derive_more::Display,
     derive_more::From,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_types::Statuses,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
-#[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
     /// The plan is set by hand, and accounts can't switch to it themselves.
     #[display("the plan isn't self-serve")]
-    #[from(skip)]
-    NotSelfServe(status::BadRequest),
+    #[body(JsonError)]
+    #[status(StatusCode::BAD_REQUEST)]
+    NotSelfServe,
     /// The plan doesn't cost more than the account's current subscription.
     #[display("the plan isn't an upgrade")]
-    #[from(skip)]
-    NotAnUpgrade(status::BadRequest),
+    #[body(JsonError)]
+    #[status(StatusCode::BAD_REQUEST)]
+    NotAnUpgrade,
     /// The account has overdue invoices that have to be paid before its plan
     /// can change.
     #[display("the account has overdue invoices")]
-    #[from(skip)]
-    PastDue(status::Conflict),
+    #[body(JsonError)]
+    #[status(StatusCode::CONFLICT)]
+    PastDue,
     Internal(error::Internal),
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::GET;
 
     type Head = WithQuery<Path, Query>;
     type Body = ();
-    type Response = Ok<Json<Response>>;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+    type Response = Result<Response, Error>;
 }

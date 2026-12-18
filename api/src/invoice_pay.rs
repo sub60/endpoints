@@ -2,17 +2,10 @@
 //!
 //! Pays an open invoice.
 
-use http::Method;
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::response::{Accepted, Ok, WithStatusOf};
-use sub60_types::{
-    Invoice,
-    InvoiceId,
-    PathParams,
-    PaymentMethodId,
-    error,
-    status,
-};
+use http::{Method, StatusCode};
+use sub60_endpoint::format::{Json, JsonError};
+use sub60_endpoint::{PathParams, error};
+use sub60_types::{Invoice, InvoiceId, PaymentMethodId};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -32,17 +25,24 @@ pub struct Path {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
 )]
+#[body(Json)]
 #[schemars(rename = "PayInvoiceRequest")]
 pub struct Request {
     /// The ID of the payment method to charge.
     pub payment_method_id: PaymentMethodId,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, sub60_types::Alternatives)]
+#[derive(
+    Debug, Clone, PartialEq, Eq, sub60_endpoint::Body, sub60_endpoint::Status,
+)]
+#[body(Json)]
 pub enum Response {
-    Charged(Ok<Json<Invoice>>),
-    ConfirmationRequired(Accepted<Json<ChargeConfirmation>>),
+    #[status(StatusCode::OK)]
+    Charged(Invoice),
+    #[status(StatusCode::ACCEPTED)]
+    ConfirmationRequired(ChargeConfirmation),
 }
 
 /// A charge waiting for the customer to confirm it with Stripe.
@@ -65,12 +65,9 @@ pub struct ChargeConfirmation {
     Debug,
     derive_more::Display,
     derive_more::From,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_types::Statuses,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
-#[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
@@ -78,19 +75,18 @@ pub enum Error {
     /// it.
     NotFound(error::NotFound),
     #[display("the invoice isn't open")]
-    #[from(skip)]
-    InvoiceNotOpen(status::Conflict),
+    #[body(JsonError)]
+    #[status(StatusCode::CONFLICT)]
+    InvoiceNotOpen,
     /// The charge was declined.
-    #[display("the payment failed: {}", _0.reason)]
     PaymentFailed(error::DeclinedCharge),
     Internal(error::Internal),
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Head = Path;
-    type Body = Json<Request>;
-    type Response = Response;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+    type Body = Request;
+    type Response = Result<Response, Error>;
 }

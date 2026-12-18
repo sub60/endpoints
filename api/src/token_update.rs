@@ -2,10 +2,10 @@
 //!
 //! Changes a token's description or expiration.
 
-use http::Method;
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::response::{Ok, WithStatusOf};
-use sub60_types::{Expiration, Token, error, status};
+use http::{Method, StatusCode};
+use sub60_endpoint::error;
+use sub60_endpoint::format::{Json, JsonError};
+use sub60_types::{Expiration, Token};
 
 use crate::token_get;
 
@@ -23,7 +23,9 @@ pub struct Endpoint;
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
 )]
+#[body(Json)]
 #[schemars(rename = "UpdateTokenRequest")]
 pub struct Request {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -33,31 +35,35 @@ pub struct Request {
 }
 
 #[derive(
+    Debug, Clone, PartialEq, Eq, sub60_endpoint::Body, sub60_endpoint::Status,
+)]
+#[body(Json)]
+#[status(StatusCode::OK)]
+pub struct Response(pub Token);
+
+#[derive(
     Debug,
     derive_more::Display,
     derive_more::From,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_types::Statuses,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
-#[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
     /// The request's `expires_at` is in the past.
     #[display("the token's expiration time is in the past")]
-    #[from(skip)]
-    ExpiresInThePast(status::BadRequest),
+    #[body(JsonError)]
+    #[status(StatusCode::BAD_REQUEST)]
+    ExpiresInThePast,
     Internal(error::Internal),
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::PATCH;
 
     type Head = Path;
-    type Body = Json<Request>;
-    type Response = Ok<Json<Token>>;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+    type Body = Request;
+    type Response = Result<Response, Error>;
 }

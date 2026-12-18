@@ -5,23 +5,19 @@
 use core::fmt;
 use core::str::FromStr;
 
-use http::Method;
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::request::WithQuery;
-use sub60_types::response::{Created, WithStatusOf};
+use http::{Method, StatusCode};
+use sub60_endpoint::format::{Json, JsonError};
+use sub60_endpoint::{PathParams, WithQuery, error};
 use sub60_types::{
     Account,
     AccountId,
     AccountName,
     AnyResourceId,
     EmailAddress,
-    PathParams,
     ResourceIdFromStrError,
     ResourceIdKindMismatchError,
     ResourceKind,
     UserId,
-    error,
-    status,
 };
 
 #[derive(Debug, Copy, Clone)]
@@ -69,7 +65,9 @@ pub enum Owner {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
 )]
+#[body(Json)]
 #[schemars(rename = "CreateAccountRequest")]
 pub struct Request {
     pub name: AccountName,
@@ -77,15 +75,19 @@ pub struct Request {
 }
 
 #[derive(
+    Debug, Clone, PartialEq, Eq, sub60_endpoint::Body, sub60_endpoint::Status,
+)]
+#[body(Json)]
+#[status(StatusCode::CREATED)]
+pub struct Response(pub Account);
+
+#[derive(
     Debug,
     derive_more::Display,
     derive_more::From,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_types::Statuses,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
-#[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     /// The owner doesn't exist, or the caller has no access to it.
     Forbidden(error::Forbidden),
@@ -94,23 +96,25 @@ pub enum Error {
     Unauthorized(error::Unauthorized),
     /// Another account has the name, ignoring case.
     #[display("the name is already taken by another account")]
-    #[from(skip)]
-    NameTaken(status::Conflict),
+    #[body(JsonError)]
+    #[status(StatusCode::CONFLICT)]
+    NameTaken,
     #[display("the user already has a personal account")]
-    #[from(skip)]
-    PersonalAccountExists(status::Conflict),
+    #[body(JsonError)]
+    #[status(StatusCode::CONFLICT)]
+    PersonalAccountExists,
     #[display("the owner is an org, not a personal account")]
-    #[from(skip)]
-    NotAPersonalAccount(status::BadRequest),
+    #[body(JsonError)]
+    #[status(StatusCode::BAD_REQUEST)]
+    NotAPersonalAccount,
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Head = WithQuery<Path, Query>;
-    type Body = Json<Request>;
-    type Response = Created<Json<Account>>;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+    type Body = Request;
+    type Response = Result<Response, Error>;
 }
 
 impl fmt::Debug for Owner {

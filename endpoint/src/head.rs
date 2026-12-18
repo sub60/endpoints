@@ -1,0 +1,221 @@
+use serde::de::value::MapDeserializer;
+use serde::de::{self, Visitor};
+
+use crate::{PathParams, PathParamsError};
+
+pub type WithQuery<P, Q> = WithParts<P, Q, ()>;
+pub type WithHeaders<P, H> = WithParts<P, (), H>;
+
+/// Groups the path parameters, query parameters and headers of a request.
+pub trait Head {
+    type Path: PathParams;
+    type Query: schemars::JsonSchema;
+    type Headers: schemars::JsonSchema;
+
+    fn from_parts(
+        path: Self::Path,
+        query: Self::Query,
+        headers: Self::Headers,
+    ) -> Self;
+}
+
+#[derive(Debug, derive_more::Display, cauchy::Error)]
+pub enum HeadDecodeError {
+    #[display("the request's path is invalid: {_0}")]
+    Path(PathParamsError),
+
+    #[display("the request's query string is invalid: {_0}")]
+    Query(serde_urlencoded::de::Error),
+
+    #[display("the request's headers are invalid: {_0}")]
+    Headers(de::value::Error),
+}
+
+#[derive(Debug, Copy, Clone, Default, PartialEq, Eq, Hash)]
+pub struct WithParts<P, Q = (), H = ()> {
+    pub path: P,
+    pub query: Q,
+    pub headers: H,
+}
+
+pub fn decode_head<'a, H>(
+    path_params: &mut impl Iterator<Item = (&'a str, &'a str)>,
+    parts: &http::request::Parts,
+) -> Result<H, HeadDecodeError>
+where
+    H: Head<
+            Query: serde::de::DeserializeOwned,
+            Headers: serde::de::DeserializeOwned,
+        >,
+{
+    let path = H::Path::parse(path_params).map_err(HeadDecodeError::Path)?;
+
+    let query =
+        serde_urlencoded::from_str(parts.uri.query().unwrap_or_default())
+            .map_err(HeadDecodeError::Query)?;
+
+    let headers =
+        serde::Deserialize::deserialize(HeadersDeserializer(&parts.headers))
+            .map_err(HeadDecodeError::Headers)?;
+
+    Ok(H::from_parts(path, query, headers))
+}
+
+struct HeadersDeserializer<'a>(&'a http::HeaderMap);
+
+impl<P: PathParams> Head for P {
+    type Path = Self;
+    type Query = ();
+    type Headers = ();
+
+    #[inline]
+    fn from_parts(path: Self, (): (), (): ()) -> Self {
+        path
+    }
+}
+
+impl<P, Q, H> Head for WithParts<P, Q, H>
+where
+    P: PathParams,
+    Q: schemars::JsonSchema,
+    H: schemars::JsonSchema,
+{
+    type Path = P;
+    type Query = Q;
+    type Headers = H;
+
+    #[inline]
+    fn from_parts(path: P, query: Q, headers: H) -> Self {
+        Self { path, query, headers }
+    }
+}
+
+impl<'de> de::Deserializer<'de> for HeadersDeserializer<'_> {
+    type Error = de::value::Error;
+
+    fn deserialize_any<V: Visitor<'de>>(
+        self,
+        visitor: V,
+    ) -> Result<V::Value, Self::Error> {
+        let headers = self.0.iter().filter_map(|(name, value)| {
+            Some((name.as_str(), value.to_str().ok()?))
+        });
+
+        visitor.visit_map(MapDeserializer::new(headers))
+    }
+
+    #[inline]
+    fn deserialize_unit<V: Visitor<'de>>(
+        self,
+        visitor: V,
+    ) -> Result<V::Value, Self::Error> {
+        visitor.visit_unit()
+    }
+
+    serde::forward_to_deserialize_any! {
+        bool i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64 char str string
+        bytes byte_buf option unit_struct newtype_struct seq tuple
+        tuple_struct map struct enum identifier ignored_any
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[derive(Debug, PartialEq, PathParams)]
+    #[route("/foo/{bar}")]
+    struct Path {
+        bar: String,
+    }
+
+    #[derive(
+        Debug,
+        PartialEq,
+        serde::Serialize,
+        serde::Deserialize,
+        schemars::JsonSchema,
+    )]
+    struct Limit {
+        limit: u32,
+    }
+
+    #[derive(Debug, PartialEq, serde::Deserialize, schemars::JsonSchema)]
+    #[serde(rename_all = "kebab-case")]
+    struct Signature {
+        x_signature: String,
+    }
+
+    fn decode_head_from<H>(
+        uri: &str,
+        headers: &[(&str, &str)],
+    ) -> Result<H, HeadDecodeError>
+    where
+        H: Head<
+                Query: serde::de::DeserializeOwned,
+                Headers: serde::de::DeserializeOwned,
+            >,
+    {
+        let mut request = http::Request::builder().uri(uri);
+
+        for &(name, value) in headers {
+            request = request.header(name, value);
+        }
+
+        let (parts, ()) =
+            request.body(()).expect("the request is valid").into_parts();
+
+        decode_head(&mut [("bar", "baz")].into_iter(), &parts)
+    }
+
+    #[test]
+    fn path_alone() {
+        let path = decode_head_from::<Path>("/foo/baz", &[])
+            .expect("the head decodes");
+
+        assert_eq!(path, Path { bar: "baz".to_owned() });
+    }
+
+    #[test]
+    fn path_query_and_headers() {
+        let head = decode_head_from::<WithParts<Path, Limit, Signature>>(
+            "/foo/baz?limit=3",
+            &[("X-Signature", "abc"), ("X-Other", "def")],
+        )
+        .expect("the head decodes");
+
+        assert_eq!(head.path, Path { bar: "baz".to_owned() });
+        assert_eq!(head.query, Limit { limit: 3 });
+        assert_eq!(head.headers, Signature { x_signature: "abc".to_owned() });
+    }
+
+    #[test]
+    fn missing_path_param() {
+        let (parts, ()) = http::Request::new(()).into_parts();
+
+        let error =
+            decode_head::<Path>(&mut core::iter::empty(), &parts).unwrap_err();
+
+        assert!(matches!(error, HeadDecodeError::Path(_)));
+    }
+
+    #[test]
+    fn missing_header() {
+        let error =
+            decode_head_from::<WithHeaders<Path, Signature>>("/foo/baz", &[])
+                .unwrap_err();
+
+        assert!(matches!(error, HeadDecodeError::Headers(_)));
+    }
+
+    #[test]
+    fn invalid_query() {
+        let error = decode_head_from::<WithQuery<Path, Limit>>(
+            "/foo/baz?limit=many",
+            &[],
+        )
+        .unwrap_err();
+
+        assert!(matches!(error, HeadDecodeError::Query(_)));
+    }
+}

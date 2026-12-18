@@ -7,11 +7,10 @@ use core::num::NonZeroU16;
 use core::ops::Deref;
 use core::str::FromStr;
 
-use http::Method;
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::request::WithQuery;
-use sub60_types::response::{Ok, WithStatusOf};
-use sub60_types::{CacheId, Cursor, PathInfo, PathParams, error};
+use http::{Method, StatusCode};
+use sub60_endpoint::format::Json;
+use sub60_endpoint::{PathParams, WithQuery, error};
+use sub60_types::{CacheId, Cursor, PathInfo};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -93,7 +92,11 @@ pub enum PathOrder {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
+#[body(Json)]
+#[status(StatusCode::OK)]
 #[schemars(rename = "PathInfoList")]
 pub struct Response {
     pub paths: Vec<PathInfo>,
@@ -121,12 +124,9 @@ pub enum BasenameFragmentFromStrError {
     Debug,
     derive_more::Display,
     derive_more::From,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_types::Statuses,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
-#[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
@@ -161,13 +161,12 @@ impl BasenameFragment {
     }
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::GET;
 
     type Head = WithQuery<Path, Query>;
     type Body = ();
-    type Response = Ok<Json<Response>>;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+    type Response = Result<Response, Error>;
 }
 
 impl fmt::Display for BasenameFragment {

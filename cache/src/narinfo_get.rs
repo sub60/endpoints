@@ -2,14 +2,12 @@
 //!
 //! Gets a NARInfo.
 
-use std::io::Write as _;
-
-use bytes::BufMut;
 use http::{Method, StatusCode};
 use nix_types::{NarInfo, NarInfoFileName};
-use sub60_types::body::{Body, Encode};
-use sub60_types::response::{NotFound, Ok};
-use sub60_types::{Alternatives, CachePath, PathParams};
+use sub60_endpoint::PathParams;
+use sub60_endpoint::format::Text;
+
+use crate::CachePath;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -27,42 +25,29 @@ pub struct Path {
 }
 
 /// The responses of the endpoint.
-#[derive(Debug, PartialEq, Eq, Alternatives)]
+#[derive(
+    Debug, PartialEq, Eq, sub60_endpoint::Body, sub60_endpoint::Status,
+)]
 #[expect(clippy::large_enum_variant)]
 pub enum Response {
     /// The NARInfo, signed with the cache's key.
-    Found(Ok<NarInfoBody>),
+    #[status(StatusCode::OK)]
+    Found(NarInfoBody),
 
     /// The NARInfo doesn't exist.
-    NotFound(NotFound),
+    #[status(StatusCode::NOT_FOUND)]
+    NotFound,
 }
 
 /// The body of a request or response holding a NARInfo.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, sub60_endpoint::Body)]
+#[body(Text("text/x-nix-narinfo"))]
 pub struct NarInfoBody(pub NarInfo<String>);
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::GET;
 
     type Head = Path;
     type Body = ();
-    type Response = Response;
-    type Error = StatusCode;
-}
-
-impl Body for NarInfoBody {
-    const MEDIA_TYPE: Option<&'static str> = Some("text/x-nix-narinfo");
-
-    #[inline]
-    fn schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        schemars::json_schema!({ "type": "string" })
-    }
-}
-
-impl Encode for NarInfoBody {
-    #[inline]
-    fn encode(&self, buf: &mut impl BufMut) {
-        write!(buf.writer(), "{}", self.0)
-            .expect("the buffer has room for the body");
-    }
+    type Response = Result<Response, StatusCode>;
 }

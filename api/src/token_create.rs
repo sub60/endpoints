@@ -2,11 +2,10 @@
 //!
 //! Creates a token for a personal account or a robot.
 
-use http::Method;
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::request::WithQuery;
-use sub60_types::response::{Created, WithStatusOf};
-use sub60_types::{Expiration, Token, TokenOwner, error, status};
+use http::{Method, StatusCode};
+use sub60_endpoint::format::{Json, JsonError};
+use sub60_endpoint::{WithQuery, error};
+use sub60_types::{Expiration, Token, TokenOwner};
 
 use crate::token_list;
 
@@ -37,7 +36,9 @@ pub struct Query {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
 )]
+#[body(Json)]
 #[schemars(rename = "CreateTokenRequest")]
 pub struct Request {
     pub description: String,
@@ -52,7 +53,11 @@ pub struct Request {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
+#[body(Json)]
+#[status(StatusCode::CREATED)]
 #[schemars(rename = "NewToken")]
 pub struct Response {
     #[serde(flatten)]
@@ -64,12 +69,9 @@ pub struct Response {
     Debug,
     derive_more::Display,
     derive_more::From,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_types::Statuses,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
-#[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
     /// The caller can't create tokens for the account or robot.
@@ -78,19 +80,20 @@ pub enum Error {
     /// to it.
     NotFound(error::NotFound),
     #[display("the ID is an org's, not a personal account's")]
-    #[from(skip)]
-    NotAPersonalAccount(status::BadRequest),
+    #[body(JsonError)]
+    #[status(StatusCode::BAD_REQUEST)]
+    NotAPersonalAccount,
     #[display("the token's expiration time is in the past")]
-    #[from(skip)]
-    ExpiresInThePast(status::BadRequest),
+    #[body(JsonError)]
+    #[status(StatusCode::BAD_REQUEST)]
+    ExpiresInThePast,
     Internal(error::Internal),
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Head = WithQuery<Path, Query>;
-    type Body = Json<Request>;
-    type Response = Created<Json<Response>>;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+    type Body = Request;
+    type Response = Result<Response, Error>;
 }

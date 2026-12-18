@@ -6,11 +6,12 @@ use core::num::NonZeroU16;
 
 use http::{Method, StatusCode};
 use smallvec::SmallVec;
-use sub60_types::body::Json;
-use sub60_types::response::Ok;
-use sub60_types::{CachePath, PathParams, Timestamp};
+use sub60_endpoint::PathParams;
+use sub60_endpoint::format::Json;
+use sub60_types::Timestamp;
 use url::Url;
 
+use crate::CachePath;
 use crate::nar_multiparts::UploadId;
 
 #[derive(Debug, Copy, Clone)]
@@ -36,8 +37,10 @@ pub struct Path<Id = UploadId> {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
 )]
-pub struct RequestBody {
+#[body(Json)]
+pub struct Request {
     /// The list of part numbers to request upload URLs for. The numbers can be
     /// in any order, but there shouldn't be any duplicates.
     pub part_numbers: SmallVec<[NonZeroU16; 8]>,
@@ -51,11 +54,15 @@ pub struct RequestBody {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
-pub struct ResponseBody {
+#[body(Json)]
+#[status(StatusCode::OK)]
+pub struct Response {
     /// The pre-signed URLs whose order matches the one of the
-    /// [part numbers](RequestBody::part_numbers) in the
-    /// [`RequestBody`], i.e. the first URL is for the first part number,
+    /// [part numbers](Request::part_numbers) in the
+    /// [`Request`], i.e. the first URL is for the first part number,
     /// the second URL is for the part number item, and so on.
     pub urls: SmallVec<[Url; 8]>,
 
@@ -63,11 +70,10 @@ pub struct ResponseBody {
     pub expiration_ts: Timestamp,
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Head = Path;
-    type Body = Json<RequestBody>;
-    type Response = Ok<Json<ResponseBody>>;
-    type Error = StatusCode;
+    type Body = Request;
+    type Response = Result<Response, StatusCode>;
 }

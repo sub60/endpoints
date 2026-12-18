@@ -2,11 +2,11 @@
 //!
 //! Deletes store paths from a cache.
 
-use http::Method;
+use http::{Method, StatusCode};
 use nix_types::StoreHash;
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::response::{Ok, WithStatusOf};
-use sub60_types::{BoundedVec, CacheId, PathParams};
+use sub60_endpoint::PathParams;
+use sub60_endpoint::format::Json;
+use sub60_types::{BoundedVec, CacheId};
 
 /// The maximum number of paths a request can delete.
 pub const MAX_PATHS: usize = 1000;
@@ -30,7 +30,9 @@ pub struct Path {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
 )]
+#[body(Json)]
 #[schemars(rename = "DeletePathsRequest")]
 pub struct Request {
     pub store_hashes: BoundedVec<StoreHash, MAX_PATHS>,
@@ -44,18 +46,21 @@ pub struct Request {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
+#[body(Json)]
+#[status(StatusCode::OK)]
 #[schemars(rename = "DeletedPaths")]
 pub struct Response {
     /// The hashes of the deleted paths.
     pub deleted: Vec<StoreHash>,
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Head = Path;
-    type Body = Json<Request>;
-    type Response = Ok<Json<Response>>;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+    type Body = Request;
+    type Response = Result<Response, Error>;
 }

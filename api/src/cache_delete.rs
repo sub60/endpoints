@@ -3,8 +3,7 @@
 //! Deletes a cache.
 
 use http::Method;
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::response::{NoContent, WithStatusOf};
+use sub60_endpoint::NoContent;
 
 use crate::{cache_get, cache_update};
 
@@ -14,11 +13,10 @@ pub type Error = cache_update::Error;
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::DELETE;
 
     type Head = Path;
     type Body = ();
-    type Response = NoContent;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+    type Response = Result<NoContent, Error>;
 }

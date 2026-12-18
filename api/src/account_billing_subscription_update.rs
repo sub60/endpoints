@@ -2,10 +2,10 @@
 //!
 //! Changes an account's [`Subscription`] and returns the updated version.
 
-use http::Method;
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::response::{Accepted, Ok, WithStatusOf};
-use sub60_types::{PaidPlan, error, status};
+use http::{Method, StatusCode};
+use sub60_endpoint::error;
+use sub60_endpoint::format::{Json, JsonError};
+use sub60_types::PaidPlan;
 
 use crate::account_billing_subscription_get::Subscription;
 use crate::invoice_pay::ChargeConfirmation;
@@ -24,7 +24,9 @@ pub struct Endpoint;
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
 )]
+#[body(Json)]
 #[schemars(rename = "UpdateSubscriptionRequest")]
 pub struct Request {
     /// The plan to switch to.
@@ -36,23 +38,25 @@ pub struct Request {
     pub max_overage_bytes: Option<u64>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, sub60_types::Alternatives)]
+#[derive(
+    Debug, Clone, PartialEq, Eq, sub60_endpoint::Body, sub60_endpoint::Status,
+)]
+#[body(Json)]
 pub enum Response {
-    Updated(Ok<Json<Subscription>>),
+    #[status(StatusCode::OK)]
+    Updated(Subscription),
     /// An upgrade's charge is waiting for the customer to confirm it.
-    ConfirmationRequired(Accepted<Json<ChargeConfirmation>>),
+    #[status(StatusCode::ACCEPTED)]
+    ConfirmationRequired(ChargeConfirmation),
 }
 
 #[derive(
     Debug,
     derive_more::Display,
     derive_more::From,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_types::Statuses,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
-#[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
@@ -61,36 +65,39 @@ pub enum Error {
         "max_overage_bytes can't be set on a subscription without storage \
          overage"
     )]
-    #[from(skip)]
-    NoStorageOverage(status::BadRequest),
+    #[body(JsonError)]
+    #[status(StatusCode::BAD_REQUEST)]
+    NoStorageOverage,
     /// The account is on its base plan, without a subscription.
     #[display("the account has no subscription")]
-    #[from(skip)]
-    NoSubscription(status::Conflict),
+    #[body(JsonError)]
+    #[status(StatusCode::CONFLICT)]
+    NoSubscription,
     /// The plan is set by hand, and accounts can't switch to it themselves.
     #[display("the plan isn't self-serve")]
-    #[from(skip)]
-    NotSelfServe(status::BadRequest),
+    #[body(JsonError)]
+    #[status(StatusCode::BAD_REQUEST)]
+    NotSelfServe,
     /// `max_overage_bytes` is larger than [`i64::MAX`].
     #[display("max_overage_bytes is larger than 2^63 - 1")]
-    #[from(skip)]
-    OverageTooLarge(status::BadRequest),
+    #[body(JsonError)]
+    #[status(StatusCode::BAD_REQUEST)]
+    OverageTooLarge,
     /// The account has overdue invoices that have to be paid before its plan
     /// can change.
     #[display("the account has overdue invoices")]
-    #[from(skip)]
-    PastDue(status::Conflict),
+    #[body(JsonError)]
+    #[status(StatusCode::CONFLICT)]
+    PastDue,
     /// The charge was declined.
-    #[display("the payment failed: {}", _0.reason)]
     PaymentFailed(error::DeclinedCharge),
     Internal(error::Internal),
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::PATCH;
 
     type Head = Path;
-    type Body = Json<Request>;
-    type Response = Response;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+    type Body = Request;
+    type Response = Result<Response, Error>;
 }

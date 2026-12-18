@@ -2,10 +2,9 @@
 //!
 //! Unlinks a way to log in from its user.
 
-use http::Method;
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::response::{NoContent, WithStatusOf};
-use sub60_types::{error, status};
+use http::{Method, StatusCode};
+use sub60_endpoint::format::JsonError;
+use sub60_endpoint::{NoContent, error};
 
 use crate::identity_get;
 
@@ -18,27 +17,24 @@ pub struct Endpoint;
     Debug,
     derive_more::Display,
     derive_more::From,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_types::Statuses,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
-#[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
     #[display("the identity is the user's only way to log in")]
-    #[from(skip)]
-    LastIdentity(status::Conflict),
+    #[body(JsonError)]
+    #[status(StatusCode::CONFLICT)]
+    LastIdentity,
     Internal(error::Internal),
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::DELETE;
 
     type Head = Path;
     type Body = ();
-    type Response = NoContent;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+    type Response = Result<NoContent, Error>;
 }

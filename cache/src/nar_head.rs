@@ -4,8 +4,9 @@
 
 use http::{Method, StatusCode};
 use nix_types::NarFileName;
-use sub60_types::response::{NotFound, Ok};
-use sub60_types::{CachePath, PathParams};
+use sub60_endpoint::PathParams;
+
+use crate::CachePath;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -22,20 +23,29 @@ pub struct Path {
     pub nar_file_name: NarFileName,
 }
 
-#[derive(Debug, Copy, Clone, PartialEq, Eq, sub60_types::Alternatives)]
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
+)]
 pub enum Response {
     /// The NAR exists.
-    Exists(Ok),
+    #[status(StatusCode::OK)]
+    Exists,
 
     /// The NAR doesn't exist.
-    NotFound(NotFound),
+    #[status(StatusCode::NOT_FOUND)]
+    NotFound,
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::HEAD;
 
     type Head = Path;
     type Body = ();
-    type Response = Response;
-    type Error = StatusCode;
+    type Response = Result<Response, StatusCode>;
 }

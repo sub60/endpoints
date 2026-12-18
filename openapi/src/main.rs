@@ -10,11 +10,18 @@ use schemars::JsonSchema;
 use schemars::generate::{Contract, SchemaGenerator, SchemaSettings};
 use serde_json::map::Entry;
 use serde_json::{Map, Value, json};
-use sub60_types::body::{Body, Json, WithMessage};
-use sub60_types::error::RequestError;
-use sub60_types::request::Head;
-use sub60_types::response::{Response, ResponseVisitor, WithStatusOf};
-use sub60_types::{Endpoint, EndpointVisitor, PathParams};
+use sub60_endpoint::error::RequestError;
+use sub60_endpoint::{
+    Body,
+    Case,
+    Endpoint,
+    EndpointVisitor,
+    Head,
+    PathParams,
+    Representation,
+    Response,
+    WithStatus,
+};
 
 const DOMAINS: &[Domain] = &[Domain {
     name: "api",
@@ -43,6 +50,10 @@ fn main() {
         process::exit(2);
     };
 
+    println!("{:#}", document(domain));
+}
+
+fn document(domain: &Domain) -> Value {
     let schema_generator = |contract| {
         SchemaSettings::draft2020_12()
             .with(|settings| {
@@ -77,7 +88,7 @@ fn main() {
         }
     }
 
-    let document = json!({
+    json!({
         "openapi": "3.1.0",
         "info": {
             "title": domain.title,
@@ -87,26 +98,13 @@ fn main() {
         "components": {
             "schemas": schemas,
         },
-    });
-
-    println!("{document:#}");
+    })
 }
 
 struct OpenApiBuilder {
     requests: SchemaGenerator,
     responses: SchemaGenerator,
     paths: Map<String, Value>,
-}
-
-struct ResponsesBuilder<'a> {
-    generator: &'a mut SchemaGenerator,
-    responses: &'a mut Map<String, Value>,
-}
-
-struct BodiesCollector<'a> {
-    generator: &'a mut SchemaGenerator,
-    media_type: Option<&'static str>,
-    schemas: Vec<Value>,
 }
 
 impl OpenApiBuilder {
@@ -152,10 +150,53 @@ impl OpenApiBuilder {
             })
             .collect()
     }
+
+    fn responses(
+        &mut self,
+        endpoint: impl Representation<Case = WithStatus<Case>>,
+    ) -> Value {
+        let mut by_status = BTreeMap::<StatusCode, Vec<Case>>::new();
+        endpoint.visit(
+            &mut self.responses,
+            &mut |WithStatus { status, body }| {
+                by_status.entry(status).or_default().push(body);
+            },
+        );
+
+        // OpenAPI excludes explicit statuses from the default response.
+        RequestError::response_repr().visit(
+            &mut self.responses,
+            &mut |WithStatus { status, body }| {
+                let cases = by_status.entry(status).or_default();
+                if !cases.iter().any(|case| case.content == body.content) {
+                    cases.push(body);
+                }
+            },
+        );
+        let mut responses = Map::new();
+        for (status, cases) in by_status {
+            let reason = status.canonical_reason().unwrap_or(status.as_str());
+            let description = match cases.as_slice() {
+                [case] => case.description.map(str::to_owned).or_else(|| {
+                    let schema = &case.content.as_ref()?.value;
+                    schema_description(schema.as_value(), &self.responses)
+                }),
+                _ => None,
+            };
+            let mut response = json!({
+                "description": description.as_deref().unwrap_or(reason),
+            });
+            if let Some(content) = content(cases, &self.responses) {
+                response["content"] = content;
+            }
+            responses.insert(status.as_str().to_owned(), response);
+        }
+
+        responses.into()
+    }
 }
 
 impl EndpointVisitor for OpenApiBuilder {
-    #[expect(clippy::too_many_lines)]
     fn visit<E: Endpoint>(&mut self) {
         let mut operation = Map::new();
 
@@ -186,45 +227,24 @@ impl EndpointVisitor for OpenApiBuilder {
             operation.insert("parameters".to_owned(), parameters.into());
         }
 
-        if let Some(content) = body_content::<E::Body>(&mut self.requests) {
+        let mut request = Vec::new();
+        E::Body::body_repr()
+            .visit(&mut self.requests, &mut |case| request.push(case));
+        let required = request.iter().all(|case| case.content.is_some());
+        if let Some(content) = content(request, &self.requests) {
             operation.insert(
                 "requestBody".to_owned(),
-                json!({ "required": true, "content": content }),
+                json!({
+                    "required": required,
+                    "content": content,
+                }),
             );
         }
 
-        let mut responses = Map::new();
-
-        let mut builder = ResponsesBuilder {
-            generator: &mut self.responses,
-            responses: &mut responses,
-        };
-
-        E::Response::visit(&mut builder);
-        E::Error::visit(&mut builder);
-
-        let mut request_errors = BodiesCollector {
-            generator: &mut self.responses,
-            media_type: None,
-            schemas: Vec::new(),
-        };
-
-        WithStatusOf::<Json<WithMessage<RequestError>>>::visit(
-            &mut request_errors,
+        operation.insert(
+            "responses".to_owned(),
+            self.responses(E::Response::response_repr()),
         );
-
-        let mut failure = json!({
-            "description": "The request failed before reaching the endpoint.",
-        });
-
-        if let Some(media_type) = request_errors.media_type {
-            let schema = json!({ "anyOf": request_errors.schemas });
-            failure["content"] = content(media_type, schema);
-        }
-
-        responses.insert("default".to_owned(), failure);
-
-        operation.insert("responses".to_owned(), responses.into());
 
         let path_item = self
             .paths
@@ -240,80 +260,47 @@ impl EndpointVisitor for OpenApiBuilder {
     }
 }
 
-impl ResponseVisitor for BodiesCollector<'_> {
-    fn visit<B: Body>(&mut self, _: StatusCode, _: Option<&'static str>) {
-        let Some(media_type) = B::MEDIA_TYPE else { return };
-
-        assert!(
-            self.media_type.is_none_or(|previous| previous == media_type),
-            "the request errors have bodies of different media types",
-        );
-
-        self.media_type = Some(media_type);
-        self.schemas.push(B::schema(self.generator).into());
-    }
-}
-
-impl ResponseVisitor for ResponsesBuilder<'_> {
-    fn visit<B: Body>(
-        &mut self,
-        status: StatusCode,
-        description: Option<&'static str>,
-    ) {
-        let reason = status.canonical_reason().unwrap_or(status.as_str());
-
-        let Some(response) = self.responses.get_mut(status.as_str()) else {
-            let description = description.unwrap_or(reason);
-            let mut response = json!({ "description": description });
-
-            if let Some(content) = body_content::<B>(self.generator) {
-                response["content"] = content;
-            }
-
-            self.responses.insert(status.as_str().to_owned(), response);
-            return;
-        };
-
-        assert!(
-            !status.is_success(),
-            "an endpoint has two successful responses with status code \
-             {status}",
-        );
-
-        // The first error's description doesn't describe the others.
-        response["description"] = reason.into();
-
-        let schema = B::MEDIA_TYPE
-            .and_then(|media_type| {
-                response.pointer_mut(&format!(
-                    "/content/{}/schema",
-                    media_type.replace('~', "~0").replace('/', "~1"),
-                ))
-            })
-            .unwrap_or_else(|| {
-                panic!(
-                    "an endpoint has two errors with status code {status} \
-                     whose bodies have different media types",
-                )
-            });
-
-        let new = Value::from(B::schema(self.generator));
-
-        match schema.get_mut("oneOf").and_then(Value::as_array_mut) {
-            Some(schemas) => schemas.push(new),
-            None => *schema = json!({ "oneOf": [schema.take(), new] }),
+fn content(cases: Vec<Case>, generator: &SchemaGenerator) -> Option<Value> {
+    let mut formats = BTreeMap::<_, Vec<Value>>::new();
+    for case in cases {
+        let Some(body) = case.content else { continue };
+        let mut schema = Value::from(body.value);
+        if let Some(description) = case.description
+            && schema_description(&schema, generator).as_deref()
+                != Some(description)
+        {
+            schema["description"] = description.into();
         }
+        formats.entry(body.media_type).or_default().push(schema);
     }
-}
 
-fn body_content<B: Body>(generator: &mut SchemaGenerator) -> Option<Value> {
-    B::MEDIA_TYPE.map(|media_type| content(media_type, B::schema(generator)))
-}
-
-fn content(media_type: &str, schema: impl serde::Serialize) -> Value {
+    if formats.is_empty() {
+        return None;
+    }
     let mut content = Map::new();
-    content.insert(media_type.to_owned(), json!({ "schema": schema }));
-    content.into()
+    for (media_type, mut schemas) in formats {
+        let schema = if schemas.len() == 1 {
+            schemas.remove(0)
+        } else {
+            json!({ "oneOf": schemas })
+        };
+        content.insert(media_type.to_owned(), json!({ "schema": schema }));
+    }
+    Some(content.into())
+}
+
+fn schema_description(
+    schema: &Value,
+    generator: &SchemaGenerator,
+) -> Option<String> {
+    schema
+        .get("description")
+        .or_else(|| {
+            let name = schema.get("$ref")?.as_str()?.rsplit('/').next()?;
+            generator.definitions().get(name)?.get("description")
+        })
+        .and_then(Value::as_str)
+        .map(str::to_owned)
 }
 
 /// Returns `schema` with `null` removed from the values it allows.
@@ -342,4 +329,58 @@ fn without_null(mut schema: Value) -> Value {
     }
 
     schema
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{DOMAINS, document};
+
+    #[test]
+    fn request_errors_share_statuses_with_endpoint_errors() {
+        let doc = document(&DOMAINS[0]);
+        let paths = &doc["paths"];
+        let errors = &paths["/tokens"]["post"]["responses"]["400"]["content"]
+            ["application/json"]["schema"]["oneOf"];
+        let codes = errors
+            .as_array()
+            .expect("alternatives")
+            .iter()
+            .map(|schema| {
+                schema["properties"]["code"]["const"]
+                    .as_str()
+                    .expect("error code")
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(
+            codes,
+            [
+                "not_a_personal_account",
+                "expires_in_the_past",
+                "invalid_request"
+            ]
+        );
+
+        let missing = &paths["/access"]["get"]["responses"]["404"];
+        assert_eq!(
+            missing["content"]["application/json"]["schema"]["properties"]
+                ["code"]["const"],
+            "not_found"
+        );
+        assert!(
+            missing["description"]
+                .as_str()
+                .expect("description")
+                .starts_with("The resource or the principal")
+        );
+
+        for methods in paths.as_object().expect("paths").values() {
+            for operation in methods.as_object().expect("methods").values() {
+                let responses = &operation["responses"];
+                assert!(responses.get("default").is_none());
+                for code in ["400", "404", "405", "413", "415", "500"] {
+                    assert!(responses.get(code).is_some(), "missing {code}");
+                }
+            }
+        }
+    }
 }

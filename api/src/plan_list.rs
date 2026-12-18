@@ -2,10 +2,10 @@
 //!
 //! Gets the terms of the self-serve plans.
 
-use http::Method;
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::response::{Ok, WithStatusOf};
-use sub60_types::{PathParams, Terms, error};
+use http::{Method, StatusCode};
+use sub60_endpoint::format::Json;
+use sub60_endpoint::{PathParams, error};
+use sub60_types::Terms;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -22,7 +22,11 @@ pub struct Path;
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
+#[body(Json)]
+#[status(StatusCode::OK)]
 #[schemars(rename = "Plans")]
 pub struct Response {
     pub free: Terms,
@@ -30,25 +34,10 @@ pub struct Response {
     pub business: Terms,
 }
 
-#[derive(
-    Debug,
-    derive_more::Display,
-    derive_more::From,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_types::Statuses,
-)]
-#[serde(tag = "code", rename_all = "snake_case")]
-pub enum Error {
-    Internal(error::Internal),
-}
-
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::GET;
 
     type Head = Path;
     type Body = ();
-    type Response = Ok<Json<Response>>;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+    type Response = Result<Response, error::Internal>;
 }

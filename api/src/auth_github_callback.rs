@@ -3,18 +3,10 @@
 //! This endpoint is used to finish logging in with GitHub, once GitHub has
 //! redirected the browser back with a `code`.
 
-use http::Method;
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::response::{Ok, WithStatusOf};
-use sub60_types::{
-    EmailAddress,
-    PathParams,
-    SessionId,
-    Timestamp,
-    UserId,
-    error,
-    status,
-};
+use http::{Method, StatusCode};
+use sub60_endpoint::format::{Json, JsonError};
+use sub60_endpoint::{PathParams, error};
+use sub60_types::{EmailAddress, SessionId, Timestamp, UserId};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -31,7 +23,9 @@ pub struct Path;
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
 )]
+#[body(Json)]
 #[schemars(rename = "GitHubCallbackRequest")]
 pub struct Request {
     /// The `code` query parameter of GitHub's redirect.
@@ -50,7 +44,11 @@ pub struct Request {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
+#[body(Json)]
+#[status(StatusCode::OK)]
 #[schemars(rename = "GitHubCallbackResponse")]
 pub struct Response {
     /// The ID of the user who logged in.
@@ -97,40 +95,39 @@ pub enum LoginOutcome {
     Debug,
     derive_more::Display,
     derive_more::From,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_types::Statuses,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
-#[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     /// GitHub refused to exchange the code, e.g. because it expired, was
     /// already used, or doesn't match the code verifier.
     #[display("GitHub refused to exchange the code")]
-    #[from(skip)]
-    InvalidCode(status::BadRequest),
+    #[body(JsonError)]
+    #[status(StatusCode::BAD_REQUEST)]
+    InvalidCode,
     /// The GitHub user has no verified email address.
     #[display("the GitHub user has no verified email address")]
-    #[from(skip)]
-    NoVerifiedEmail(status::Forbidden),
+    #[body(JsonError)]
+    #[status(StatusCode::FORBIDDEN)]
+    NoVerifiedEmail,
     /// The GitHub user's verified email address isn't a valid
     /// [`EmailAddress`].
     #[display("the GitHub user's email address isn't valid")]
-    #[from(skip)]
-    InvalidEmail(status::UnprocessableEntity),
+    #[body(JsonError)]
+    #[status(StatusCode::UNPROCESSABLE_ENTITY)]
+    InvalidEmail,
     /// GitHub couldn't be reached, or answered with an unexpected response.
     #[display("the request to GitHub failed")]
-    #[serde(rename = "github_unavailable")]
-    #[from(skip)]
-    GitHubUnavailable(status::BadGateway),
+    #[body(JsonError)]
+    #[status(StatusCode::BAD_GATEWAY)]
+    GithubUnavailable,
     Internal(error::Internal),
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Head = Path;
-    type Body = Json<Request>;
-    type Response = Ok<Json<Response>>;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+    type Body = Request;
+    type Response = Result<Response, Error>;
 }

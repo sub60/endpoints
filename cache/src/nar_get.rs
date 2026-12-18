@@ -7,12 +7,13 @@
 
 use http::{Method, StatusCode};
 use nix_types::NarFileName;
-use sub60_types::body::Body;
-use sub60_types::response::{NotFound, Ok};
-use sub60_types::{Alternatives, CachePath, PathParams};
+use sub60_endpoint::PathParams;
+use sub60_endpoint::format::Stream;
+
+use crate::CachePath;
 
 #[derive(Debug, Copy, Clone)]
-pub struct Endpoint;
+pub struct Endpoint<B = ()>(core::marker::PhantomData<fn() -> B>);
 
 /// The path parameters of the endpoint's requests.
 #[derive(Debug, Clone, PartialEq, Eq, derive_more::AsRef, PathParams)]
@@ -27,36 +28,34 @@ pub struct Path {
 }
 
 /// The responses of the endpoint.
-///
-/// A NAR is streamed, so the server builds the `Found` response itself instead
-/// of encoding it.
-#[derive(Debug, Copy, Clone, PartialEq, Eq, Alternatives)]
-pub enum Response {
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
+)]
+pub enum Response<B> {
     /// The NAR exists, and it's in the response's body.
-    Found(Ok<NarBody>),
+    #[status(StatusCode::OK)]
+    Found(NarBody<B>),
 
     /// The NAR doesn't exist.
-    NotFound(NotFound),
+    #[status(StatusCode::NOT_FOUND)]
+    NotFound,
 }
 
 /// The body of a request or response holding a NAR.
-#[derive(Debug, Copy, Clone, Default, PartialEq, Eq)]
-pub struct NarBody;
+#[derive(Debug, Copy, Clone, Default, PartialEq, Eq, sub60_endpoint::Body)]
+#[body(Stream("application/x-nix-nar"))]
+pub struct NarBody<B>(pub B);
 
-impl sub60_types::Endpoint for Endpoint {
+impl<B> sub60_endpoint::Endpoint for Endpoint<B> {
     const METHOD: Method = Method::GET;
 
     type Head = Path;
     type Body = ();
-    type Response = Response;
-    type Error = StatusCode;
-}
-
-impl Body for NarBody {
-    const MEDIA_TYPE: Option<&'static str> = Some("application/x-nix-nar");
-
-    #[inline]
-    fn schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        schemars::json_schema!({ "type": "string", "format": "binary" })
-    }
+    type Response = Result<Response<B>, StatusCode>;
 }

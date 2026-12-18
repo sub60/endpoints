@@ -3,7 +3,6 @@
 //! Checks whether a NARInfo exists.
 
 use http::{Method, StatusCode};
-use sub60_types::response::{NotFound, Ok};
 
 use crate::narinfo_get;
 
@@ -12,20 +11,29 @@ pub type Path = narinfo_get::Path;
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
-#[derive(Debug, Copy, Clone, PartialEq, Eq, sub60_types::Alternatives)]
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
+)]
 pub enum Response {
     /// The NARInfo exists.
-    Exists(Ok),
+    #[status(StatusCode::OK)]
+    Exists,
 
     /// The NARInfo doesn't exist.
-    NotFound(NotFound),
+    #[status(StatusCode::NOT_FOUND)]
+    NotFound,
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::HEAD;
 
     type Head = Path;
     type Body = ();
-    type Response = Response;
-    type Error = StatusCode;
+    type Response = Result<Response, StatusCode>;
 }

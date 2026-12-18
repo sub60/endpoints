@@ -1,5 +1,5 @@
 [workspace]
-members = ["api", "cache", "openapi", "route-tree"]
+members = ["api", "cache", "endpoint", "endpoint/macros", "openapi", "route-tree"]
 resolver = "3"
 
 [workspace.package]
@@ -8,20 +8,29 @@ edition = "2024"
 
 [workspace.dependencies]
 # 3rd-party dependencies.
+axum = { version = "0.8", default-features = false }
 bytes = "1"
 cauchy = { git = "https://github.com/nomad/cauchy.git" }
+const_format = "0.2"
 derive_more = { version = "2", default-features = false }
 http = "1"
+percent-encoding = "2"
+proc-macro2 = "1"
+quote = "1"
 schemars = "1"
 serde = "1"
 serde_json = "1"
+serde_urlencoded = "0.7"
 serde_with = { version = "3", default-features = false, features = ["macros"] }
 smallvec = "1"
 smol_str = "0.3"
+syn = "3"
 url = "2"
 
 # Internal dependencies.
 nix-types = { git = "https://github.com/sub60/types" }
+sub60-endpoint = { path = "./endpoint" }
+sub60-endpoint-macros = { path = "./endpoint/macros" }
 sub60-endpoints-api = { path = "./api" }
 sub60-endpoints-cache = { path = "./cache" }
 sub60-types = { git = "https://github.com/sub60/types" }

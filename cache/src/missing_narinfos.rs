@@ -6,26 +6,17 @@
 //! request.
 
 use core::str::FromStr;
-use core::{fmt, ops, str};
-use std::io::Write as _;
+use core::{fmt, ops};
 
-use bytes::BufMut;
 use http::{Method, StatusCode};
 use nix_types::{StoreHash, StoreHashFromStrError};
-use sub60_types::body::{Body, Decode, Encode};
-use sub60_types::response::Ok;
-use sub60_types::{CachePath, PathParams};
+use sub60_endpoint::PathParams;
+use sub60_endpoint::format::Text;
+
+use crate::CachePath;
 
 /// The maximum number of store hashes in a request.
 pub const MAX_STORE_HASHES: usize = 10_000;
-
-/// The store hashes of the NARInfos to look up, at most [`MAX_STORE_HASHES`] of
-/// them.
-pub type RequestBody = StoreHashes;
-
-/// The store hashes of the requested NARInfos the cache doesn't have, in the
-/// order they were requested.
-pub type ResponseBody = StoreHashes;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -38,6 +29,27 @@ pub struct Path {
     #[as_ref]
     pub cache: CachePath,
 }
+
+/// The store hashes of the NARInfos to look up, at most [`MAX_STORE_HASHES`] of
+/// them.
+#[derive(Debug, Clone, Default, PartialEq, Eq, sub60_endpoint::Body)]
+#[body(Text("text/plain; charset=utf-8"))]
+pub struct Request(pub StoreHashes);
+
+/// The store hashes of the requested NARInfos the cache doesn't have, in the
+/// order they were requested.
+#[derive(
+    Debug,
+    Clone,
+    Default,
+    PartialEq,
+    Eq,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
+)]
+#[body(Text("text/plain; charset=utf-8"))]
+#[status(StatusCode::OK)]
+pub struct Response(pub StoreHashes);
 
 /// A list of store hashes, written one per line.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -54,25 +66,12 @@ pub struct StoreHashesFromStrError {
     pub error: StoreHashFromStrError,
 }
 
-/// The type of error that can occur when decoding bytes into [`StoreHashes`].
-#[derive(Debug, PartialEq, Eq, derive_more::Display, cauchy::Error)]
-pub enum StoreHashesDecodeError {
-    /// The bytes aren't UTF-8.
-    #[display("the store hashes aren't UTF-8")]
-    Utf8(core::str::Utf8Error),
-
-    /// The bytes aren't store hashes written one per line.
-    #[display("{_0}")]
-    FromStr(StoreHashesFromStrError),
-}
-
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Head = Path;
-    type Body = RequestBody;
-    type Response = Ok<ResponseBody>;
-    type Error = StatusCode;
+    type Body = Request;
+    type Response = Result<Response, StatusCode>;
 }
 
 impl fmt::Display for StoreHashes {
@@ -109,35 +108,6 @@ impl FromStr for StoreHashes {
     }
 }
 
-impl Body for StoreHashes {
-    const MEDIA_TYPE: Option<&'static str> = Some("text/plain; charset=utf-8");
-
-    #[inline]
-    fn schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        schemars::json_schema!({ "type": "string" })
-    }
-}
-
-impl Encode for StoreHashes {
-    #[inline]
-    fn encode(&self, buf: &mut impl BufMut) {
-        write!(buf.writer(), "{self}")
-            .expect("the buffer has room for the body");
-    }
-}
-
-impl Decode for StoreHashes {
-    type Error = StoreHashesDecodeError;
-
-    #[inline]
-    fn decode(bytes: &[u8]) -> Result<Self, Self::Error> {
-        str::from_utf8(bytes)
-            .map_err(StoreHashesDecodeError::Utf8)?
-            .parse()
-            .map_err(StoreHashesDecodeError::FromStr)
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -149,8 +119,9 @@ mod tests {
             "zyxwvsrqpnmlkjihgfdcba9876543210".parse().unwrap(),
         ]);
 
-        let mut buf = Vec::new();
-        store_hashes.encode(&mut buf);
-        assert_eq!(StoreHashes::decode(&buf).unwrap(), store_hashes);
+        assert_eq!(
+            store_hashes.to_string().parse::<StoreHashes>().unwrap(),
+            store_hashes,
+        );
     }
 }

@@ -2,11 +2,10 @@
 //!
 //! Links a new way to log in to a user.
 
-use http::Method;
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::request::WithQuery;
-use sub60_types::response::{Created, Ok, WithStatusOf};
-use sub60_types::{Identity, UserId, error, status};
+use http::{Method, StatusCode};
+use sub60_endpoint::format::{Json, JsonError};
+use sub60_endpoint::{WithQuery, error};
+use sub60_types::{Identity, UserId};
 
 use crate::identity_list;
 
@@ -29,6 +28,10 @@ pub struct Query {
     pub user_id: UserId,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, sub60_endpoint::Body)]
+#[body(Json)]
+pub struct Request(pub Proof);
+
 /// The provider's proof that the caller owns the identity.
 #[derive(
     Debug,
@@ -41,7 +44,7 @@ pub struct Query {
 )]
 #[serde(tag = "provider", rename_all = "snake_case")]
 #[schemars(rename = "CreateIdentityRequest")]
-pub enum Request {
+pub enum Proof {
     #[serde(rename = "github")]
     GitHub {
         /// The `code` query parameter of GitHub's redirect.
@@ -54,25 +57,27 @@ pub enum Request {
     },
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, sub60_types::Alternatives)]
+#[derive(
+    Debug, Clone, PartialEq, Eq, sub60_endpoint::Body, sub60_endpoint::Status,
+)]
+#[body(Json)]
 pub enum Response {
     /// The identity is now linked to the user.
-    Created(Created<Json<Identity>>),
+    #[status(StatusCode::CREATED)]
+    Created(Identity),
 
     /// The identity was already linked to the user.
-    AlreadyLinked(Ok<Json<Identity>>),
+    #[status(StatusCode::OK)]
+    AlreadyLinked(Identity),
 }
 
 #[derive(
     Debug,
     derive_more::Display,
     derive_more::From,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_types::Statuses,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
-#[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
@@ -80,25 +85,27 @@ pub enum Error {
     /// The provider refused the proof, e.g. because the code expired, was
     /// already used, or doesn't match the code verifier.
     #[display("the provider refused the proof")]
-    #[from(skip)]
-    InvalidProof(status::BadRequest),
+    #[body(JsonError)]
+    #[status(StatusCode::BAD_REQUEST)]
+    InvalidProof,
     /// The identity belongs to another user.
     #[display("the identity belongs to another user")]
-    #[from(skip)]
-    IdentityTaken(status::Conflict),
+    #[body(JsonError)]
+    #[status(StatusCode::CONFLICT)]
+    IdentityTaken,
     /// The provider couldn't be reached, or answered with an unexpected
     /// response.
     #[display("the request to the provider failed")]
-    #[from(skip)]
-    ProviderUnavailable(status::BadGateway),
+    #[body(JsonError)]
+    #[status(StatusCode::BAD_GATEWAY)]
+    ProviderUnavailable,
     Internal(error::Internal),
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Head = WithQuery<Path, Query>;
-    type Body = Json<Request>;
-    type Response = Response;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+    type Body = Request;
+    type Response = Result<Response, Error>;
 }

@@ -65,7 +65,7 @@ pub mod user_get;
 pub const MAX_PERMISSIONS: usize = 128;
 
 /// Calls the visitor on each of the API's endpoints.
-pub fn visit_endpoints<V: sub60_types::EndpointVisitor>(visitor: &mut V) {
+pub fn visit_endpoints<V: sub60_endpoint::EndpointVisitor>(visitor: &mut V) {
     visitor.visit::<access_delete::Endpoint>();
     visitor.visit::<access_list::Endpoint>();
     visitor.visit::<access_set::Endpoint>();

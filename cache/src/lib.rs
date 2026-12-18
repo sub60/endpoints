@@ -14,8 +14,15 @@ pub mod narinfo_head;
 pub mod narinfo_put;
 pub mod nix_cache_info;
 
+#[derive(Debug, Clone, PartialEq, Eq, sub60_endpoint::PathParams)]
+#[route("/{account}/{cache}")]
+pub struct CachePath {
+    pub account: sub60_types::AccountName,
+    pub cache: sub60_types::CacheName,
+}
+
 /// Calls the visitor on each of the cache's endpoints.
-pub fn visit_endpoints<V: sub60_types::EndpointVisitor>(visitor: &mut V) {
+pub fn visit_endpoints<V: sub60_endpoint::EndpointVisitor>(visitor: &mut V) {
     visitor.visit::<missing_narinfos::Endpoint>();
     visitor.visit::<nar_get::Endpoint>();
     visitor.visit::<nar_head::Endpoint>();

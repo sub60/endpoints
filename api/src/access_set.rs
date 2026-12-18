@@ -3,19 +3,16 @@
 //! Gives a principal access to a resource, or replaces its permissions.
 
 use http::{Method, StatusCode};
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::response::{Ok, WithStatusOf};
+use sub60_endpoint::format::{Json, JsonError};
+use sub60_endpoint::{PathParams, error};
 use sub60_types::{
     Access,
     AnyResourceId,
     BoundedVec,
     OperationPattern,
-    PathParams,
     PermissionPattern,
     Principal,
     Unique,
-    error,
-    status,
 };
 
 use crate::MAX_PERMISSIONS;
@@ -38,7 +35,9 @@ pub struct Path {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
 )]
+#[body(Json)]
 #[schemars(rename = "SetAccessRequest")]
 pub struct Request {
     pub permissions: Unique<BoundedVec<PermissionPattern, MAX_PERMISSIONS>>,
@@ -46,15 +45,19 @@ pub struct Request {
 }
 
 #[derive(
+    Debug, Clone, PartialEq, Eq, sub60_endpoint::Body, sub60_endpoint::Status,
+)]
+#[body(Json)]
+#[status(StatusCode::OK)]
+pub struct Response(pub Access);
+
+#[derive(
     Debug,
     derive_more::Display,
     derive_more::From,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_types::Statuses,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
-#[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
@@ -65,22 +68,26 @@ pub enum Error {
     /// to the resource.
     NotFound(error::NotFound),
     #[display("the principal can't be given access to the resource")]
-    #[from(skip)]
-    InvalidPrincipal(status::BadRequest),
+    #[body(JsonError)]
+    #[status(StatusCode::BAD_REQUEST)]
+    InvalidPrincipal,
     #[display("the ID is an org's, not a personal account's")]
-    #[from(skip)]
-    NotAPersonalAccount(status::BadRequest),
+    #[body(JsonError)]
+    #[status(StatusCode::BAD_REQUEST)]
+    NotAPersonalAccount,
     InvalidPermissions(InvalidPermissions),
     /// The principal is the org's only owner, and the request takes some of its
     /// permissions away.
     #[display("the change would leave the org without an owner")]
-    #[from(skip)]
-    LastOwner(status::Conflict),
+    #[body(JsonError)]
+    #[status(StatusCode::CONFLICT)]
+    LastOwner,
     /// The principal is Anyone, the request would make the cache private, but
     /// the account's plan doesn't include private caches.
     #[display("the account's plan doesn't include private caches")]
-    #[from(skip)]
-    PrivateCachesNotInPlan(status::Forbidden),
+    #[body(JsonError)]
+    #[status(StatusCode::FORBIDDEN)]
+    PrivateCachesNotInPlan,
     Internal(error::Internal),
 }
 
@@ -93,8 +100,12 @@ pub enum Error {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
+#[body(JsonError)]
 #[display("some of the permissions can't be given on the resource")]
+#[status(StatusCode::BAD_REQUEST)]
 pub struct InvalidPermissions {
     pub invalid: Vec<PermissionPattern>,
 }
@@ -109,28 +120,23 @@ pub struct InvalidPermissions {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
+#[body(JsonError)]
 #[display(
     "the caller doesn't hold every permission the change gives or takes away"
 )]
+#[status(StatusCode::FORBIDDEN)]
 #[schemars(rename = "AccessPermissionsNotHeld")]
 pub struct PermissionsNotHeld {
     pub not_held: Vec<PermissionPattern>,
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::PUT;
 
     type Head = Path;
-    type Body = Json<Request>;
-    type Response = Ok<Json<Access>>;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
-}
-
-impl sub60_types::response::Status for InvalidPermissions {
-    const STATUS: StatusCode = StatusCode::BAD_REQUEST;
-}
-
-impl sub60_types::response::Status for PermissionsNotHeld {
-    const STATUS: StatusCode = StatusCode::FORBIDDEN;
+    type Body = Request;
+    type Response = Result<Response, Error>;
 }

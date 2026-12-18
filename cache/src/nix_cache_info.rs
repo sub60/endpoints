@@ -2,15 +2,13 @@
 //!
 //! Gets a cache's `nix-cache-info`.
 
-use std::io::Write as _;
-
-use bytes::BufMut;
 use http::{Method, StatusCode};
 use nix_types::NixCacheInfo;
 use smol_str::SmolStr;
-use sub60_types::body::{Body, Encode};
-use sub60_types::response::Ok;
-use sub60_types::{CachePath, PathParams};
+use sub60_endpoint::PathParams;
+use sub60_endpoint::format::Text;
+
+use crate::CachePath;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -24,32 +22,17 @@ pub struct Path {
     pub cache: CachePath,
 }
 
-/// The body of a response holding a cache's `nix-cache-info`.
-#[derive(Debug, PartialEq, Eq)]
-pub struct NixCacheInfoBody(pub NixCacheInfo<SmolStr>);
+#[derive(
+    Debug, PartialEq, Eq, sub60_endpoint::Body, sub60_endpoint::Status,
+)]
+#[body(Text("text/x-nix-cache-info"))]
+#[status(StatusCode::OK)]
+pub struct Response(pub NixCacheInfo<SmolStr>);
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::GET;
 
     type Head = Path;
     type Body = ();
-    type Response = Ok<NixCacheInfoBody>;
-    type Error = StatusCode;
-}
-
-impl Body for NixCacheInfoBody {
-    const MEDIA_TYPE: Option<&'static str> = Some("text/x-nix-cache-info");
-
-    #[inline]
-    fn schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
-        schemars::json_schema!({ "type": "string" })
-    }
-}
-
-impl Encode for NixCacheInfoBody {
-    #[inline]
-    fn encode(&self, buf: &mut impl BufMut) {
-        write!(buf.writer(), "{}", self.0)
-            .expect("the buffer has room for the body");
-    }
+    type Response = Result<Response, StatusCode>;
 }

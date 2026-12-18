@@ -3,9 +3,9 @@
 //! Exchanges the OIDC token of a GitHub Actions job for a token.
 
 use http::{Method, StatusCode};
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::response::{Ok, Status, WithStatusOf};
-use sub60_types::{PathParams, Timestamp, error, status};
+use sub60_endpoint::format::{Json, JsonError};
+use sub60_endpoint::{PathParams, error};
+use sub60_types::Timestamp;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -22,7 +22,9 @@ pub struct Path;
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
 )]
+#[body(Json)]
 #[schemars(rename = "GitHubActionsAuthRequest")]
 pub struct Request {
     /// The OIDC token the job got from GitHub, requested with the server's
@@ -38,7 +40,11 @@ pub struct Request {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
+#[body(Json)]
+#[status(StatusCode::OK)]
 #[schemars(rename = "GitHubActionsAuthResponse")]
 pub struct Response {
     /// The token to authenticate requests with, as a bearer token in their
@@ -53,22 +59,19 @@ pub struct Response {
     Debug,
     derive_more::Display,
     derive_more::From,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_types::Statuses,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
-#[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     /// The OIDC token isn't a valid one for this server, e.g. because it has
     /// expired, it wasn't signed by GitHub Actions, or its audience isn't the
     /// server's origin.
-    #[display("the token is invalid: {}", _0.reason)]
     InvalidToken(TokenRejection),
     /// The job can't access any cache.
     #[display("the job can't access any cache")]
-    #[from(skip)]
-    NoAccess(status::Forbidden),
+    #[body(JsonError)]
+    #[status(StatusCode::FORBIDDEN)]
+    NoAccess,
     Internal(error::Internal),
 }
 
@@ -77,23 +80,24 @@ pub enum Error {
     Clone,
     PartialEq,
     Eq,
+    derive_more::Display,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
+#[body(JsonError, name = "invalid_token")]
+#[display("the token is invalid: {reason}")]
+#[status(StatusCode::UNAUTHORIZED)]
 pub struct TokenRejection {
     pub reason: String,
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Head = Path;
-    type Body = Json<Request>;
-    type Response = Ok<Json<Response>>;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
-}
-
-impl Status for TokenRejection {
-    const STATUS: StatusCode = StatusCode::UNAUTHORIZED;
+    type Body = Request;
+    type Response = Result<Response, Error>;
 }

@@ -4,12 +4,14 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+bytes = { workspace = true }
 derive_more = { workspace = true, features = ["display", "from"] }
 http = { workspace = true }
 nix-types = { workspace = true, features = ["schemars"] }
 schemars = { workspace = true, features = ["url2"] }
 serde = { workspace = true, features = ["derive"] }
 serde_with = { workspace = true }
+sub60-endpoint = { workspace = true }
 sub60-types = { workspace = true }
 url = { workspace = true, features = ["serde"] }
 

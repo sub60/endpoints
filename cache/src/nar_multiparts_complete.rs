@@ -8,11 +8,13 @@ use core::str::FromStr;
 use http::{Method, StatusCode};
 use nix_types::Nix32Digest;
 use smallvec::SmallVec;
-use sub60_types::body::Json;
-use sub60_types::response::{Created, Ok, WithStatus};
-use sub60_types::{CachePath, PathParams};
+use sub60_endpoint::PathParams;
+use sub60_endpoint::format::Json;
 
+use crate::CachePath;
 use crate::nar_multiparts::UploadId;
+
+type Md5Digest = [u8; 16];
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -37,7 +39,9 @@ pub struct Path<Id = UploadId> {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
 )]
+#[body(Json)]
 pub struct Request {
     /// The list of [`Etag`]s returned by the `UploadPart` requests to the
     /// cache's object storage.
@@ -47,14 +51,18 @@ pub struct Request {
     pub etags: SmallVec<[Etag; 8]>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, sub60_types::Alternatives)]
+#[derive(
+    Debug, Clone, PartialEq, Eq, sub60_endpoint::Body, sub60_endpoint::Status,
+)]
 pub enum Response {
     /// The NAR was stored.
-    Created(Created<Json<ResponseBody>>),
+    #[status(StatusCode::CREATED)]
+    Created(ResponseBody),
 
     /// The NAR already existed, e.g. because another upload of it completed
     /// first, and this upload was discarded.
-    AlreadyExists(Ok<Json<ResponseBody>>),
+    #[status(StatusCode::OK)]
+    AlreadyExists(ResponseBody),
 }
 
 #[derive(
@@ -65,7 +73,9 @@ pub enum Response {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
 )]
+#[body(Json)]
 pub struct ResponseBody {
     /// The SHA-256 hash of the uploaded NAR.
     #[schemars(with = "String")]
@@ -101,25 +111,21 @@ pub enum EtagFromStrError {
     InvalidHex,
 }
 
-type Md5Digest = [u8; 16];
-
-impl sub60_types::Endpoint for Endpoint {
-    const METHOD: Method = Method::POST;
-
-    type Head = Path;
-    type Body = Json<Request>;
-    type Response = Response;
-    type Error = StatusCode;
-}
-
 impl Response {
     #[inline]
     pub fn body(&self) -> &ResponseBody {
         match self {
-            Self::Created(WithStatus(Json(body)))
-            | Self::AlreadyExists(WithStatus(Json(body))) => body,
+            Self::Created(body) | Self::AlreadyExists(body) => body,
         }
     }
+}
+
+impl sub60_endpoint::Endpoint for Endpoint {
+    const METHOD: Method = Method::POST;
+
+    type Head = Path;
+    type Body = Request;
+    type Response = Result<Response, StatusCode>;
 }
 
 impl fmt::Display for Etag {

@@ -2,10 +2,10 @@
 //!
 //! Subscribes an account to a paid plan.
 
-use http::Method;
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::response::{Accepted, Created, WithStatusOf};
-use sub60_types::{PaidPlan, error, status};
+use http::{Method, StatusCode};
+use sub60_endpoint::error;
+use sub60_endpoint::format::{Json, JsonError};
+use sub60_types::PaidPlan;
 
 use crate::account_billing_subscription_get::Subscription;
 use crate::invoice_pay::ChargeConfirmation;
@@ -24,58 +24,63 @@ pub struct Endpoint;
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
 )]
+#[body(Json)]
 #[schemars(rename = "CreateSubscriptionRequest")]
 pub struct Request {
     pub plan: PaidPlan,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, sub60_types::Alternatives)]
+#[derive(
+    Debug, Clone, PartialEq, Eq, sub60_endpoint::Body, sub60_endpoint::Status,
+)]
+#[body(Json)]
 pub enum Response {
     /// The account was subscribed and the first period was paid.
-    Created(Created<Json<Subscription>>),
+    #[status(StatusCode::CREATED)]
+    Created(Subscription),
 
     /// The first period's charge is waiting for the customer to confirm it.
-    ConfirmationRequired(Accepted<Json<ChargeConfirmation>>),
+    #[status(StatusCode::ACCEPTED)]
+    ConfirmationRequired(ChargeConfirmation),
 }
 
 #[derive(
     Debug,
     derive_more::Display,
     derive_more::From,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_types::Statuses,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
-#[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
     #[display("the account already has a subscription")]
-    #[from(skip)]
-    AlreadySubscribed(status::Conflict),
+    #[body(JsonError)]
+    #[status(StatusCode::CONFLICT)]
+    AlreadySubscribed,
     /// The plan is set by hand, and accounts can't switch to it themselves.
     #[display("the plan isn't self-serve")]
-    #[from(skip)]
-    NotSelfServe(status::BadRequest),
+    #[body(JsonError)]
+    #[status(StatusCode::BAD_REQUEST)]
+    NotSelfServe,
     /// The account has overdue invoices that have to be paid before it can
     /// subscribe again.
     #[display("the account has overdue invoices")]
-    #[from(skip)]
-    PastDue(status::Conflict),
+    #[body(JsonError)]
+    #[status(StatusCode::CONFLICT)]
+    PastDue,
     /// The charge was declined.
-    #[display("the payment failed: {}", _0.reason)]
     PaymentFailed(error::DeclinedCharge),
     Internal(error::Internal),
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Head = Path;
-    type Body = Json<Request>;
-    type Response = Response;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+    type Body = Request;
+    type Response = Result<Response, Error>;
 }

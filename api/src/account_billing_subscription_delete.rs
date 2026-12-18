@@ -3,9 +3,8 @@
 //! Ends an account's [`Subscription`] after the end of the current billing
 //! cycle.
 
-use http::Method;
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::response::{Ok, WithStatusOf};
+use http::{Method, StatusCode};
+use sub60_endpoint::format::Json;
 
 use crate::account_billing_subscription_get::Subscription;
 
@@ -15,11 +14,17 @@ pub type Error = crate::account_billing_subscription_get::Error;
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
-impl sub60_types::Endpoint for Endpoint {
+#[derive(
+    Debug, Clone, PartialEq, Eq, sub60_endpoint::Body, sub60_endpoint::Status,
+)]
+#[body(Json)]
+#[status(StatusCode::OK)]
+pub struct Response(pub Subscription);
+
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::DELETE;
 
     type Head = Path;
     type Body = ();
-    type Response = Ok<Json<Subscription>>;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+    type Response = Result<Response, Error>;
 }

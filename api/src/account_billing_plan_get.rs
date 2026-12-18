@@ -2,10 +2,10 @@
 //!
 //! Gets an account's [plan](Response).
 
-use http::Method;
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::response::{Ok, WithStatusOf};
-use sub60_types::{AccountId, BasePlan, PaidPlan, PathParams, Terms};
+use http::{Method, StatusCode};
+use sub60_endpoint::PathParams;
+use sub60_endpoint::format::Json;
+use sub60_types::{AccountId, BasePlan, PaidPlan, Terms};
 
 pub type Error = crate::account_billing_get::Error;
 
@@ -26,7 +26,11 @@ pub struct Path {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
+#[body(Json)]
+#[status(StatusCode::OK)]
 #[schemars(rename = "AccountPlan")]
 pub struct Response {
     pub plan: Plan,
@@ -51,11 +55,10 @@ pub enum Plan {
     Paid(PaidPlan),
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::GET;
 
     type Head = Path;
     type Body = ();
-    type Response = Ok<Json<Response>>;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+    type Response = Result<Response, Error>;
 }

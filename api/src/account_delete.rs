@@ -2,10 +2,9 @@
 //!
 //! Deletes an org account.
 
-use http::Method;
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::response::{NoContent, WithStatusOf};
-use sub60_types::{error, status};
+use http::{Method, StatusCode};
+use sub60_endpoint::format::JsonError;
+use sub60_endpoint::{NoContent, error};
 
 use crate::account_get;
 
@@ -18,33 +17,32 @@ pub struct Endpoint;
     Debug,
     derive_more::Display,
     derive_more::From,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_types::Statuses,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
-#[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
     #[display("a personal account can only be deleted by deleting its user")]
-    #[from(skip)]
-    PersonalAccount(status::Conflict),
+    #[body(JsonError)]
+    #[status(StatusCode::CONFLICT)]
+    PersonalAccount,
     #[display("the account has a subscription")]
-    #[from(skip)]
-    ActiveSubscription(status::Conflict),
+    #[body(JsonError)]
+    #[status(StatusCode::CONFLICT)]
+    ActiveSubscription,
     #[display("the account has unpaid invoices")]
-    #[from(skip)]
-    UnpaidInvoices(status::Conflict),
+    #[body(JsonError)]
+    #[status(StatusCode::CONFLICT)]
+    UnpaidInvoices,
     Internal(error::Internal),
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::DELETE;
 
     type Head = Path;
     type Body = ();
-    type Response = NoContent;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
+    type Response = Result<NoContent, Error>;
 }

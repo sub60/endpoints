@@ -3,9 +3,9 @@
 //! Deletes a user, along with their personal account and its caches.
 
 use http::{Method, StatusCode};
-use sub60_types::body::{Json, WithMessage};
-use sub60_types::response::{NoContent, Status, WithStatusOf};
-use sub60_types::{AccountSummary, error, status};
+use sub60_endpoint::format::JsonError;
+use sub60_endpoint::{NoContent, error};
+use sub60_types::AccountSummary;
 
 use crate::user_get;
 
@@ -18,26 +18,24 @@ pub struct Endpoint;
     Debug,
     derive_more::Display,
     derive_more::From,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_types::Statuses,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
-#[serde(tag = "code", rename_all = "snake_case")]
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
     /// The user is the only owner of some org accounts. Deleting the user would
     /// leave those accounts without an owner.
-    #[display("the user is the only owner of {} org accounts", _0.accounts.len())]
     LastOwner(OwnedAccounts),
     #[display("the user's personal account has a subscription")]
-    #[from(skip)]
-    ActiveSubscription(status::Conflict),
+    #[body(JsonError)]
+    #[status(StatusCode::CONFLICT)]
+    ActiveSubscription,
     #[display("the user's personal account has unpaid invoices")]
-    #[from(skip)]
-    UnpaidInvoices(status::Conflict),
+    #[body(JsonError)]
+    #[status(StatusCode::CONFLICT)]
+    UnpaidInvoices,
     Internal(error::Internal),
 }
 
@@ -47,23 +45,24 @@ pub enum Error {
     Clone,
     PartialEq,
     Eq,
+    derive_more::Display,
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
+#[body(JsonError, name = "last_owner")]
+#[display("the user is the only owner of {} org accounts", accounts.len())]
+#[status(StatusCode::CONFLICT)]
 pub struct OwnedAccounts {
     pub accounts: Vec<AccountSummary>,
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::DELETE;
 
     type Head = Path;
     type Body = ();
-    type Response = NoContent;
-    type Error = WithStatusOf<Json<WithMessage<Error>>>;
-}
-
-impl Status for OwnedAccounts {
-    const STATUS: StatusCode = StatusCode::CONFLICT;
+    type Response = Result<NoContent, Error>;
 }

@@ -6,9 +6,14 @@ use core::num::{NonZeroU32, NonZeroU64};
 
 use http::{Method, StatusCode};
 use smallvec::SmallVec;
-use sub60_types::body::Json;
-use sub60_types::response::Ok;
-use sub60_types::{CachePath, PathParams, Timestamp};
+use sub60_endpoint::PathParams;
+use sub60_endpoint::format::Json;
+use sub60_types::Timestamp;
+
+use crate::CachePath;
+
+/// The ID of a multipart upload.
+pub type UploadId = String;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -22,9 +27,6 @@ pub struct Path {
     pub cache: CachePath,
 }
 
-/// The ID of a multipart upload.
-pub type UploadId = String;
-
 #[derive(
     Debug,
     Clone,
@@ -33,8 +35,10 @@ pub type UploadId = String;
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
 )]
-pub struct RequestBody {
+#[body(Json)]
+pub struct Request {
     /// The size of the NAR being uploaded, in bytes.
     pub file_size: NonZeroU64,
 }
@@ -47,8 +51,12 @@ pub struct RequestBody {
     serde::Serialize,
     serde::Deserialize,
     schemars::JsonSchema,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
 )]
-pub struct ResponseBody {
+#[body(Json)]
+#[status(StatusCode::OK)]
+pub struct Response {
     /// TODO: docs.
     pub upload_id: UploadId,
 
@@ -64,11 +72,10 @@ pub struct ResponseBody {
     pub expiration_ts: Timestamp,
 }
 
-impl sub60_types::Endpoint for Endpoint {
+impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::POST;
 
     type Head = Path;
-    type Body = Json<RequestBody>;
-    type Response = Ok<Json<ResponseBody>>;
-    type Error = StatusCode;
+    type Body = Request;
+    type Response = Result<Response, StatusCode>;
 }
