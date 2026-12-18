@@ -5,6 +5,7 @@
 //! Its NAR must already have been uploaded.
 
 use http::{Method, StatusCode};
+use sub60_endpoint::AuthScheme;
 
 use crate::narinfo_get::{self, NarInfoBody};
 
@@ -33,6 +34,7 @@ pub enum Response {
 }
 
 impl sub60_endpoint::Endpoint for Endpoint {
+    const AUTH_SCHEME: AuthScheme = AuthScheme::Basic;
     const METHOD: Method = Method::PUT;
 
     type Head = Path;

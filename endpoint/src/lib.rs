@@ -49,7 +49,7 @@ pub use combinator::{Described, Either, Map, WithStatus};
 pub use decode::{Decode, DecodeError};
 pub use decoder::{Buffer, Decoder, Input, Parse};
 pub use encode::{Encode, EncodedBody, EncodedResponse, write};
-pub use endpoint::{Endpoint, EndpointVisitor};
+pub use endpoint::{AuthScheme, Endpoint, EndpointVisitor};
 pub use format::Binary;
 pub use head::{
     Head,

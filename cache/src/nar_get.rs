@@ -7,8 +7,8 @@
 
 use http::{Method, StatusCode};
 use nix_types::NarFileName;
-use sub60_endpoint::PathParams;
 use sub60_endpoint::format::Stream;
+use sub60_endpoint::{AuthScheme, PathParams};
 
 use crate::CachePath;
 
@@ -53,6 +53,7 @@ pub enum Response<B> {
 pub struct NarBody<B>(pub B);
 
 impl<B> sub60_endpoint::Endpoint for Endpoint<B> {
+    const AUTH_SCHEME: AuthScheme = AuthScheme::Basic;
     const METHOD: Method = Method::GET;
 
     type Head = Path;

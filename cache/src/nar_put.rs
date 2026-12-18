@@ -6,6 +6,7 @@
 //! with a `400 Bad Request`.
 
 use http::{Method, StatusCode};
+use sub60_endpoint::AuthScheme;
 
 use crate::nar_get::NarBody;
 use crate::nar_head;
@@ -35,6 +36,7 @@ pub enum Response {
 }
 
 impl<B> sub60_endpoint::Endpoint for Endpoint<B> {
+    const AUTH_SCHEME: AuthScheme = AuthScheme::Basic;
     const METHOD: Method = Method::PUT;
 
     type Head = Path;

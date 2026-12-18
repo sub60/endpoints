@@ -5,8 +5,8 @@
 use http::{Method, StatusCode};
 use nix_types::NixCacheInfo;
 use smol_str::SmolStr;
-use sub60_endpoint::PathParams;
 use sub60_endpoint::format::Text;
+use sub60_endpoint::{AuthScheme, PathParams};
 
 use crate::CachePath;
 
@@ -30,6 +30,7 @@ pub struct Path {
 pub struct Response(pub NixCacheInfo<SmolStr>);
 
 impl sub60_endpoint::Endpoint for Endpoint {
+    const AUTH_SCHEME: AuthScheme = AuthScheme::Basic;
     const METHOD: Method = Method::GET;
 
     type Head = Path;
