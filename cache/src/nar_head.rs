@@ -48,5 +48,5 @@ impl sub60_endpoint::Endpoint for Endpoint {
 
     type Head = Path;
     type Body = ();
-    type Response = Result<Response, StatusCode>;
+    type Response = Response;
 }
