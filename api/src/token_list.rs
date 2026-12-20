@@ -1,6 +1,6 @@
 //! The `GET /tokens` endpoint.
 //!
-//! Lists an account's or a robot's tokens, newest first.
+//! Lists a user's or a robot's tokens, newest first.
 
 use core::num::NonZeroU16;
 
@@ -61,8 +61,8 @@ pub struct Response {
 pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
-    /// The tokens' account or robot doesn't exist, or the caller has no access
-    /// to it.
+    /// The tokens' user or robot doesn't exist, or the caller has no access to
+    /// it.
     NotFound(error::NotFound),
     InvalidCursor(error::InvalidCursor),
     Internal(error::Internal),

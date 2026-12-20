@@ -33,11 +33,7 @@ pub enum Error {
     #[body(JsonError)]
     #[status(StatusCode::BAD_REQUEST)]
     InvalidPrincipal,
-    /// The principal is an org's only owner.
-    #[display("removing the access would leave the org without an owner")]
-    #[body(JsonError)]
-    #[status(StatusCode::CONFLICT)]
-    LastOwner,
+    LastOwner(LastOwner),
     /// The principal is Anyone, and the account's plan doesn't include private
     /// caches.
     #[display("the account's plan doesn't include private caches")]
@@ -46,6 +42,26 @@ pub enum Error {
     PrivateCachesNotInPlan,
     Internal(error::Internal),
 }
+
+/// The change would leave a resource without an owner.
+#[derive(
+    Debug,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    Hash,
+    derive_more::Display,
+    serde::Serialize,
+    serde::Deserialize,
+    schemars::JsonSchema,
+    sub60_endpoint::Body,
+    sub60_endpoint::Status,
+)]
+#[body(JsonError)]
+#[display("the change would leave the resource without an owner")]
+#[status(StatusCode::CONFLICT)]
+pub struct LastOwner;
 
 impl sub60_endpoint::Endpoint for Endpoint {
     const METHOD: Method = Method::DELETE;

@@ -1,11 +1,11 @@
 //! The `DELETE /users/{user_id}` endpoint.
 //!
-//! Deletes a user, along with their personal account and its caches.
+//! Deletes a user and their identities, sessions and tokens.
 
 use http::{Method, StatusCode};
 use sub60_endpoint::format::JsonError;
 use sub60_endpoint::{NoContent, error};
-use sub60_types::AccountSummary;
+use sub60_types::{AccountId, BillingId};
 
 use crate::user_get;
 
@@ -25,21 +25,10 @@ pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
-    /// The user is the only owner of some org accounts. Deleting the user would
-    /// leave those accounts without an owner.
-    LastOwner(OwnedAccounts),
-    #[display("the user's personal account has a subscription")]
-    #[body(JsonError)]
-    #[status(StatusCode::CONFLICT)]
-    ActiveSubscription,
-    #[display("the user's personal account has unpaid invoices")]
-    #[body(JsonError)]
-    #[status(StatusCode::CONFLICT)]
-    UnpaidInvoices,
+    LastOwner(SoleOwnership),
     Internal(error::Internal),
 }
 
-/// The org accounts a user is the only owner of.
 #[derive(
     Debug,
     Clone,
@@ -53,10 +42,14 @@ pub enum Error {
     sub60_endpoint::Status,
 )]
 #[body(JsonError, name = "last_owner")]
-#[display("the user is the only owner of {} org accounts", accounts.len())]
+#[display(
+    "deleting the user would leave accounts or billing profiles without an \
+     owner"
+)]
 #[status(StatusCode::CONFLICT)]
-pub struct OwnedAccounts {
-    pub accounts: Vec<AccountSummary>,
+pub struct SoleOwnership {
+    pub accounts: Vec<AccountId>,
+    pub billing_profiles: Vec<BillingId>,
 }
 
 impl sub60_endpoint::Endpoint for Endpoint {

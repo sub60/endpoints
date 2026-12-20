@@ -1,7 +1,7 @@
 //! The `POST /payment-methods` endpoint.
 //!
-//! Starts adding a payment method to an account. The client then submits the
-//! payment method to Stripe with the response's client secret.
+//! Starts adding a payment method to a billing profile. The client then submits
+//! the payment method to Stripe with the response's client secret.
 
 use http::{Method, StatusCode};
 use sub60_endpoint::WithQuery;

@@ -1,19 +1,19 @@
-//! The `GET /accounts/{account_id}/billing` endpoint.
+//! The `GET /billing/{billing_id}` endpoint.
 //!
-//! Gets an account's [`Billing`].
+//! Gets a billing profile and its current subscription, if any.
 
 use http::{Method, StatusCode};
 use sub60_endpoint::format::Json;
 use sub60_endpoint::{PathParams, error};
-use sub60_types::{AccountId, Billing};
+use sub60_types::{Billing, BillingId};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/accounts/{account_id}/billing")]
+#[route("/billing/{billing_id}")]
 pub struct Path {
-    pub account_id: AccountId,
+    pub billing_id: BillingId,
 }
 
 #[derive(

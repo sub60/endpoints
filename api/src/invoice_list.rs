@@ -1,13 +1,13 @@
 //! The `GET /invoices` endpoint.
 //!
-//! Lists an account's invoices, newest first.
+//! Lists a billing profile's invoices, newest first.
 
 use core::num::NonZeroU16;
 
 use http::{Method, StatusCode};
 use sub60_endpoint::format::Json;
 use sub60_endpoint::{PathParams, WithQuery, error};
-use sub60_types::{AccountId, Cursor, Invoice};
+use sub60_types::{BillingId, Cursor, Invoice};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -26,7 +26,7 @@ pub struct Path;
     schemars::JsonSchema,
 )]
 pub struct Query {
-    pub account_id: AccountId,
+    pub billing_id: BillingId,
     pub limit: NonZeroU16,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<Cursor>,

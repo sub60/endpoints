@@ -15,7 +15,7 @@ use sub60_types::{
     Unique,
 };
 
-use crate::MAX_PERMISSIONS;
+use crate::{MAX_PERMISSIONS, access_delete};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -71,17 +71,8 @@ pub enum Error {
     #[body(JsonError)]
     #[status(StatusCode::BAD_REQUEST)]
     InvalidPrincipal,
-    #[display("the ID is an org's, not a personal account's")]
-    #[body(JsonError)]
-    #[status(StatusCode::BAD_REQUEST)]
-    NotAPersonalAccount,
     InvalidPermissions(InvalidPermissions),
-    /// The principal is the org's only owner, and the request takes some of its
-    /// permissions away.
-    #[display("the change would leave the org without an owner")]
-    #[body(JsonError)]
-    #[status(StatusCode::CONFLICT)]
-    LastOwner,
+    LastOwner(access_delete::LastOwner),
     /// The principal is Anyone, the request would make the cache private, but
     /// the account's plan doesn't include private caches.
     #[display("the account's plan doesn't include private caches")]

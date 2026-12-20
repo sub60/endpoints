@@ -1,20 +1,19 @@
-//! The `GET /accounts/{account_id}/billing/subscription/preview` endpoint.
+//! The `GET /billing/{billing_id}/subscription/preview` endpoint.
 //!
-//! Previews how much it would cost to subscribe an account to a paid plan or to
-//! upgrade its subscription to a more expensive one.
+//! Previews the charge for a new subscription or an upgrade.
 
 use http::{Method, StatusCode};
 use sub60_endpoint::format::{Json, JsonError};
 use sub60_endpoint::{PathParams, WithQuery, error};
-use sub60_types::{AccountId, Money, PaidPlan};
+use sub60_types::{BillingId, Money, PaidPlan};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/accounts/{account_id}/billing/subscription/preview")]
+#[route("/billing/{billing_id}/subscription/preview")]
 pub struct Path {
-    pub account_id: AccountId,
+    pub billing_id: BillingId,
 }
 
 #[derive(
@@ -63,19 +62,18 @@ pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
-    /// The plan is set by hand, and accounts can't switch to it themselves.
+    /// The plan requires a custom agreement.
     #[display("the plan isn't self-serve")]
     #[body(JsonError)]
     #[status(StatusCode::BAD_REQUEST)]
     NotSelfServe,
-    /// The plan doesn't cost more than the account's current subscription.
+    /// The plan doesn't cost more than the current subscription.
     #[display("the plan isn't an upgrade")]
     #[body(JsonError)]
     #[status(StatusCode::BAD_REQUEST)]
     NotAnUpgrade,
-    /// The account has overdue invoices that have to be paid before its plan
-    /// can change.
-    #[display("the account has overdue invoices")]
+    /// Overdue invoices must be paid before the plan can change.
+    #[display("the billing profile has overdue invoices")]
     #[body(JsonError)]
     #[status(StatusCode::CONFLICT)]
     PastDue,

@@ -1,6 +1,6 @@
 //! The `DELETE /payment-methods/{payment_method_id}` endpoint.
 //!
-//! Removes a payment method from its account.
+//! Removes a payment method from its billing profile.
 
 use http::{Method, StatusCode};
 use sub60_endpoint::format::JsonError;
@@ -29,8 +29,8 @@ pub enum Error {
     /// The payment method doesn't exist, or the caller can't see it.
     NotFound(error::NotFound),
     #[display(
-        "removing the default payment method would leave the account without \
-         a default"
+        "removing the default payment method would leave the billing profile \
+         without a default"
     )]
     #[body(JsonError)]
     #[status(StatusCode::CONFLICT)]

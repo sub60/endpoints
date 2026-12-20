@@ -1,6 +1,6 @@
 //! The `DELETE /identities/{identity_id}` endpoint.
 //!
-//! Unlinks a way to sign in from its user.
+//! Unlinks an identity and revokes the sessions created through it.
 
 use http::{Method, StatusCode};
 use sub60_endpoint::format::JsonError;

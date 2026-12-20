@@ -1,9 +1,8 @@
 //! The `DELETE /accounts/{account_id}` endpoint.
 //!
-//! Deletes an org account.
+//! Deletes an account and its caches.
 
-use http::{Method, StatusCode};
-use sub60_endpoint::format::JsonError;
+use http::Method;
 use sub60_endpoint::{NoContent, error};
 
 use crate::account_get;
@@ -24,18 +23,6 @@ pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
-    #[display("a personal account can only be deleted by deleting its user")]
-    #[body(JsonError)]
-    #[status(StatusCode::CONFLICT)]
-    PersonalAccount,
-    #[display("the account has a subscription")]
-    #[body(JsonError)]
-    #[status(StatusCode::CONFLICT)]
-    ActiveSubscription,
-    #[display("the account has unpaid invoices")]
-    #[body(JsonError)]
-    #[status(StatusCode::CONFLICT)]
-    UnpaidInvoices,
     Internal(error::Internal),
 }
 

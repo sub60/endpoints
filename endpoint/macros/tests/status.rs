@@ -247,6 +247,24 @@ fn error_schemas_include_the_code_message_and_payload_fields() {
 }
 
 #[test]
+fn delegated_errors_keep_their_explicit_code_and_payload() {
+    #[derive(Debug, Clone, PartialEq, Body, Status)]
+    enum Outer {
+        Declined(error::DeclinedCharge),
+    }
+
+    let charge = error::DeclinedCharge { reason: "expired card".to_owned() };
+    assert_response(
+        Outer::Declined(charge),
+        StatusCode::PAYMENT_REQUIRED,
+        json(concat!(
+            r#"{"code":"payment_failed","reason":"expired card","#,
+            r#""message":"the payment failed: expired card"}"#,
+        )),
+    );
+}
+
+#[test]
 fn delegated_responses_keep_their_statuses_and_descriptions() {
     #[derive(Debug, Clone, PartialEq, Body, Status)]
     enum Outer {

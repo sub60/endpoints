@@ -1,19 +1,22 @@
-//! The `POST /accounts/{account_id}/billing/subscription` endpoint.
+//! The `POST /billing/{billing_id}/subscription` endpoint.
 //!
-//! Subscribes an account to a paid plan.
+//! Subscribes a billing profile to a paid plan.
 
 use http::{Method, StatusCode};
-use sub60_endpoint::error;
 use sub60_endpoint::format::{Json, JsonError};
-use sub60_types::PaidPlan;
+use sub60_endpoint::{PathParams, error};
+use sub60_types::{BillingId, PaidPlan, Subscription};
 
-use crate::account_billing_subscription_get::Subscription;
 use crate::invoice_pay::ChargeConfirmation;
-
-pub type Path = crate::account_billing_subscription_get::Path;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
+
+#[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
+#[route("/billing/{billing_id}/subscription")]
+pub struct Path {
+    pub billing_id: BillingId,
+}
 
 #[derive(
     Debug,
@@ -37,7 +40,7 @@ pub struct Request {
 )]
 #[body(Json)]
 pub enum Response {
-    /// The account was subscribed and the first period was paid.
+    /// The first period was paid and the subscription is active.
     #[status(StatusCode::CREATED)]
     Created(Subscription),
 
@@ -57,18 +60,22 @@ pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
-    #[display("the account already has a subscription")]
+    #[display("the billing profile already has a subscription")]
     #[body(JsonError)]
     #[status(StatusCode::CONFLICT)]
     AlreadySubscribed,
-    /// The plan is set by hand, and accounts can't switch to it themselves.
+    /// Set the billing profile's email address before subscribing.
+    #[display("the billing profile has no email address")]
+    #[body(JsonError)]
+    #[status(StatusCode::CONFLICT)]
+    MissingEmail,
+    /// The plan requires a custom agreement.
     #[display("the plan isn't self-serve")]
     #[body(JsonError)]
     #[status(StatusCode::BAD_REQUEST)]
     NotSelfServe,
-    /// The account has overdue invoices that have to be paid before it can
-    /// subscribe again.
-    #[display("the account has overdue invoices")]
+    /// Overdue invoices must be paid before subscribing again.
+    #[display("the billing profile has overdue invoices")]
     #[body(JsonError)]
     #[status(StatusCode::CONFLICT)]
     PastDue,

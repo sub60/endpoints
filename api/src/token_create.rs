@@ -1,6 +1,6 @@
 //! The `POST /tokens` endpoint.
 //!
-//! Creates a token for a personal account or a robot.
+//! Creates a token for a user or a robot.
 
 use http::{Method, StatusCode};
 use sub60_endpoint::format::{Json, JsonError};
@@ -74,15 +74,11 @@ pub struct Response {
 )]
 pub enum Error {
     Unauthorized(error::Unauthorized),
-    /// The caller can't create tokens for the account or robot.
+    /// The caller can't create tokens for the user or robot.
     Forbidden(error::Forbidden),
-    /// The token's account or robot doesn't exist, or the caller has no access
-    /// to it.
+    /// The token's user or robot doesn't exist, or the caller has no access to
+    /// it.
     NotFound(error::NotFound),
-    #[display("the ID is an org's, not a personal account's")]
-    #[body(JsonError)]
-    #[status(StatusCode::BAD_REQUEST)]
-    NotAPersonalAccount,
     #[display("the token's expiration time is in the past")]
     #[body(JsonError)]
     #[status(StatusCode::BAD_REQUEST)]

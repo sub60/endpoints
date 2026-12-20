@@ -3,6 +3,15 @@
 version = 4
 
 [[package]]
+name = "at_types"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e6a44cd975d4d006b65ef9f77a65593a968fef6a3ba2a93476fb794ffe79e31c"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "axum"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -540,7 +549,7 @@ checksum = "d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1"
 [[package]]
 name = "nix-types"
 version = "0.1.0"
-source = "git+https://github.com/sub60/types#18af30a46d065bb858e28cab72a729ac948ea677"
+source = "git+https://github.com/sub60/types#1a3cb28482eddbe24280724ead80eb8f0112619d"
 dependencies = [
  "base64",
  "cauchy",
@@ -903,8 +912,9 @@ dependencies = [
 [[package]]
 name = "sub60-types"
 version = "0.1.0"
-source = "git+https://github.com/sub60/types#18af30a46d065bb858e28cab72a729ac948ea677"
+source = "git+https://github.com/sub60/types#1a3cb28482eddbe24280724ead80eb8f0112619d"
 dependencies = [
+ "at_types",
  "cauchy",
  "crc32fast",
  "derive_more",

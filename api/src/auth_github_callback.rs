@@ -6,7 +6,7 @@
 use http::{Method, StatusCode};
 use sub60_endpoint::format::{Json, JsonError};
 use sub60_endpoint::{PathParams, error};
-use sub60_types::{EmailAddress, SessionId, Timestamp, UserId};
+use sub60_types::{IdentityId, SessionId, Timestamp, UserId};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -55,6 +55,12 @@ pub struct Response {
     /// The ID of the user who signed in.
     pub user_id: UserId,
 
+    /// Whether this sign-in created the user.
+    pub user_created: bool,
+
+    /// The identity the user signed in with.
+    pub identity_id: IdentityId,
+
     /// The ID of the session the sign-in started.
     pub session_id: SessionId,
 
@@ -63,26 +69,6 @@ pub struct Response {
 
     /// The time the token stops being valid.
     pub expires_at: Timestamp,
-
-    /// What the sign-in did.
-    pub outcome: SignInOutcome,
-}
-
-#[derive(
-    Debug,
-    Clone,
-    PartialEq,
-    Eq,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-)]
-#[serde(tag = "kind", rename_all = "snake_case")]
-pub enum SignInOutcome {
-    /// The user has to create their personal account.
-    AccountNeeded { github_handle: String, github_email: EmailAddress },
-    /// The user already had a personal account.
-    SignedIn,
 }
 
 #[derive(
@@ -99,17 +85,6 @@ pub enum Error {
     #[body(JsonError)]
     #[status(StatusCode::BAD_REQUEST)]
     InvalidCode,
-    /// The GitHub user has no verified email address.
-    #[display("the GitHub user has no verified email address")]
-    #[body(JsonError)]
-    #[status(StatusCode::FORBIDDEN)]
-    NoVerifiedEmail,
-    /// The GitHub user's verified email address isn't a valid
-    /// [`EmailAddress`].
-    #[display("the GitHub user's email address isn't valid")]
-    #[body(JsonError)]
-    #[status(StatusCode::UNPROCESSABLE_ENTITY)]
-    InvalidEmail,
     /// GitHub couldn't be reached, or answered with an unexpected response.
     #[display("the request to GitHub failed")]
     #[body(JsonError)]

@@ -1,11 +1,11 @@
 //! The `GET /payment-methods` endpoint.
 //!
-//! Lists an account's payment methods, oldest first.
+//! Lists a billing profile's payment methods, oldest first.
 
 use http::{Method, StatusCode};
 use sub60_endpoint::format::Json;
 use sub60_endpoint::{PathParams, WithQuery, error};
-use sub60_types::{AccountId, PaymentMethod};
+use sub60_types::{BillingId, PaymentMethod};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -25,7 +25,7 @@ pub struct Path;
     schemars::JsonSchema,
 )]
 pub struct Query {
-    pub account_id: AccountId,
+    pub billing_id: BillingId,
 }
 
 #[derive(
