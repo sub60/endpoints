@@ -59,11 +59,11 @@ fn variant_formats_apply_to_the_payload() {
 fn a_decode_only_body_requires_its_content_type() {
     #[derive(serde::Deserialize, schemars::JsonSchema, Body)]
     #[body(Json)]
-    struct Login {
+    struct SignIn {
         name: String,
     }
 
-    let repr = Login::body_repr();
+    let repr = SignIn::body_repr();
     let mut headers = HeaderMap::new();
     let bytes = write(&mut headers, json(r#"{"name":"john"}"#)).unwrap();
     assert!(matches!(

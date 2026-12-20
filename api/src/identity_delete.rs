@@ -1,6 +1,6 @@
 //! The `DELETE /identities/{identity_id}` endpoint.
 //!
-//! Unlinks a way to log in from its user.
+//! Unlinks a way to sign in from its user.
 
 use http::{Method, StatusCode};
 use sub60_endpoint::format::JsonError;
@@ -24,7 +24,7 @@ pub enum Error {
     Unauthorized(error::Unauthorized),
     Forbidden(error::Forbidden),
     NotFound(error::NotFound),
-    #[display("the identity is the user's only way to log in")]
+    #[display("the identity is the user's only way to sign in")]
     #[body(JsonError)]
     #[status(StatusCode::CONFLICT)]
     LastIdentity,

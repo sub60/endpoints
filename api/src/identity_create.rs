@@ -1,6 +1,6 @@
 //! The `POST /identities` endpoint.
 //!
-//! Links a new way to log in to a user.
+//! Links a new way to sign in to a user.
 
 use http::{Method, StatusCode};
 use sub60_endpoint::format::{Json, JsonError};
@@ -51,8 +51,8 @@ pub enum Proof {
         code: String,
 
         /// The
-        /// [`code_verifier`](crate::auth_github_login::Response::code_verifier)
-        /// returned by the login request that started the flow.
+        /// [`code_verifier`](crate::auth_github_sign_in::Response::code_verifier)
+        /// returned by the sign-in request that started the flow.
         code_verifier: String,
     },
 }

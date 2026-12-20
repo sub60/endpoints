@@ -1,6 +1,6 @@
 //! The `POST /auth/github/callback` endpoint.
 //!
-//! This endpoint is used to finish logging in with GitHub, once GitHub has
+//! This endpoint is used to finish signing in with GitHub, once GitHub has
 //! redirected the browser back with a `code`.
 
 use http::{Method, StatusCode};
@@ -31,8 +31,9 @@ pub struct Request {
     /// The `code` query parameter of GitHub's redirect.
     pub code: String,
 
-    /// The [`code_verifier`](crate::auth_github_login::Response::code_verifier)
-    /// returned by the login request that started the login.
+    /// The
+    /// [`code_verifier`](crate::auth_github_sign_in::Response::code_verifier)
+    /// returned by the sign-in request that started the sign-in.
     pub code_verifier: String,
 }
 
@@ -51,10 +52,10 @@ pub struct Request {
 #[status(StatusCode::OK)]
 #[schemars(rename = "GitHubCallbackResponse")]
 pub struct Response {
-    /// The ID of the user who logged in.
+    /// The ID of the user who signed in.
     pub user_id: UserId,
 
-    /// The ID of the session the login started.
+    /// The ID of the session the sign-in started.
     pub session_id: SessionId,
 
     /// The token the client will use to authenticate the user's requests.
@@ -63,8 +64,8 @@ pub struct Response {
     /// The time the token stops being valid.
     pub expires_at: Timestamp,
 
-    /// What the login did.
-    pub outcome: LoginOutcome,
+    /// What the sign-in did.
+    pub outcome: SignInOutcome,
 }
 
 #[derive(
@@ -77,18 +78,11 @@ pub struct Response {
     schemars::JsonSchema,
 )]
 #[serde(tag = "kind", rename_all = "snake_case")]
-pub enum LoginOutcome {
+pub enum SignInOutcome {
+    /// The user has to create their personal account.
+    AccountNeeded { github_handle: String, github_email: EmailAddress },
     /// The user already had a personal account.
-    LoggedIn,
-
-    /// The user's personal account was just created, named after their GitHub
-    /// handle.
-    SignedUp,
-
-    /// The user's personal account couldn't be created because their GitHub
-    /// handle is already another account's name, so they have to pick a name
-    /// for it.
-    AccountNameTaken { github_email: EmailAddress },
+    SignedIn,
 }
 
 #[derive(

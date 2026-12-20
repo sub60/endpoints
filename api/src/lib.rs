@@ -21,7 +21,7 @@ pub mod account_name_get;
 pub mod account_usage_get;
 pub mod auth_github_actions_token;
 pub mod auth_github_callback;
-pub mod auth_github_login;
+pub mod auth_github_sign_in;
 pub mod cache_create;
 pub mod cache_delete;
 pub mod cache_get;
@@ -85,7 +85,7 @@ pub fn visit_endpoints<V: sub60_endpoint::EndpointVisitor>(visitor: &mut V) {
     visitor.visit::<account_usage_get::Endpoint>();
     visitor.visit::<auth_github_actions_token::Endpoint>();
     visitor.visit::<auth_github_callback::Endpoint>();
-    visitor.visit::<auth_github_login::Endpoint>();
+    visitor.visit::<auth_github_sign_in::Endpoint>();
     visitor.visit::<cache_create::Endpoint>();
     visitor.visit::<cache_delete::Endpoint>();
     visitor.visit::<cache_get::Endpoint>();

@@ -1,6 +1,6 @@
-//! The `POST /auth/github/login` endpoint.
+//! The `POST /auth/github/sign-in` endpoint.
 //!
-//! This endpoint is used to start logging in with GitHub, and it returns the
+//! This endpoint is used to start signing in with GitHub, and it returns the
 //! URL of GitHub's page asking the person to authorize sub60.
 
 use http::{Method, StatusCode};
@@ -12,7 +12,7 @@ use url::Url;
 pub struct Endpoint;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, PathParams)]
-#[route("/auth/github/login")]
+#[route("/auth/github/sign-in")]
 pub struct Path;
 
 #[derive(
@@ -26,7 +26,7 @@ pub struct Path;
     sub60_endpoint::Body,
 )]
 #[body(Json)]
-#[schemars(rename = "GitHubLoginRequest")]
+#[schemars(rename = "GitHubSignInRequest")]
 pub struct Request {
     /// The URL GitHub redirects the browser to once the person has authorized
     /// sub60. It must be one of the callback URLs registered on sub60's GitHub
@@ -47,7 +47,7 @@ pub struct Request {
 )]
 #[body(Json)]
 #[status(StatusCode::OK)]
-#[schemars(rename = "GitHubLoginResponse")]
+#[schemars(rename = "GitHubSignInResponse")]
 pub struct Response {
     /// The URL of GitHub's authorization page.
     pub authorize_url: Url,
@@ -63,7 +63,7 @@ pub struct Response {
     /// secret until GitHub redirects the browser to
     /// [`redirect_url`](Request::redirect_url), and then send it with the
     /// redirect's `code` to the [callback](crate::auth_github_callback)
-    /// endpoint to finish the login.
+    /// endpoint to finish the sign-in.
     pub code_verifier: String,
 }
 
