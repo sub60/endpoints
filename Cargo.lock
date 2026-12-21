@@ -549,7 +549,7 @@ checksum = "d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1"
 [[package]]
 name = "nix-types"
 version = "0.1.0"
-source = "git+https://github.com/sub60/types#1a3cb28482eddbe24280724ead80eb8f0112619d"
+source = "git+https://github.com/sub60/types#c79b2b5ede501654bf2d0c597a98243dcad4bb48"
 dependencies = [
  "base64",
  "cauchy",
@@ -912,7 +912,7 @@ dependencies = [
 [[package]]
 name = "sub60-types"
 version = "0.1.0"
-source = "git+https://github.com/sub60/types#1a3cb28482eddbe24280724ead80eb8f0112619d"
+source = "git+https://github.com/sub60/types#c79b2b5ede501654bf2d0c597a98243dcad4bb48"
 dependencies = [
  "at_types",
  "cauchy",

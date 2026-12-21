@@ -7,7 +7,7 @@ edition.workspace = true
 bytes = { workspace = true }
 derive_more = { workspace = true, features = ["display", "from"] }
 http = { workspace = true }
-nix-types = { workspace = true, features = ["schemars"] }
+nix-types = { workspace = true, features = ["schemars", "serde"] }
 schemars = { workspace = true, features = ["url2"] }
 serde = { workspace = true, features = ["derive"] }
 serde_with = { workspace = true }

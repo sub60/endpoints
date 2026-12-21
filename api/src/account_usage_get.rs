@@ -5,7 +5,7 @@
 use http::{Method, StatusCode};
 use sub60_endpoint::format::Json;
 use sub60_endpoint::{PathParams, error};
-use sub60_types::{AccountId, Timestamp};
+use sub60_types::{AccountId, AccountUsage};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -17,39 +17,11 @@ pub struct Path {
 }
 
 #[derive(
-    Debug,
-    Clone,
-    PartialEq,
-    Eq,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-    sub60_endpoint::Body,
-    sub60_endpoint::Status,
+    Debug, Clone, PartialEq, Eq, sub60_endpoint::Body, sub60_endpoint::Status,
 )]
 #[body(Json)]
 #[status(StatusCode::OK)]
-#[schemars(rename = "AccountUsage")]
-pub struct Response {
-    pub caches: CachesUsage,
-}
-
-#[derive(
-    Debug,
-    Clone,
-    PartialEq,
-    Eq,
-    serde::Serialize,
-    serde::Deserialize,
-    schemars::JsonSchema,
-)]
-pub struct CachesUsage {
-    /// The total byte size of the account's caches, counting each NAR once even
-    /// if it's shared by several caches.
-    pub bytes: u64,
-    /// The time the usage was measured at.
-    pub measured_at: Timestamp,
-}
+pub struct Response(pub AccountUsage);
 
 #[derive(
     Debug,
