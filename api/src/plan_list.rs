@@ -5,7 +5,7 @@
 use http::{Method, StatusCode};
 use sub60_endpoint::format::Json;
 use sub60_endpoint::{PathParams, error};
-use sub60_types::Terms;
+use sub60_types::{Charges, NoCharges, Terms};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -29,9 +29,9 @@ pub struct Path;
 #[status(StatusCode::OK)]
 #[schemars(rename = "Plans")]
 pub struct Response {
-    pub free: Terms,
-    pub pro: Terms,
-    pub business: Terms,
+    pub free: Terms<NoCharges>,
+    pub pro: Terms<Charges>,
+    pub business: Terms<Charges>,
 }
 
 impl sub60_endpoint::Endpoint for Endpoint {

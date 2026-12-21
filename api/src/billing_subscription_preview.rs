@@ -5,7 +5,7 @@
 use http::{Method, StatusCode};
 use sub60_endpoint::format::{Json, JsonError};
 use sub60_endpoint::{PathParams, WithQuery, error};
-use sub60_types::{BillingId, Money, PaidPlan};
+use sub60_types::{BillingId, Money, PlanName};
 
 #[derive(Debug, Copy, Clone)]
 pub struct Endpoint;
@@ -27,7 +27,7 @@ pub struct Path {
     schemars::JsonSchema,
 )]
 pub struct Query {
-    pub plan: PaidPlan,
+    pub plan: PlanName,
 }
 
 #[derive(

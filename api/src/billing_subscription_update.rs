@@ -5,7 +5,7 @@
 use http::{Method, StatusCode};
 use sub60_endpoint::error;
 use sub60_endpoint::format::{Json, JsonError};
-use sub60_types::{PaidPlan, Subscription};
+use sub60_types::{PlanName, Subscription};
 
 use crate::invoice_pay::ChargeConfirmation;
 
@@ -55,7 +55,7 @@ pub enum PlanChange {
     CancelAtPeriodEnd,
     /// Choosing the current plan undoes a pending downgrade or cancellation.
     #[serde(untagged)]
-    SwitchTo(PaidPlan),
+    SwitchTo(PlanName),
 }
 
 #[derive(
@@ -125,7 +125,7 @@ impl sub60_endpoint::Endpoint for Endpoint {
 mod tests {
     use serde_json::json;
 
-    use super::{PaidPlan, PlanChange, Request};
+    use super::{PlanChange, PlanName, Request};
 
     #[test]
     fn plan_changes_round_trip_independently_of_the_overage_limit() {
@@ -136,7 +136,7 @@ mod tests {
             ),
             (
                 json!({ "plan": "pro", "max_overage_bytes": 0 }),
-                Some(PlanChange::SwitchTo(PaidPlan::Pro)),
+                Some(PlanChange::SwitchTo(PlanName::Pro)),
             ),
             (json!({ "max_overage_bytes": 0 }), None),
         ] {

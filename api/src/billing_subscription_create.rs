@@ -5,7 +5,7 @@
 use http::{Method, StatusCode};
 use sub60_endpoint::format::{Json, JsonError};
 use sub60_endpoint::{PathParams, error};
-use sub60_types::{BillingId, PaidPlan, Subscription};
+use sub60_types::{BillingId, PlanName, Subscription};
 
 use crate::invoice_pay::ChargeConfirmation;
 
@@ -32,7 +32,7 @@ pub struct Path {
 #[body(Json)]
 #[schemars(rename = "CreateSubscriptionRequest")]
 pub struct Request {
-    pub plan: PaidPlan,
+    pub plan: PlanName,
 }
 
 #[derive(
